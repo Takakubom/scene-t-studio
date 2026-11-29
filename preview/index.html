@@ -139,6 +139,7 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:14px;margin-top:8px}
 .wiznav .btn{min-height:42px;font-size:13px;padding:8px 12px}
 #prev{border-color:#3a3a3c}
+.sztab{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px;font-variant-numeric:tabular-nums}.sztab th,.sztab td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}.sztab th{font-weight:500;color:var(--mute)}.sztab th:first-child,.sztab td:first-child{text-align:left;color:var(--mute);font-weight:400;width:3.2em}.sztab .on{background:rgba(255,255,255,.08);color:var(--ink);font-weight:600}
 .ptag{font-size:11px;color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}.opt[aria-pressed=true] .ptag{color:inherit;opacity:.75}
 .pricebar{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--mute)}.pricebar b{margin-left:auto;font-size:21px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}.pricebar small{font-size:10px}
 .otot{display:flex;align-items:baseline;gap:8px;margin-top:14px;font-size:13px}.otot span{color:var(--mute)}.otot b{margin-left:auto;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}.otot small{font-size:10px;color:var(--mute)}
@@ -319,8 +320,8 @@ dialog{border-radius:20px}
       <div class="opts" id="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
       <div class="grp">サイズ</div>
       <div class="opts" id="tsizes" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-      <p class="note" id="specline" style="margin:10px 0 0"></p>
-      <p class="note" style="margin:4px 0 0">※全て税抜表示です</p>
+      <table class="sztab" id="sztab"></table>
+      <p class="note" style="margin:10px 0 0">※全て税抜表示です</p>
     </section>
     <section class="pane" data-p="1">
       <div class="grp" style="margin-top:0">作品</div>
@@ -610,7 +611,7 @@ function render(){
   $('#stage').classList.toggle('light',!!B.light);
   $('#cols').innerHTML=['white','black'].map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${k==='black'?`<span class="ptag">+${yen(PRICE.black)}</span>`:''}</button>`).join('');
   $('#pricev').textContent=yen(unitPrice());
-  {const sp=SPEC[P.item][P.tsize];$('#specline').textContent=`${P.tsize}サイズ：身丈${sp[0]}・身幅${sp[1]}・肩幅${sp[2]}・袖丈${sp[3]}（cm）`}
+  {const sp=SPEC[P.item],hl=z=>z===P.tsize?' class="on"':'';$('#sztab').innerHTML=`<tr><th>cm</th>${TSIZES.map(z=>`<th${hl(z)}>${z}</th>`).join('')}</tr>`+['身丈','身幅','肩幅','袖丈'].map((l,i)=>`<tr><td>${l}</td>${TSIZES.map(z=>`<td${hl(z)}>${sp[z][i]}</td>`).join('')}</tr>`).join('')}
   $('#tsizes').innerHTML=TSIZES.map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');
   $('#ratios').innerHTML=RATIOS.map(r=>`<button class="opt chip" data-r="${r.id}" ${pressed(r.id===P.ratio)}>${r.name}</button>`).join('');
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
