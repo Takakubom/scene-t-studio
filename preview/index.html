@@ -142,6 +142,12 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:14px;margin-top:8px}
 .wiznav .btn{min-height:42px;font-size:13px;padding:8px 12px}
 #prev{border-color:#3a3a3c}
+.pickc{grid-template-columns:minmax(0,1fr) auto}
+.cfield{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:9.5em}
+.cfield .swatch{width:30px;height:30px;flex:none;border:0;border-radius:8px;padding:0;background:none;overflow:hidden}
+.cfield .swatch::-webkit-color-swatch-wrapper{padding:0}.cfield .swatch::-webkit-color-swatch{border:1px solid rgba(255,255,255,.18);border-radius:8px}.cfield .swatch::-moz-color-swatch{border:1px solid rgba(255,255,255,.18);border-radius:8px}
+.cfield .hex{flex:1;min-width:0;min-height:0;height:100%;border:0;background:none;padding:0;font-size:14px;color:var(--ink);outline:none}
+.cfield:focus-within{border-color:var(--ink)}.cfield .hex:focus,.cfield .hex:focus-visible{outline:none!important;box-shadow:none!important;border:0!important}
 /* toolbar inset from the rounded frame */
 .view .hbtns{top:14px;left:14px}.view .imgbtn{top:14px;right:14px}.view .zoombtn{bottom:14px;right:14px}.view .sidesw{top:14px}
 @media (max-width:900px){.view .hbtns{top:12px;left:12px}.view .imgbtn{top:auto;bottom:12px;left:12px;right:auto}.view .zoombtn{bottom:12px;right:12px}.view .sidesw{top:12px;right:12px}}
@@ -393,7 +399,7 @@ dialog{border-radius:20px}
       </details>
       <label class="f" style="margin-top:16px">コピーライトの文字色
         <span class="opts" id="capc"></span></label>
-      <div class="pickc"><label for="capcolor">好きな色を指定</label><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></div>
+      <div class="pickc"><label for="capcolor">好きな色を指定</label><span class="cfield"><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></span></div>
       <button id="export" hidden></button>
       <p class="note" id="msg" aria-live="polite"></p>
     </section>
@@ -413,7 +419,7 @@ dialog{border-radius:20px}
         <div class="row"><span>大きさ</span><input type="range" id="backW" min="5" max="35" step="0.5" aria-label="背面ロゴの幅（cm）"><output id="backWv"></output></div>
       </div>
       <div id="logocolw2"><div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-        <div class="pickc"><label for="logocolor">好きな色を指定</label><input type="color" class="swatch" id="logocolor" aria-label="ロゴの色を指定"><input class="in hex" id="logohex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="ロゴのカラーコード（#RRGGBB）"></div></div>
+        <div class="pickc"><label for="logocolor">好きな色を指定</label><span class="cfield"><input type="color" class="swatch" id="logocolor" aria-label="ロゴの色を指定"><input class="in hex" id="logohex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="ロゴのカラーコード（#RRGGBB）"></span></div></div>
     </section>
     </div>
     <div class="wiznav">
