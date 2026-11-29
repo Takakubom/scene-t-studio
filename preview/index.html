@@ -24,7 +24,7 @@ button,select,input{font:inherit;color:inherit}
 header{display:flex;align-items:center;padding:18px max(4vw,16px)}
 .crumb{display:flex;align-items:center;gap:8px;font-size:13px}.crumb i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,4vw,56px);padding:8px max(4vw,16px) 56px;max-width:1240px;margin:0 auto;align-items:start}
-.view{position:sticky;top:16px;background:rgba(0,0,0,.3);display:grid;place-items:center}
+.view{position:sticky;top:16px;background:rgba(0,0,0,.3);transition:background .3s;display:grid;place-items:center}
 .h{margin:0 0 14px}.h b{display:block;font:400 22px/1.1 Inter,sans-serif;letter-spacing:-.01em}.h small{font-size:11px;color:var(--mute)}
 .step{padding:22px 0;border-top:1px solid var(--line)}.step:first-child{border-top:0;padding-top:0}
 .num{display:inline-block;background:var(--ink);color:var(--bg);font-size:11px;padding:3px 8px 2px;margin-bottom:12px;letter-spacing:.08em}
@@ -255,6 +255,7 @@ html.locked #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:c
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 /* softer corners throughout */
 .view{border-radius:16px;overflow:hidden}
+.view.onblack{background:rgba(255,255,255,.3)}
 .opt{border-radius:12px}
 .pk img{border-radius:8px}
 .wk img{border-radius:7px}
@@ -605,6 +606,7 @@ const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
 const PRICE={base:4000,black:500,long:1000},unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function render(){
   setCM();
+  document.querySelector('.view').classList.toggle('onblack',P.color==='black');
   const B=BODY[P.color];
   if($('#base').getAttribute('src')!==bodySrc())$('#base').src=bodySrc();
   $('#base').alt=item();
