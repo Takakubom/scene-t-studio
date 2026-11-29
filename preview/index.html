@@ -520,7 +520,7 @@ const WORKS=[
   {id:'stilldark',t:'still dark',c:'©still dark',v:'../trailers/stilldark.mp4',picks:[null,null,null,null,null,null]}
 ];
 const work=()=>WORKS.find(w=>w.id===P.work);
-const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'below',backCr:true,backW:9,backY:3};
+const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
 /* the letterbox trim is no longer a choice: it is always on */
 let P={...DEF};
 try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='object'){for(const k in DEF)if(typeof v[k]===typeof DEF[k])P[k]=v[k];
@@ -530,9 +530,10 @@ try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='
   if(v.ccv!==2){P.capColor='';P.ccv=2} /* copyright colour no longer follows the work: back to the body default */
   if(v.rv!==2){P.ratio='169';P.rv=2} /* default ratio moved to 16:9 */
   if(v.cv!==2){P.color='white';P.cv=2} /* default body colour moved to white */
+  if(v.lpv!==1){if(P.logo==='none')P.logoPos='over';P.lpv=1} /* front logo now defaults to over the scene */
   if(v.iv!==1){P.item='short';P.iv=1} /* default body moved to short sleeve */}}catch(e){}
 const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);P.neck=clamp(Math.round(P.neck*2)/2,3,15);
-if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['orig','white','black','custom'].includes(P.logoCol))P.logoCol='orig';if(!/^#[0-9a-f]{6}$/i.test(P.logoHex||''))P.logoHex='#1a1a1a';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';if(P.back==='logocr')P.back='logo';if(!['none','logo'].includes(P.back))P.back='none';if(P.back!=='none'&&P.logo!=='none')P.back='none';if(!['above','below','over'].includes(P.logoPos))P.logoPos=P.logo!=='none'?P.logo:'below';P.backCr=P.backCr!==false;P.backW=clamp(+P.backW||9,5,35);P.backY=clamp(+P.backY||3,1,30);if(!['neck','center'].includes(P.backPos))P.backPos='neck';P.logoW=clamp(Math.round(+P.logoW||45),15,100);P.logoY=clamp(Math.round(P.logoY==null?10:+P.logoY),0,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='short';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
+if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['orig','white','black','custom'].includes(P.logoCol))P.logoCol='orig';if(!/^#[0-9a-f]{6}$/i.test(P.logoHex||''))P.logoHex='#1a1a1a';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';if(P.back==='logocr')P.back='logo';if(!['none','logo'].includes(P.back))P.back='none';if(P.back!=='none'&&P.logo!=='none')P.back='none';if(!['above','below','over'].includes(P.logoPos))P.logoPos=P.logo!=='none'?P.logo:'over';P.backCr=P.backCr!==false;P.backW=clamp(+P.backW||9,5,35);P.backY=clamp(+P.backY||3,1,30);if(!['neck','center'].includes(P.backPos))P.backPos='neck';P.logoW=clamp(Math.round(+P.logoW||45),15,100);P.logoY=clamp(Math.round(P.logoY==null?10:+P.logoY),0,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='short';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
 if(!/^#[0-9a-f]{6}$/i.test(P.capColor))P.capColor='';
 if(!WORKS.some(w=>w.id===P.work))P.work='curfew';if(P.mode!=='video')P.mode='pick';
 /* copyright text is fixed per work; no work chosen → the company line */
