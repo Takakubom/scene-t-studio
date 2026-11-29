@@ -35,10 +35,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,4vw,5
 /* the chosen trailer plays behind the whole page; the page itself sits on it, scaled down */
 #pagebg{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:0;background:#0d0d0d}
 .veil{position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.35);pointer-events:none}
-.shell{position:relative;z-index:2;zoom:.8;max-width:1300px;margin:clamp(24px,5vh,64px) auto;color-scheme:dark;color:var(--ink);background:rgba(10,10,10,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.shell{position:relative;z-index:2;zoom:.8;max-width:1300px;margin:clamp(24px,5vh,64px) auto;color-scheme:dark;color:var(--ink);background:rgba(10,10,10,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.45);border-radius:24px}
 @media (max-width:900px){
   html,body{height:100%;overflow:hidden}
-  .shell{zoom:1;margin:0;height:100dvh;display:flex;flex-direction:column;box-shadow:none}
+  .shell{zoom:1;margin:0;height:100dvh;display:flex;flex-direction:column;box-shadow:none;border-radius:0}
   .shell header{display:none}
   .shell main{flex:1;min-height:0;width:100%;margin:0;display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px}
   .shell .view{flex:none;align-self:stretch;position:relative;top:auto}
