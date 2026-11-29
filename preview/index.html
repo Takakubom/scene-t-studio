@@ -319,7 +319,8 @@ dialog{border-radius:20px}
       <div class="opts" id="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
       <div class="grp">サイズ</div>
       <div class="opts" id="tsizes" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-      <p class="note" style="margin:10px 0 0">※全て税抜表示です</p>
+      <p class="note" id="specline" style="margin:10px 0 0"></p>
+      <p class="note" style="margin:4px 0 0">※全て税抜表示です</p>
     </section>
     <section class="pane" data-p="1">
       <div class="grp" style="margin-top:0">作品</div>
@@ -506,7 +507,11 @@ const hist={list:[],i:-1,busy:false,t:0,
 const ratio=()=>RATIOS.find(r=>r.id===P.ratio);
 /* stage px: the torso is ~283px wide (身幅52cm・Mサイズ換算). Collar seam at centre front sits at y130;
    the print's top is P.neck cm below it (standard 8cm) and its bottom stays above y492 (≈4cm over the hem) */
-const CM=52/283,LIMIT=492,NECK_STD=8;
+/* garment specs (cm): 身丈・身幅・肩幅・袖丈 per item & size — United Athle 5300 (short) / 4511 (long) */
+const SPEC={short:{S:[66,50,47,20],M:[69,53,50,21],L:[72,56,53,22],XL:[75,59,56,23]},long:{S:[69,50,47,61],M:[72,53,50,62],L:[75,56,53,63],XL:[78,59,56,65]}};
+const TORSO={short:289,long:281}; /* body width in stage px on the photos */
+let CM=53/289;const setCM=()=>{const sp=(SPEC[P.item]||SPEC.long)[P.tsize]||SPEC.long.M;CM=sp[1]/(TORSO[P.item]||281)};setCM();
+const LIMIT=492,NECK_STD=8;
 const CR=2.8;
 const slot=()=>{const b=SLOTS[0],r=ratio().r,cap=credit()?CR*2.1:0,top=geo().neck+P.neck/CM;return {...b,cx:geo().cx,top,w:Math.min(P.size/CM,(Math.min(LIMIT,geo().hem-4/CM)-top-cap)*r)}};
 const sizeTxt=()=>{const s=slot(),cm=Math.round(s.w*CM*2)/2;return `幅 約${cm}cm`+(cm<P.size?'（縦に収まる最大）':'')};
@@ -597,6 +602,7 @@ const pressed=b=>`aria-pressed="${b}"`;
 const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
 const PRICE={base:4000,black:500,long:1000},unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function render(){
+  setCM();
   const B=BODY[P.color];
   if($('#base').getAttribute('src')!==bodySrc())$('#base').src=bodySrc();
   $('#base').alt=item();
@@ -604,6 +610,7 @@ function render(){
   $('#stage').classList.toggle('light',!!B.light);
   $('#cols').innerHTML=['white','black'].map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${k==='black'?`<span class="ptag">+${yen(PRICE.black)}</span>`:''}</button>`).join('');
   $('#pricev').textContent=yen(unitPrice());
+  {const sp=SPEC[P.item][P.tsize];$('#specline').textContent=`${P.tsize}サイズ：身丈${sp[0]}・身幅${sp[1]}・肩幅${sp[2]}・袖丈${sp[3]}（cm）`}
   $('#tsizes').innerHTML=TSIZES.map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');
   $('#ratios').innerHTML=RATIOS.map(r=>`<button class="opt chip" data-r="${r.id}" ${pressed(r.id===P.ratio)}>${r.name}</button>`).join('');
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
