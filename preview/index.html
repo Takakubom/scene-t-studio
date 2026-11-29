@@ -363,8 +363,12 @@ dialog{border-radius:20px}
     </section>
     <section class="pane" data-p="3">
       <div class="grp">作品ロゴ</div>
-      <div class="opts" id="logos" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-      <div id="logocolw"><div class="sub">ロゴの色</div><div class="opts two" id="logocols"></div></div>
+      <div class="opts" id="logos" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      <div id="logocolw">
+        <div class="sub">揃え</div><div class="opts" id="logoals" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <div class="row"><span>大きさ</span><input type="range" id="logoW" min="15" max="100" step="1" aria-label="ロゴの大きさ（写真の幅に対する%）"><output id="logoWv"></output></div>
+        <div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      </div>
       <div class="grp">仕上げ</div>
       <div class="opts two" id="fins"></div>
       <div class="sub">透明度（不透明度）</div>
@@ -380,8 +384,7 @@ dialog{border-radius:20px}
         <span class="opts" id="capc"></span></label>
       <div class="pickc"><label for="capcolor">好きな色を指定</label><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></div>
       <div class="btns">
-        <button class="btn" id="copy">内容をコピー</button>
-        <button class="btn" id="reset">リセット</button>
+        <button class="btn" id="reset" style="grid-column:1/-1">リセット</button>
       </div>
       <button id="export" hidden></button>
       <p class="note" id="msg" aria-live="polite"></p>
@@ -480,7 +483,7 @@ const WORKS=[
   {id:'stilldark',t:'still dark',c:'©still dark',v:'../trailers/stilldark.mp4',picks:[null,null,null,null,null,null]}
 ];
 const work=()=>WORKS.find(w=>w.id===P.work);
-const DEF={item:'long',color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,logo:'none',logoCol:'auto'};
+const DEF={item:'long',color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,logo:'none',logoCol:'auto',logoAl:'c',logoW:45};
 /* the letterbox trim is no longer a choice: it is always on */
 let P={...DEF};
 try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='object'){for(const k in DEF)if(typeof v[k]===typeof DEF[k])P[k]=v[k];
@@ -491,7 +494,7 @@ try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='
   if(v.rv!==2){P.ratio='169';P.rv=2} /* default ratio moved to 16:9 */
   if(v.cv!==2){P.color='white';P.cv=2} /* default body colour moved to white */}}catch(e){}
 const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);P.neck=clamp(Math.round(P.neck*2)/2,3,15);
-if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','below','over'].includes(P.logo))P.logo='none';if(!['auto','orig'].includes(P.logoCol))P.logoCol='auto';if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='long';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
+if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['auto','orig','white','black'].includes(P.logoCol))P.logoCol='auto';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';P.logoW=clamp(Math.round(+P.logoW||45),15,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='long';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
 if(!/^#[0-9a-f]{6}$/i.test(P.capColor))P.capColor='';
 if(!WORKS.some(w=>w.id===P.work))P.work='curfew';if(P.mode!=='video')P.mode='pick';
 /* copyright text is fixed per work; no work chosen → the company line */
@@ -520,9 +523,10 @@ const setCM=()=>{CM=(SPEC[P.item]||SPEC.long).M[1]/(TORSO[P.item]||281)};setCM()
 const LIMIT=492,NECK_STD=8;
 const CR=2.8;
 /* film title logos (transparent PNGs); 'below' = centred under the scene, 'over' = laid on the scene's lower left */
-const LOGOS={},LOGO_W=.5,LOGO_OVER_W=.36;
+const LOGOS={};
 const logoImg=()=>{const w=work();if(!w)return null;let im=LOGOS[w.id];if(!im){im=LOGOS[w.id]=new Image();im.onload=()=>render();im.src=`brand/logos/${w.id}.png?v=1`}return im.complete&&im.naturalWidth?im:null};
-const logoK=()=>{const im=P.logo==='below'&&logoImg();return im?LOGO_W*im.naturalHeight/im.naturalWidth:0};
+const logoK=()=>{const im=(P.logo==='below'||P.logo==='above')&&logoImg();return im?P.logoW/100*im.naturalHeight/im.naturalWidth:0};
+const logoFill=()=>({white:'#fff',black:'#111'})[P.logoCol]||(P.logo==='over'?'#fff':ink());
 const slot=()=>{const b=SLOTS[0],r=ratio().r,cap=credit()?CR*2.1:0,k=logoK(),gap=k?CR*1.6:0,top=geo().neck+P.neck/CM;return {...b,cx:geo().cx,top,w:Math.min(P.size/CM,(Math.min(LIMIT,geo().hem-4/CM)-top-cap-gap)/(1/r+k))}};
 const sizeTxt=()=>{const s=slot(),cm=Math.round(s.w*CM*2)/2;return `幅 約${cm}cm`+(cm<P.size?'（縦に収まる最大）':'')};
 const ink=()=>P.capColor||BODY[P.color].ink;
@@ -564,22 +568,22 @@ function tone(g,x,y,w,h){
 function makePrint(sc,IW){
   IW=Math.round(IW);
   const c=cropRect(sc),IH=Math.round(IW/ratio().r),C=credit();
-  const cs=CR*IW/slot().w,capH=C?cs*2.1:0,L=P.logo!=='none'?logoImg():null;
-  const lw=L?IW*(P.logo==='below'?LOGO_W:LOGO_OVER_W):0,lh=L?lw*L.naturalHeight/L.naturalWidth:0,lgap=L&&P.logo==='below'?cs*1.6:0;
-  const cv=document.createElement('canvas');cv.width=IW;cv.height=Math.round(IH+capH+(P.logo==='below'?lgap+lh:0));
+  const cs=CR*IW/slot().w,capH=C?cs*2.1:0,L=P.logo!=='none'?logoImg():null,out=L&&P.logo!=='over';
+  const lw=L?IW*P.logoW/100:0,lh=L?lw*L.naturalHeight/L.naturalWidth:0,lgap=out?cs*1.6:0,oy=L&&P.logo==='above'?Math.round(lh+lgap):0;
+  const cv=document.createElement('canvas');cv.width=IW;cv.height=Math.round(IH+capH+(out?lgap+lh:0));
   const g=cv.getContext('2d');
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  g.drawImage(sc.cv,c.x,c.y,c.w,c.h,0,0,IW,IH);
-  adjust(g,0,0,IW,IH);
-  if(P.fin==='mono')tone(g,0,0,IW,IH);
+  g.drawImage(sc.cv,c.x,c.y,c.w,c.h,0,oy,IW,IH);
+  adjust(g,0,oy,IW,IH);
+  if(P.fin==='mono')tone(g,0,oy,IW,IH);
   if(C){g.fillStyle=ink();g.textBaseline='alphabetic';g.font=`500 ${cs}px ${CAPFONT}`;
     if('letterSpacing' in g)g.letterSpacing='0px';
-    g.textAlign='right';g.fillText(C,IW,IH+cs*1.55)}
+    g.textAlign='right';g.fillText(C,IW,oy+IH+cs*1.55)}
   if(L){const t=document.createElement('canvas');t.width=Math.max(1,Math.round(lw));t.height=Math.max(1,Math.round(lh));const tg=t.getContext('2d');
     tg.imageSmoothingQuality='high';tg.drawImage(L,0,0,t.width,t.height);
-    if(P.logoCol==='auto'){tg.globalCompositeOperation='source-in';tg.fillStyle=P.logo==='over'?'#fff':ink();tg.fillRect(0,0,t.width,t.height)}
-    if(P.logo==='below')g.drawImage(t,(IW-t.width)/2,IH+capH+lgap);
-    else{const m=IW*.045;g.drawImage(t,m,IH-m-t.height)}}
+    if(P.logoCol!=='orig'){tg.globalCompositeOperation='source-in';tg.fillStyle=logoFill();tg.fillRect(0,0,t.width,t.height)}
+    const m=P.logo==='over'?IW*.045:0,lx=P.logoAl==='l'?m:P.logoAl==='r'?IW-m-t.width:(IW-t.width)/2;
+    g.drawImage(t,lx,P.logo==='above'?0:P.logo==='below'?IH+capH+lgap:IH-IW*.045-t.height)}
   return cv;
 }
 
@@ -630,8 +634,9 @@ function render(){
   {const sp=SPEC[P.item],hl=z=>z===P.tsize?' class="on"':'';$('#sztab').innerHTML=`<tr><th>cm</th>${TSIZES.map(z=>`<th${hl(z)}>${z}</th>`).join('')}</tr>`+['身丈','身幅','肩幅','袖丈'].map((l,i)=>`<tr><td>${l}</td>${TSIZES.map(z=>`<td${hl(z)}>${sp[z][i]}</td>`).join('')}</tr>`).join('')}
   $('#tsizes').innerHTML=TSIZES.map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');
   $('#ratios').innerHTML=RATIOS.map(r=>`<button class="opt chip" data-r="${r.id}" ${pressed(r.id===P.ratio)}>${r.name}</button>`).join('');
-  $('#logos').innerHTML=[['none','なし'],['below','写真の下'],['over','写真に重ねる']].map(([k,n])=>`<button class="opt chip" data-logo="${k}" ${pressed(k===P.logo)}>${n}</button>`).join('');
-  $('#logocols').innerHTML=[['auto',P.logo==='over'?'白':'ボディに合わせる'],['orig','オリジナルの色']].map(([k,n])=>`<button class="opt chip" data-lc="${k}" ${pressed(k===P.logoCol)}>${n}</button>`).join('');$('#logocolw').hidden=P.logo==='none';if(P.logo!=='none')logoImg();
+  $('#logos').innerHTML=[['none','なし'],['above','写真の上'],['below','写真の下'],['over','重ねる']].map(([k,n])=>`<button class="opt chip" data-logo="${k}" ${pressed(k===P.logo)}>${n}</button>`).join('');
+  $('#logocols').innerHTML=[['auto','自動'],['orig','オリジナル'],['white','白'],['black','黒']].map(([k,n])=>`<button class="opt chip" data-lc="${k}" ${pressed(k===P.logoCol)}>${n}</button>`).join('');
+  $('#logoals').innerHTML=[['l','左'],['c','中央'],['r','右']].map(([k,n])=>`<button class="opt chip" data-la="${k}" ${pressed(k===P.logoAl)}>${n}</button>`).join('');$('#logocolw').hidden=P.logo==='none';if(P.logo!=='none')logoImg();
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
   {const pre=[['','標準（'+(P.color==='white'?'白Tは黒':'濃色Tは白')+'）',B.ink]],cur=P.capColor.toLowerCase();
    $('#capc').innerHTML=pre.map(([v,n,d])=>`<button class="opt chip" data-cc="${v}" ${pressed(cur===v)}><i class="dot" style="background:${d||v};display:inline-block;vertical-align:-3px;margin-right:8px"></i>${n}</button>`).join('');}
@@ -644,7 +649,7 @@ function render(){
   draw();
 }
 function draw(){
-  for(const k of ['size','neck','op','zoom','px','py','br','ct','sat'])$('#'+k).value=P[k];{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===NECK_STD;
+  for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','logoW'])$('#'+k).value=P[k];$('#logoWv').textContent=P.logoW+'%';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===NECK_STD;
   $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${NECK_STD}cm）。ロンT Mサイズ（身幅52cm）を基準にした目安です。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
   const s=slot(),pr=$('#print'),gh=$('#ghost'),sc=scenes[sel];
   const pos=el=>{el.style.left=(TOX+(s.cx-s.w/2)*TS)/W*100+'%';el.style.top=(TOY+s.top*TS)/H*100+'%';el.style.width=s.w*TS/W*100+'%'};
@@ -654,7 +659,7 @@ function draw(){
   save();
 }
 let qty=1;
-const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税抜）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['仕上げ',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`],['作品ロゴ',P.logo==='none'?'なし':(P.logo==='below'?'写真の下':'写真に重ねる')+'・'+(P.logoCol==='orig'?'オリジナルの色':(P.logo==='over'?'白':'ボディに合わせる'))],['コピーライト',credit()||'なし']]};
+const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税抜）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['仕上げ',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`],['作品ロゴ',P.logo==='none'?'なし':({above:'写真の上',below:'写真の下',over:'写真に重ねる'})[P.logo]+'・'+({l:'左',c:'中央',r:'右'})[P.logoAl]+'・幅'+P.logoW+'%・'+({auto:'自動',orig:'オリジナル',white:'白',black:'黒'})[P.logoCol]],['コピーライト',credit()||'なし']]};
 const summary=()=>{const sc=scenes[sel],s=slot();return [item(),`シーン：${sc?sc.name+(sc.t==null?'':' '+tc(sc.t)):'なし'}`,`位置：${s.name}・首元から${P.neck}cm・${sizeTxt()}`,`トリミング：${ratio().name}・拡大${P.zoom}%・横${P.px}・縦${P.py}`,`仕上げ：${FINS.find(f=>f.id===P.fin).name}・不透明度${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`,`コピーライト：${credit()?credit()+'（'+'右下'+'）':'なし'}`,`文字色：${ink().toUpperCase()}`].join('\n')};
 
 /* ---------- events ---------- */
@@ -664,15 +669,15 @@ on('#items','data-it',v=>{P.item=v;render()});
 on('#tsizes','data-z',v=>{P.tsize=v;render()});
 on('#ratios','data-r',v=>{P.ratio=v;render()});
 on('#fins','data-fin',v=>{P.fin=v;render()});
-on('#logos','data-logo',v=>{P.logo=v;render()});on('#logocols','data-lc',v=>{P.logoCol=v;render()});
+on('#logos','data-logo',v=>{P.logo=v;render()});on('#logocols','data-lc',v=>{P.logoCol=v;render()});on('#logoals','data-la',v=>{P.logoAl=v;render()});
 $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){P.capColor=b.dataset.cc;render()}});
 $('#caphex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.capColor=v.toLowerCase();render()}});
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
 $('#neckdef').onclick=()=>{P.neck=NECK_STD;draw()};
 /* sliders stick at their standard value: within 4% of it the thumb holds there (a short buzz on phones), and a tick marks the spot */
-const SNAP={size:28,neck:8,op:85,px:50,py:50,br:0,ct:0,sat:0};
+const SNAP={size:28,neck:8,op:85,px:50,py:50,br:0,ct:0,sat:0,logoW:45};
 for(const [k,d] of Object.entries(SNAP)){const el=$('#'+k),w=document.createElement('span');w.className='rng';w.style.setProperty('--d',(d-el.min)/(el.max-el.min));el.before(w);w.append(el,document.createElement('i'))}
-for(const k of ['size','neck','op','zoom','px','py','br','ct','sat'])$('#'+k).addEventListener('input',e=>{const el=e.target;let v=+el.value;const d=SNAP[k];
+for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','logoW'])$('#'+k).addEventListener('input',e=>{const el=e.target;let v=+el.value;const d=SNAP[k];
   if(d!=null){if(Math.abs(v-d)<=(el.max-el.min)*.04){v=d;el.value=d}
     if(v===d&&P[k]!==d){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}const o=el.parentNode.nextElementSibling;if(o){o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit')}}}
   P[k]=v;draw()});
@@ -688,7 +693,7 @@ function loadPick(i){
   const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);addScene(c,w.picks[i],w.t,false,key)};
   im.src=`picks/${w.id}-${i+1}.jpg?v=10`;
 }
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('#msg').textContent='内容をコピーしました'}catch(e){$('#msg').textContent='コピーできませんでした'}};
+
 
 /* drag the print to reframe */
 let drag=null;const pr=$('#print');
