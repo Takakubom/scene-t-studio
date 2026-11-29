@@ -393,10 +393,7 @@ dialog{border-radius:20px}
       </details>
       <label class="f" style="margin-top:16px">コピーライトの文字色
         <span class="opts" id="capc"></span></label>
-      <div class="pickc"><label for="capcolor">好きな色を指定</label><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"></div>
-      <div class="btns">
-        <button class="btn" id="reset" style="grid-column:1/-1">リセット</button>
-      </div>
+      <div class="pickc"><label for="capcolor">好きな色を指定</label><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></div>
       <button id="export" hidden></button>
       <p class="note" id="msg" aria-live="polite"></p>
     </section>
@@ -694,7 +691,7 @@ function render(){
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
   {const pre=[['','標準（'+(P.color==='white'?'白Tは黒':'濃色Tは白')+'）',B.ink]],cur=P.capColor.toLowerCase();
    $('#capc').innerHTML=pre.map(([v,n,d])=>`<button class="opt chip" data-cc="${v}" ${pressed(cur===v)}><i class="dot" style="background:${d||v};display:inline-block;vertical-align:-3px;margin-right:8px"></i>${n}</button>`).join('');}
-  $('#capcolor').value=P.capColor||B.ink;
+  $('#capcolor').value=P.capColor||B.ink;if(document.activeElement!==$('#caphex'))$('#caphex').value=(P.capColor||B.ink).toUpperCase();
   {const w=work(),hv=!!(w&&w.v),pk=hv&&P.mode==='pick',cur=scenes[sel]?.key;
    $('#modes').hidden=!hv;$('#pickwrap').hidden=!pk;$('#videowrap').hidden=pk;
    $('#modes').innerHTML=`<button class="opt" data-m="pick" ${pressed(P.mode==='pick')}>おすすめから選ぶ</button><button class="opt" data-m="video" ${pressed(P.mode==='video')}>動画を見て決める</button>`;
@@ -1072,7 +1069,8 @@ addScene(sample(),null,'サンプル',true);setBg();
  window.fvBack=()=>{if(history.state&&history.state.studio)history.back();else back()};}
 /* back to the opening sample: default work, body, size, crop and finish (undoable) */
 const toSample=()=>{hist.commit();P=JSON.parse(JSON.stringify(DEF));setBg();loadPick(0);render();$('#msg').textContent='';hist.commit()};
-$('#tosample').onclick=toSample;$('#reset').onclick=toSample;
+$('#tosample').onclick=toSample;
+$('#caphex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.capColor=v.toLowerCase();render()}});
 $('#undo').onclick=()=>hist.go(-1);$('#redo').onclick=()=>hist.go(1);
 document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.target.closest('input[type=text],input:not([type]),textarea'))return;const k=e.key.toLowerCase();
   if(k==='z'&&!e.shiftKey){e.preventDefault();hist.go(-1)}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();hist.go(1)}});
