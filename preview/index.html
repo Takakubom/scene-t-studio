@@ -412,7 +412,8 @@ dialog{border-radius:20px}
         <div class="row" style="margin-top:16px"><span>首元から</span><input type="range" id="backY" min="1" max="30" step="0.5" aria-label="背面ロゴの上下位置（首元からの距離 cm）"><output id="backYv"></output></div>
         <div class="row"><span>大きさ</span><input type="range" id="backW" min="5" max="35" step="0.5" aria-label="背面ロゴの幅（cm）"><output id="backWv"></output></div>
       </div>
-      <div id="logocolw2"><div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div></div>
+      <div id="logocolw2"><div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <div class="pickc"><label for="logocolor">好きな色を指定</label><input type="color" class="swatch" id="logocolor" aria-label="ロゴの色を指定"><input class="in hex" id="logohex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="ロゴのカラーコード（#RRGGBB）"></div></div>
     </section>
     </div>
     <div class="wiznav">
@@ -509,7 +510,7 @@ const WORKS=[
   {id:'stilldark',t:'still dark',c:'©still dark',v:'../trailers/stilldark.mp4',picks:[null,null,null,null,null,null]}
 ];
 const work=()=>WORKS.find(w=>w.id===P.work);
-const DEF={item:'long',color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,logo:'none',logoCol:'auto',logoAl:'c',logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'below',backCr:true,backW:9,backY:3};
+const DEF={item:'long',color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'below',backCr:true,backW:9,backY:3};
 /* the letterbox trim is no longer a choice: it is always on */
 let P={...DEF};
 try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='object'){for(const k in DEF)if(typeof v[k]===typeof DEF[k])P[k]=v[k];
@@ -520,7 +521,7 @@ try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='
   if(v.rv!==2){P.ratio='169';P.rv=2} /* default ratio moved to 16:9 */
   if(v.cv!==2){P.color='white';P.cv=2} /* default body colour moved to white */}}catch(e){}
 const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);P.neck=clamp(Math.round(P.neck*2)/2,3,15);
-if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['auto','orig','white','black'].includes(P.logoCol))P.logoCol='auto';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';if(P.back==='logocr')P.back='logo';if(!['none','logo'].includes(P.back))P.back='none';if(P.back!=='none'&&P.logo!=='none')P.back='none';if(!['above','below','over'].includes(P.logoPos))P.logoPos=P.logo!=='none'?P.logo:'below';P.backCr=P.backCr!==false;P.backW=clamp(+P.backW||9,5,35);P.backY=clamp(+P.backY||3,1,30);if(!['neck','center'].includes(P.backPos))P.backPos='neck';P.logoW=clamp(Math.round(+P.logoW||45),15,100);P.logoY=clamp(Math.round(P.logoY==null?10:+P.logoY),0,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='long';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
+if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['orig','white','black','custom'].includes(P.logoCol))P.logoCol='orig';if(!/^#[0-9a-f]{6}$/i.test(P.logoHex||''))P.logoHex='#1a1a1a';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';if(P.back==='logocr')P.back='logo';if(!['none','logo'].includes(P.back))P.back='none';if(P.back!=='none'&&P.logo!=='none')P.back='none';if(!['above','below','over'].includes(P.logoPos))P.logoPos=P.logo!=='none'?P.logo:'below';P.backCr=P.backCr!==false;P.backW=clamp(+P.backW||9,5,35);P.backY=clamp(+P.backY||3,1,30);if(!['neck','center'].includes(P.backPos))P.backPos='neck';P.logoW=clamp(Math.round(+P.logoW||45),15,100);P.logoY=clamp(Math.round(P.logoY==null?10:+P.logoY),0,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='long';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
 if(!/^#[0-9a-f]{6}$/i.test(P.capColor))P.capColor='';
 if(!WORKS.some(w=>w.id===P.work))P.work='curfew';if(P.mode!=='video')P.mode='pick';
 /* copyright text is fixed per work; no work chosen → the company line */
@@ -566,11 +567,11 @@ function makeBack(sc,IW){
     if(C){g.fillStyle=ink();g.font=`500 ${cs}px ${CAPFONT}`;g.textAlign='right';g.fillText(C,IW,IH+cs*1.55)}return cv}
   const L=logoImg();if(!L)return null;const lh=Math.round(IW*L.naturalHeight/L.naturalWidth),capH=P.back==='logocr'&&C?cs*2.6:0;
   cv.width=IW;cv.height=Math.round(lh+capH);g.drawImage(L,0,0,IW,lh);
-  if(P.logoCol!=='orig'){g.globalCompositeOperation='source-in';g.fillStyle=({white:'#fff',black:'#111'})[P.logoCol]||ink();g.fillRect(0,0,IW,lh);g.globalCompositeOperation='source-over'}
+  if(P.logoCol!=='orig'){g.globalCompositeOperation='source-in';g.fillStyle=logoFill();g.fillRect(0,0,IW,lh);g.globalCompositeOperation='source-over'}
   if(capH){g.fillStyle=ink();g.font=`500 ${cs}px ${CAPFONT}`;g.textAlign='center';g.fillText(C,IW/2,lh+cs*2)}
   return cv}
 const logoGapCm=()=>.2+P.logoY/100*5.8;
-const logoFill=()=>({white:'#fff',black:'#111'})[P.logoCol]||(P.logo==='over'?'#fff':ink());
+const logoFill=()=>({white:'#ffffff',black:'#111111',custom:P.logoHex})[P.logoCol]||'#111111';
 const slot=()=>{const b=SLOTS[0],r=ratio().r,cap=credit()?CR*2.1:0,k=logoK(),gap=k?logoGapCm()/CM:0,top=geo().neck+P.neck/CM;return {...b,cx:geo().cx,top,w:Math.min(P.size/CM,(Math.min(LIMIT,geo().hem-4/CM)-top-cap-gap)/(1/r+k))}};
 const sizeTxt=()=>{const s=slot(),cm=Math.round(s.w*CM*2)/2;return `幅 約${cm}cm`+(cm<P.size?'（縦に収まる最大）':'')};
 const ink=()=>P.capColor||BODY[P.color].ink;
@@ -685,7 +686,8 @@ function render(){
   $('#frontw').hidden=side!=='front';$('#backw').hidden=side!=='back';$('#logocolw2').hidden=side==='none';
 }
   $('#logos').innerHTML=[['above','写真の上'],['below','写真の下'],['over','重ねる']].map(([k,n])=>`<button class="opt chip" data-logo="${k}" ${pressed(k===P.logo)}>${n}</button>`).join('');
-  $('#logocols').innerHTML=[['auto','自動'],['orig','オリジナル'],['white','白'],['black','黒']].map(([k,n])=>`<button class="opt chip" data-lc="${k}" ${pressed(k===P.logoCol)}>${n}</button>`).join('');
+  $('#logocolor').value=P.logoCol==='orig'?P.logoHex:logoFill();if(document.activeElement!==$('#logohex'))$('#logohex').value=P.logoCol==='orig'?'':logoFill().toUpperCase();$('#logohex').placeholder=P.logoHex.toUpperCase();
+  $('#logocols').innerHTML=[['orig','オリジナル'],['white','白'],['black','黒']].map(([k,n])=>`<button class="opt chip" data-lc="${k}" ${pressed(k===P.logoCol)}>${n}</button>`).join('');
   $('#logoals').innerHTML=[['l','左'],['c','中央'],['r','右']].map(([k,n])=>`<button class="opt chip" data-la="${k}" ${pressed(k===P.logoAl)}>${n}</button>`).join('');if(P.logo!=='none'||P.back!=='none')logoImg();
   $('#backposs').innerHTML=[['neck','首の後ろ'],['center','背中の中央']].map(([k,n])=>`<button class="opt chip" data-bp="${k}" ${pressed(BACK_PRESET[k].w===P.backW&&BACK_PRESET[k].y===P.backY)}>${n}</button>`).join('');
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
@@ -714,7 +716,7 @@ function draw(){
   save();
 }
 let qty=1;
-const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税抜）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['色味',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`],['作品ロゴ（オモテ）',P.logo==='none'?'なし':({above:'写真の上',below:'写真の下',over:'写真に重ねる'})[P.logo]+'・'+({l:'左',c:'中央',r:'右'})[P.logoAl]+'・幅'+P.logoW+'%・'+({auto:'自動',orig:'オリジナル',white:'白',black:'黒'})[P.logoCol]+'（+'+yen(PRICE.logo)+'）'],...(P.back!=='none'?[['作品ロゴ（ウラ）','首元から'+P.backY+'cm・幅'+P.backW+'cm'+'・'+({auto:'自動',orig:'オリジナル',white:'白',black:'黒'})[P.logoCol]+'（+'+yen(PRICE.logo)+'）']]:[]),['コピーライト',credit()||'なし']].filter(([k,v])=>!(k==='作品ロゴ（オモテ）'&&v==='なし'&&P.back!=='none'))};
+const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税抜）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['色味',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`],['作品ロゴ（オモテ）',P.logo==='none'?'なし':({above:'写真の上',below:'写真の下',over:'写真に重ねる'})[P.logo]+'・'+({l:'左',c:'中央',r:'右'})[P.logoAl]+'・幅'+P.logoW+'%・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オリジナル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(PRICE.logo)+'）'],...(P.back!=='none'?[['作品ロゴ（ウラ）','首元から'+P.backY+'cm・幅'+P.backW+'cm'+'・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オリジナル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(PRICE.logo)+'）']]:[]),['コピーライト',credit()||'なし']].filter(([k,v])=>!(k==='作品ロゴ（オモテ）'&&v==='なし'&&P.back!=='none'))};
 const summary=()=>{const sc=scenes[sel],s=slot();return [item(),`シーン：${sc?sc.name+(sc.t==null?'':' '+tc(sc.t)):'なし'}`,`位置：${s.name}・首元から${P.neck}cm・${sizeTxt()}`,`トリミング：${ratio().name}・拡大${P.zoom}%・横${P.px}・縦${P.py}`,`色味：${FINS.find(f=>f.id===P.fin).name}・不透明度${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`,`コピーライト：${credit()?credit()+'（'+'右下'+'）':'なし'}`,`文字色：${ink().toUpperCase()}`].join('\n')};
 
 /* ---------- events ---------- */
@@ -726,7 +728,9 @@ on('#ratios','data-r',v=>{P.ratio=v;render()});
 on('#fins','data-fin',v=>{P.fin=v;render()});
 on('#logos','data-logo',v=>{P.logo=P.logoPos=v;VIEW='front';render()});
 on('#logoside','data-ls',v=>{if(v==='front'){P.logo=P.logoPos;P.back='none';VIEW='front'}else if(v==='back'){P.logo='none';P.back='logo';VIEW='back'}else{P.logo=P.back='none';VIEW='front'}render()});
-on('#logocols','data-lc',v=>{P.logoCol=v;render()});on('#logoals','data-la',v=>{P.logoAl=v;VIEW='front';render()});
+on('#logocols','data-lc',v=>{P.logoCol=v;render()});
+$('#logocolor').addEventListener('input',e=>{P.logoHex=e.target.value.toLowerCase();P.logoCol='custom';render()});
+$('#logohex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.logoHex=v.toLowerCase();P.logoCol='custom';render()}});on('#logoals','data-la',v=>{P.logoAl=v;VIEW='front';render()});
 on('#backposs','data-bp',v=>{P.backPos=v;P.backW=BACK_PRESET[v].w;P.backY=BACK_PRESET[v].y;VIEW='back';render()});
 on('#sidesw','data-side',v=>{VIEW=v;render()});
 $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){P.capColor=b.dataset.cc;render()}});
