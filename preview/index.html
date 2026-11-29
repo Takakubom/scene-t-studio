@@ -583,7 +583,7 @@ function addScene(cv,t,name,sample=false,key=''){
 /* ---------- render ---------- */
 const pressed=b=>`aria-pressed="${b}"`;
 const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
-const PRICE={base:4000,black:500,long:1000},unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0),yen=n=>n.toLocaleString('ja-JP')+'円',setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
+const PRICE={base:4000,black:500,long:1000},unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function render(){
   const B=BODY[P.color];
   if($('#base').getAttribute('src')!==bodySrc())$('#base').src=bodySrc();
