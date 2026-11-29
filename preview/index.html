@@ -152,7 +152,12 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .oimgs{display:grid;gap:10px;position:sticky;top:0}.oimgs.two{grid-template-columns:1fr 1fr}
 .oimgs figure{margin:0;position:relative}.oimgs img{width:100%;display:block;border-radius:14px;background:#2b2927;aspect-ratio:1}
 .oimgs figcaption{position:absolute;left:10px;top:10px;font:500 10px/1 "Noto Sans JP",sans-serif;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:rgba(20,20,20,.7);color:#f0ede8}
-.oimgs:not(.two) figcaption{display:none}
+.oimgs figcaption{display:none}
+.othumbs{display:grid;grid-template-columns:repeat(2,minmax(0,120px));gap:10px}
+.othumbs button{position:relative;padding:0;border:1.5px solid transparent;border-radius:12px;background:none;cursor:pointer;overflow:hidden;color:#f0ede8}
+.othumbs button[aria-pressed=true]{border-color:#f0ede8}
+.othumbs img{width:100%;aspect-ratio:1;display:block;border-radius:10px}
+.othumbs span{position:absolute;left:6px;bottom:6px;font:500 10px/1 "Noto Sans JP",sans-serif;padding:4px 7px;border-radius:999px;background:rgba(20,20,20,.75)}
 .odlg .osum{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;gap:0;font-size:13px}
 .odlg .osum dt,.odlg .osum dd{padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07)}.odlg .osum dt{color:#9a978f;white-space:nowrap}.odlg .osum dd{line-height:1.55}
 .ofoot{margin-top:14px}.odlg .qty{margin-top:0}.odlg .qty .btn{width:40px;min-height:36px;border-radius:10px;background:#1f1f1f;border-color:#3a3a3c;color:#f0ede8}
@@ -161,7 +166,7 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .odlg .more{margin-top:12px}.odlg .pr{border-radius:10px}
 .odone{text-align:center;max-width:420px;margin:0 auto;padding:6px 0}.odone img{width:min(100%,320px);display:block;margin:0 auto 18px;border-radius:16px;aspect-ratio:1}
 .odone h2{margin:0 0 6px;font:600 20px/1.3 "Noto Sans JP",sans-serif}.odone .btn{margin-top:18px}
-@media (max-width:760px){.odlg{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}.odlg .dlg{padding:16px 16px 20px}.ogrid{grid-template-columns:1fr;gap:16px}.oimgs{position:static}}
+@media (max-width:760px){.odlg{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}.odlg .dlg{padding:16px 16px 20px}.ogrid{grid-template-columns:1fr;gap:16px}.oimgs{position:static}.othumbs{grid-template-columns:repeat(2,72px)}}
 .chip .ptag{margin-left:6px}
 .numw{display:flex;align-items:center;justify-content:flex-end;gap:3px;height:30px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.06);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;transition:border-color .12s}
 .numw:hover{border-color:var(--line)}.numw:focus-within{border-color:var(--ink);color:var(--ink)}
@@ -474,6 +479,7 @@ dialog{border-radius:20px}
     <div class="oimgs" id="oimgs">
       <figure><img id="outimg" alt="仕上がりイメージ（オモテ）"><figcaption>オモテ</figcaption></figure>
       <figure id="outbackf" hidden><img id="outback" alt="仕上がりイメージ（ウラ）"><figcaption>ウラ</figcaption></figure>
+      <div class="othumbs" id="othumbs" hidden><button data-of="front" aria-pressed="true"><img id="othf" alt=""><span>オモテ</span></button><button data-of="back" aria-pressed="false"><img id="othb" alt=""><span>ウラ</span></button></div>
     </div>
     <div class="oside">
       <dl class="osum" id="osum"></dl>
@@ -903,7 +909,7 @@ $('#export').onclick=async()=>{
   pp.width=p0.width;pp.height=p0.height;{const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0)}
   out={mock:await blob(c),print:await blob(pp)};
   $('#outimg').src=c.toDataURL('image/png');$('#outprint').src=pp.toDataURL('image/png');
-  if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png');$('#outbackf').hidden=false}else $('#outbackf').hidden=true;$('#oimgs').classList.toggle('two',P.back!=='none');
+  if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png')}$('#othf').src=$('#outimg').src;$('#othb').src=$('#outback').src;$('#othumbs').hidden=P.back==='none';showFace('front');
   $('#prinfo').textContent=`入稿用：${pp.width}×${pp.height}px（背景透明・元映像の解像度のまま・不透明度${P.op}%）`;
   $('#saveMsg').textContent='';$('#dl').hidden=$('#dlp').hidden=false;
   $('#osum').innerHTML=orderRows().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
@@ -916,6 +922,8 @@ const base=()=>(scenes[sel]?.name||'photo-t').replace(/[\\/:*?"<>|]/g,'_');
 $('#dl').onclick=()=>saveAs(out.mock,base()+'_photot.png');
 $('#dlp').onclick=()=>saveAs(out.print,base()+'_print.png');
 $('#close').onclick=()=>$('#dlg').close();
+function showFace(f){$('#outimg').parentNode.hidden=f!=='front';$('#outbackf').hidden=f!=='back';document.querySelectorAll('#othumbs [data-of]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.of===f))}
+$('#othumbs').addEventListener('click',e=>{const b=e.target.closest('[data-of]');if(b)showFace(b.dataset.of)});
 $('#qm').onclick=()=>{qty=Math.max(1,qty-1);$('#qv').textContent=qty;setTot()};
 $('#qp').onclick=()=>{qty=Math.min(10,qty+1);$('#qv').textContent=qty;setTot()};
 $('#order').onclick=()=>{$('#doneimg').src=$('#outimg').src;$('#ordform').hidden=true;$('#orddone').hidden=false};
