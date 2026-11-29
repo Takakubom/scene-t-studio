@@ -142,6 +142,9 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:14px;margin-top:8px}
 .wiznav .btn{min-height:42px;font-size:13px;padding:8px 12px}
 #prev{border-color:#3a3a3c}
+/* toolbar inset from the rounded frame */
+.view .hbtns{top:14px;left:14px}.view .imgbtn{top:14px;right:14px}.view .zoombtn{bottom:14px;right:14px}.view .sidesw{top:14px}
+@media (max-width:900px){.view .hbtns{top:12px;left:12px}.view .imgbtn{top:auto;bottom:12px;left:12px;right:auto}.view .zoombtn{bottom:12px;right:12px}.view .sidesw{top:12px;right:12px}}
 .view .zoombtn{top:auto;bottom:8px;right:8px}.view .imgbtn{right:8px}
 @media (max-width:900px){.view .sidesw{left:auto;right:8px;transform:none}.view .imgbtn{right:auto}}
 #bprint{position:absolute;display:block;height:auto;pointer-events:none;z-index:3}
