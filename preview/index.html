@@ -714,7 +714,7 @@ function render(){
 }
 function draw(){
   for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','logoW','logoY','backW','backY'])$('#'+k).value=P[k];$('#backWv').textContent=P.backW+'cm';document.querySelectorAll('#backposs [data-bp]').forEach(b=>{const q=BACK_PRESET[b.dataset.bp];b.setAttribute('aria-pressed',q.w===P.backW&&q.y===P.backY)});$('#backYv').textContent=P.backY+'cm';$('#logoWv').textContent=P.logoW+'%';$('#logoYl').textContent=P.logo==='over'?'上下':'間隔';$('#logoYv').textContent=P.logo==='over'?P.logoY+'%':logoGapCm().toFixed(1)+'cm';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===NECK_STD;
-  $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${NECK_STD}cm）。Mサイズ（身幅53cm）を基準にした目安です。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
+  $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${NECK_STD}cm）。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
   const s=slot(),pr=$('#print'),gh=$('#ghost'),sc=scenes[sel];
   const pos=el=>{el.style.left=(TOX+(s.cx-s.w/2)*TS)/W*100+'%';el.style.top=(TOY+s.top*TS)/H*100+'%';el.style.width=s.w*TS/W*100+'%'};
   const bp=$('#bprint');
