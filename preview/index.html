@@ -543,7 +543,7 @@ const TORSO={short:289,long:281}; /* body width in stage px on the photos */
 let CM=53/289;/* preview is always drawn at M size (one photo for every size); the chart shows the real differences */
 const setCM=()=>{CM=(SPEC[P.item]||SPEC.long).M[1]/(TORSO[P.item]||281)};setCM();
 const LIMIT=492,NECK_STD=8;
-const CR=2.8;
+const CR=2.24; /* copyright cap height in stage px (was 2.8, ×0.8) */
 /* film title logos (transparent PNGs); 'below' = centred under the scene, 'over' = laid on the scene's lower left */
 const LOGOS={};
 const logoImg=()=>{const w=work();if(!w)return null;let im=LOGOS[w.id];if(!im){im=LOGOS[w.id]=new Image();im.onload=()=>render();im.src=`brand/logos/${w.id}.png?v=1`}return im.complete&&im.naturalWidth?im:null};
@@ -554,7 +554,7 @@ const BACK_W={neck:{logo:9,logocr:9,scene:10},center:{logo:24,logocr:24,scene:26
 const backSrc=()=>it().back.src[P.color]||it().back.src.white;
 const bslot=()=>{const b=it().back;return {cx:b.cx,top:b.neck+BACK_TOP[P.backPos]/CM,w:BACK_W[P.backPos][P.back]/CM}};
 function makeBack(sc,IW){
-  IW=Math.round(IW);const cm=BACK_W[P.backPos][P.back],cs=IW*.5/cm,C=credit();
+  IW=Math.round(IW);const cm=BACK_W[P.backPos][P.back],cs=IW*.4/cm,C=credit();
   const cv=document.createElement('canvas'),g=cv.getContext('2d');g.imageSmoothingQuality='high';
   if(P.back==='scene'){if(!sc)return null;const c=cropRect(sc),IH=Math.round(IW/ratio().r),capH=C?cs*2.1:0;cv.width=IW;cv.height=Math.round(IH+capH);
     g.drawImage(sc.cv,c.x,c.y,c.w,c.h,0,0,IW,IH);adjust(g,0,0,IW,IH);if(P.fin==='mono')tone(g,0,0,IW,IH);
