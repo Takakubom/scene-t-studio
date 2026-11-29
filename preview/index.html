@@ -738,7 +738,7 @@ $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
 $('#neckdef').onclick=()=>{P.neck=NECK_STD;draw()};
 /* sliders stick at their standard value: within 4% of it the thumb holds there (a short buzz on phones), and a tick marks the spot */
-const SNAP={size:28,neck:8,op:85,px:50,py:50,br:0,ct:0,sat:0,logoW:45,logoY:10};
+const SNAP={size:28,neck:8,op:85,zoom:100,px:50,py:50,br:0,ct:0,sat:0,logoW:45,logoY:10,backW:9,backY:3};
 for(const [k,d] of Object.entries(SNAP)){const el=$('#'+k),w=document.createElement('span');w.className='rng';w.style.setProperty('--d',(d-el.min)/(el.max-el.min));el.before(w);w.append(el,document.createElement('i'))}
 for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','logoW','logoY','backW','backY'])$('#'+k).addEventListener('input',e=>{if((k==='backW'||k==='backY')&&VIEW!=='back'){VIEW='back';render()}const el=e.target;let v=+el.value;const d=SNAP[k];
   if(d!=null){if(Math.abs(v-d)<=(el.max-el.min)*.04){v=d;el.value=d}
