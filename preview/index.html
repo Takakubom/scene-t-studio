@@ -142,6 +142,11 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:14px;margin-top:8px}
 .wiznav .btn{min-height:42px;font-size:13px;padding:8px 12px}
 #prev{border-color:#3a3a3c}
+.numw{display:flex;align-items:center;justify-content:flex-end;gap:3px;height:30px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.06);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;transition:border-color .12s}
+.numw:hover{border-color:var(--line)}.numw:focus-within{border-color:var(--ink);color:var(--ink)}
+.numw .num{width:100%;min-width:0;border:0;background:none;padding:0;text-align:right;font:inherit;color:var(--ink);outline:none;-moz-appearance:textfield;appearance:textfield}
+.numw .num::-webkit-inner-spin-button,.numw .num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.numw i{font-style:normal;flex:none;line-height:1}.numw .num{line-height:16px;height:16px;margin:0;align-self:center;display:block}.numw i{line-height:16px;height:16px}
 .pickc{grid-template-columns:minmax(0,1fr) auto}
 .cfield{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:9.5em}
 .cfield .swatch{width:30px;height:30px;flex:none;border:0;border-radius:8px;padding:0;background:none;overflow:hidden}
@@ -172,7 +177,7 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .cell img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
 .cell em{font-style:normal;font-size:10.5px;font-variant-numeric:tabular-nums;padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:12px;color:var(--mute);margin:16px 0 6px}
-.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-size:13px}
+.row{display:grid;grid-template-columns:4.6em minmax(0,1fr) 5.2em;align-items:center;gap:10px;font-size:13px}
 .row output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px}
 .in{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
 .in:focus-visible{outline:2px solid var(--ink);outline-offset:-1px}
@@ -245,7 +250,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .mdlg{max-width:min(92vw,620px)}.mdlg img{max-height:78vh;object-fit:contain}
 .osum{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px}.osum dt{color:var(--mute)}.osum dd{margin:0;overflow-wrap:anywhere}
 .qty{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px}.qty span{color:var(--mute);margin-right:auto}.qty .btn{width:44px;padding:0}.qty output{min-width:2em;text-align:center;font-size:15px}
-.adj .row{margin-top:6px;grid-template-columns:5.8em minmax(0,1fr) 3.4em}.adj .row span{white-space:nowrap}.adj[open] summary{color:var(--ink)}
+.adj .row{margin-top:6px;grid-template-columns:5.8em minmax(0,1fr) 5.2em}.adj .row span{white-space:nowrap}.adj[open] summary{color:var(--ink)}
 /* toggle: white label with a chevron that turns down when open */
 .adj summary{list-style:none;color:var(--ink);font-size:13px;gap:6px}.adj summary::-webkit-details-marker{display:none}
 .adj summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-left:2px}
@@ -397,9 +402,8 @@ dialog{border-radius:20px}
         <div class="row"><span>彩度</span><input type="range" id="sat" min="-50" max="50" step="1" aria-label="彩度"><output id="satv"></output></div>
         <button class="link" id="adjreset" style="min-height:0;padding:4px 0 0">調整を元に戻す</button>
       </details>
-      <label class="f" style="margin-top:16px">コピーライトの文字色
-        <span class="opts" id="capc"></span></label>
-      <div class="pickc"><label for="capcolor">好きな色を指定</label><span class="cfield"><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></span></div>
+      <span class="opts" id="capc" hidden></span>
+      <div class="pickc" style="margin-top:18px"><label for="capcolor">コピーライトの文字色</label><span class="cfield"><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></span></div>
       <button id="export" hidden></button>
       <p class="note" id="msg" aria-live="polite"></p>
     </section>
@@ -720,6 +724,7 @@ function draw(){
   if(sc){const cv=makePrint(sc,s.w*2);pr.width=cv.width;pr.height=cv.height;pr.getContext('2d').drawImage(cv,0,0);pos(pr);pr.hidden=false;gh.hidden=true}
   else{pr.hidden=true;pos(gh);gh.style.height=s.w*TS/ratio().r/H*100+'%';gh.hidden=false}}
   $('#export').disabled=!sc;$('#next').disabled=stepI===NSTEP-1&&!sc;
+  if(window.__numsReady)syncNums();
   save();
 }
 let qty=1;
@@ -752,6 +757,19 @@ for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','logoW','log
     if(v===d&&P[k]!==d){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}const o=el.parentNode.nextElementSibling;if(o){o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit')}}}
   P[k]=v;draw()});
 $('#adjreset').onclick=()=>{P.br=P.ct=P.sat=0;render()};
+/* editable numbers beside each slider: type a value (or use ↑↓) for fine adjustment */
+const NUMK={size:'cm',neck:'cm',zoom:'%',px:'',py:'',op:'%',br:'',ct:'',sat:'',logoY:'',logoW:'%',backY:'cm',backW:'cm'};
+const gapMode=()=>P.logo!=='over';
+const numSpec=k=>{const r=$('#'+k);if(k==='logoY'&&gapMode())return {min:.2,max:6,step:.1,unit:'cm',get:()=>+logoGapCm().toFixed(1),set:v=>{P.logoY=Math.round((v-.2)/5.8*100)}};
+  return {min:+r.min,max:+r.max,step:+r.step||1,unit:k==='logoY'?'%':NUMK[k],get:()=>P[k],set:v=>{P[k]=v}}};
+for(const k of Object.keys(NUMK)){const o=$('#'+k+'v');if(!o)continue;const w=document.createElement('span');w.className='numw';
+  w.innerHTML=`<input class="num" type="number" inputmode="decimal" aria-label="${$('#'+k).getAttribute('aria-label')||k}の数値"><i></i>`;o.after(w);o.hidden=true;
+  const inp=w.firstChild,commit=()=>{const sp=numSpec(k);let v=parseFloat(inp.value);if(isNaN(v)){syncNums();return}
+    v=clamp(Math.round(v/sp.step)*sp.step,sp.min,sp.max);v=+v.toFixed(2);if(v!==sp.get()){hist.commit&&hist.commit();sp.set(v);if(k==='backW'||k==='backY')VIEW='back';render()}else syncNums()};
+  inp.addEventListener('change',commit);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){inp.blur()}});}
+function syncNums(){for(const k of Object.keys(NUMK)){const o=$('#'+k+'v');if(!o)continue;const w=o.nextElementSibling;if(!w||!w.classList.contains('numw'))continue;
+  const sp=numSpec(k),inp=w.firstChild;inp.min=sp.min;inp.max=sp.max;inp.step=sp.step;if(document.activeElement!==inp)inp.value=sp.get();w.lastChild.textContent=sp.unit}}
+window.__numsReady=true;syncNums();
 $('#work').innerHTML=WORKS.map(w=>`<button class="opt wk" role="radio" data-w="${w.id}"><img src="picks/${w.id}-1.jpg?v=10" alt=""><span><b>${esc(w.t)}</b>${w.o&&w.o!==w.t?`<small>${esc(w.o)}</small>`:''}</span></button>`).join('');
 on('#work','data-w',v=>{if(v===P.work)return;P.work=v;const w=work();setBg();
   if(w&&w.v){if(P.mode==='video')openTrailer(w);else loadPick(0)}render()});
