@@ -138,6 +138,9 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .pane:not(.on){display:none}
 .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:14px;margin-top:8px;border-top:1px solid var(--line)}
 .wiznav .btn{min-height:42px;font-size:13px;padding:8px 12px}
+.ptag{font-size:11px;color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}.opt[aria-pressed=true] .ptag{color:inherit;opacity:.75}
+.pricebar{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--mute)}.pricebar b{margin-left:auto;font-size:18px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}.pricebar small{font-size:10px}
+.otot{display:flex;align-items:baseline;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}.otot span{color:var(--mute)}.otot b{margin-left:auto;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.otot small{font-size:10px;color:var(--mute)}
 .works{display:grid;gap:8px}
 .wk{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:5px}
 .wk img{width:72px;aspect-ratio:16/9;object-fit:cover;display:block}
@@ -300,9 +303,10 @@ html.locked #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:c
       <div class="grp">アイテム</div>
       <div class="opts two" id="items"></div>
       <div class="grp">ボディの色</div>
-      <div class="opts" id="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+      <div class="opts" id="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
       <div class="grp">サイズ</div>
       <div class="opts" id="tsizes" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div>
+      <p class="note" style="margin:10px 0 0">※全て税抜表示です</p>
     </section>
     <section class="pane" data-p="1">
       <div class="grp" style="margin-top:0">作品</div>
@@ -365,6 +369,7 @@ html.locked #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:c
     </section>
     </div>
     <div class="wiznav">
+      <div class="pricebar"><span>価格</span><b id="pricev"></b><small>税抜</small></div>
       <button class="btn" id="prev">戻る</button>
       <button class="btn dark" id="next">次へ</button>
     </div>
@@ -389,6 +394,8 @@ html.locked #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:c
   <img id="outimg" alt="仕上がりイメージ">
   <dl class="osum" id="osum"></dl>
   <div class="qty"><span>数量</span><button class="btn" id="qm" aria-label="1つ減らす">−</button><output id="qv">1</output><button class="btn" id="qp" aria-label="1つ増やす">＋</button></div>
+  <div class="otot"><span>合計</span><b id="ototv"></b><small>税抜</small></div>
+  <p class="note" style="margin:6px 0 0;text-align:right">※全て税抜表示です</p>
   <div class="btns">
     <button class="btn dark wide" id="order">注文を確定する</button>
     <button class="btn wide" id="close">戻って修正する</button>
@@ -466,7 +473,7 @@ try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='
   if(v.rv!==2){P.ratio='169';P.rv=2} /* default ratio moved to 16:9 */
   if(v.cv!==2){P.color='white';P.cv=2} /* default body colour moved to white */}}catch(e){}
 const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);P.neck=clamp(Math.round(P.neck*2)/2,3,15);
-if(!BODY[P.color])P.color='black';if(!ITEMS[P.item])P.item='long';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
+if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!ITEMS[P.item])P.item='long';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
 if(!/^#[0-9a-f]{6}$/i.test(P.capColor))P.capColor='';
 if(!WORKS.some(w=>w.id===P.work))P.work='curfew';if(P.mode!=='video')P.mode='pick';
 /* copyright text is fixed per work; no work chosen → the company line */
@@ -576,13 +583,15 @@ function addScene(cv,t,name,sample=false,key=''){
 /* ---------- render ---------- */
 const pressed=b=>`aria-pressed="${b}"`;
 const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
+const PRICE={base:4000,black:500,long:1000},unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0),yen=n=>n.toLocaleString('ja-JP')+'円',setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function render(){
   const B=BODY[P.color];
   if($('#base').getAttribute('src')!==bodySrc())$('#base').src=bodySrc();
   $('#base').alt=item();
-  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}</button>`).join('');
+  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}<span class="ptag">${k==='long'?'+'+yen(PRICE.long):yen(PRICE.base)}</span></button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
-  $('#cols').innerHTML=['white','black','wash'].map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}</button>`).join('');
+  $('#cols').innerHTML=['white','black'].map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${k==='black'?`<span class="ptag">+${yen(PRICE.black)}</span>`:''}</button>`).join('');
+  $('#pricev').textContent=yen(unitPrice());
   $('#tsizes').innerHTML=TSIZES.map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');
   $('#ratios').innerHTML=RATIOS.map(r=>`<button class="opt chip" data-r="${r.id}" ${pressed(r.id===P.ratio)}>${r.name}</button>`).join('');
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
@@ -607,7 +616,7 @@ function draw(){
   save();
 }
 let qty=1;
-const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['仕上げ',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`],['コピーライト',credit()||'なし']]};
+const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税抜）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['仕上げ',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`],['コピーライト',credit()||'なし']]};
 const summary=()=>{const sc=scenes[sel],s=slot();return [item(),`シーン：${sc?sc.name+(sc.t==null?'':' '+tc(sc.t)):'なし'}`,`位置：${s.name}・首元から${P.neck}cm・${sizeTxt()}`,`トリミング：${ratio().name}・拡大${P.zoom}%・横${P.px}・縦${P.py}`,`仕上げ：${FINS.find(f=>f.id===P.fin).name}・不透明度${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`,`コピーライト：${credit()?credit()+'（'+'右下'+'）':'なし'}`,`文字色：${ink().toUpperCase()}`].join('\n')};
 
 /* ---------- events ---------- */
@@ -728,7 +737,7 @@ $('#export').onclick=async()=>{
   $('#outimg').src=c.toDataURL('image/png');$('#outprint').src=pp.toDataURL('image/png');
   $('#prinfo').textContent=`入稿用：${pp.width}×${pp.height}px（背景透明・元映像の解像度のまま・不透明度${P.op}%）`;
   $('#saveMsg').textContent='';$('#dl').hidden=$('#dlp').hidden=false;
-  $('#osum').innerHTML=orderRows().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;
+  $('#osum').innerHTML=orderRows().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
   $('#ordform').hidden=false;$('#orddone').hidden=true;$('#dlg').showModal();
 };
 /* inside Claude the downloads capability saves the file; on the demo site a plain link download does it */
@@ -738,8 +747,8 @@ const base=()=>(scenes[sel]?.name||'photo-t').replace(/[\\/:*?"<>|]/g,'_');
 $('#dl').onclick=()=>saveAs(out.mock,base()+'_photot.png');
 $('#dlp').onclick=()=>saveAs(out.print,base()+'_print.png');
 $('#close').onclick=()=>$('#dlg').close();
-$('#qm').onclick=()=>{qty=Math.max(1,qty-1);$('#qv').textContent=qty};
-$('#qp').onclick=()=>{qty=Math.min(10,qty+1);$('#qv').textContent=qty};
+$('#qm').onclick=()=>{qty=Math.max(1,qty-1);$('#qv').textContent=qty;setTot()};
+$('#qp').onclick=()=>{qty=Math.min(10,qty+1);$('#qv').textContent=qty;setTot()};
 $('#order').onclick=()=>{$('#doneimg').src=$('#outimg').src;$('#ordform').hidden=true;$('#orddone').hidden=false};
 $('#doneclose').onclick=()=>$('#dlg').close();
 
