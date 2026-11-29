@@ -139,9 +139,11 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:14px;margin-top:8px}
 .wiznav .btn{min-height:42px;font-size:13px;padding:8px 12px}
 #prev{border-color:#3a3a3c}
+.view .zoombtn{top:auto;bottom:8px;right:8px}.view .imgbtn{right:8px}
+@media (max-width:900px){.view .sidesw{left:auto;right:8px;transform:none}.view .imgbtn{right:auto}}
 #bprint{position:absolute;display:block;height:auto;pointer-events:none;z-index:3}
 .stage.light #bprint{mix-blend-mode:multiply}
-.sidesw{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;display:flex;padding:3px;gap:2px;border-radius:999px;background:rgba(26,26,26,.85)}
+.sidesw{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;display:flex;padding:3px;gap:2px;border-radius:999px;background:rgba(26,26,26,.85)}
 .sidesw button{border:0;background:none;color:#bbb;font:500 11px/1 "Noto Sans JP",sans-serif;letter-spacing:.06em;padding:7px 14px;border-radius:999px;cursor:pointer}
 .sidesw button[aria-pressed=true]{background:#f0ede8;color:#111}
 .sztab{width:100%;border-collapse:collapse;margin-top:22px;font-size:12px;font-variant-numeric:tabular-nums}.sztab th,.sztab td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--line)}.sztab th{font-weight:500;color:var(--mute)}.sztab th:first-child,.sztab td:first-child{text-align:left;color:var(--mute);font-weight:400;width:3.2em}.sztab .on{background:rgba(255,255,255,.08);color:var(--ink);font-weight:600}
@@ -271,6 +273,8 @@ html.locked #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:c
 dialog{border-radius:20px}
 .dlg img{border-radius:12px}
 .zbar .btn{border-radius:10px}
+.zbox{position:relative}.zbar{position:absolute;left:12px;right:12px;bottom:12px;border-radius:14px;background:rgba(20,20,20,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media (max-width:600px){.zbar{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom))}}
 @media (max-width:900px){.view{border-radius:14px}.opt,.btn{border-radius:10px}}
 </style>
 </head>
@@ -307,7 +311,7 @@ dialog{border-radius:20px}
       <canvas id="bprint" aria-label="背面プリント" hidden></canvas>
       <div id="ghost" hidden>シーンを<br>切り取る</div>
     </div>
-    <div class="hbtns"><button id="undo" aria-label="元に戻す" title="元に戻す（⌘Z / Ctrl+Z）" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M3 6.5h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="redo" aria-label="やり直す" title="やり直す（⇧⌘Z / Ctrl+Y）" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5l3 3-3 3M13 6.5H6.5a4 4 0 0 0 0 8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="reset" id="tosample" title="作品・ボディ・大きさなどを最初のサンプルに戻します"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>サンプルに戻す</button></div>
+    <div class="hbtns"><button id="undo" aria-label="元に戻す" title="元に戻す（⌘Z / Ctrl+Z）" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M3 6.5h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="redo" aria-label="やり直す" title="やり直す（⇧⌘Z / Ctrl+Y）" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5l3 3-3 3M13 6.5H6.5a4 4 0 0 0 0 8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="reset" id="tosample" title="作品・ボディ・大きさなどを最初の状態に戻します"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>最初に戻す</button></div>
     <div class="sidesw" id="sidesw" role="group" aria-label="表示する面"><button data-side="front">オモテ</button><button data-side="back">ウラ</button></div>
     <button class="imgbtn" id="imgbtn">イメージを見る</button>
     <button class="zoombtn" id="zoombtn" aria-label="拡大して見る" title="拡大して見る"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14M5 7h4M7 5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
