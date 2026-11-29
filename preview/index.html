@@ -410,7 +410,7 @@ dialog{border-radius:20px}
     <section class="pane" data-p="4">
       <div class="grp" style="margin-top:0">作品ロゴ</div>
       <div class="opts" id="logoside" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-      <p class="note" style="margin-top:8px">作品のタイトルロゴを、オモテかウラにプリントできます。オモテは +¥1,000、ウラは +¥500（税抜）</p>
+      <p class="note" style="margin-top:8px">作品のタイトルロゴを、オモテかウラにプリントできます。オモテは +¥1,000、ウラは +¥1,500（税抜）</p>
       <div id="frontw">
         <div class="sub">位置</div><div class="opts" id="logos" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
         <div class="sub">揃え</div><div class="opts" id="logoals" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
@@ -677,7 +677,7 @@ function addScene(cv,t,name,sample=false,key=''){
 /* ---------- render ---------- */
 const pressed=b=>`aria-pressed="${b}"`;
 const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
-const PRICE={base:4000,black:500,long:1000,back:500,logo:1000},unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?PRICE.back:0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
+const PRICE={base:4000,black:500,long:1000,back:1500,logo:1000},unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?PRICE.back:0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function render(){
   setCM();
   document.querySelector('.view').classList.toggle('onblack',P.color==='black');
