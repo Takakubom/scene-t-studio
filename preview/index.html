@@ -129,7 +129,7 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .pkbadge{position:absolute;left:8px;bottom:8px;z-index:1;display:flex;align-items:center;gap:4px;padding:4px 8px 4px 6px;border-radius:999px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:500 10px/1 "Noto Sans JP",Inter,sans-serif;letter-spacing:.04em}
 .pkbadge svg{width:11px;height:11px;color:#c5f200;flex:none}.pk{padding:3px;display:block}.pk img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .wiz{display:flex;flex-direction:column;min-height:0}
-.stepnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.stepnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:16px}
 .stepnav button{background:none;border:0;border-top:2px solid var(--line);color:var(--mute);padding:8px 0 0;font-size:12px;line-height:1.35;cursor:pointer;text-align:left;min-height:44px}
 .stepnav button b{display:block;font:500 10px/1.4 Inter,sans-serif;letter-spacing:.1em}
 .stepnav button.done{border-top-color:var(--mute);color:var(--ink)}
@@ -312,6 +312,7 @@ dialog{border-radius:20px}
       <button data-go="1"><b>STEP 2</b>作品とシーン</button>
       <button data-go="2"><b>STEP 3</b>大きさ・位置</button>
       <button data-go="3"><b>STEP 4</b>仕上げ</button>
+      <button data-go="4"><b>STEP 5</b>ロゴ</button>
     </nav>
     <div class="panes">
     <section class="pane" data-p="0">
@@ -362,13 +363,6 @@ dialog{border-radius:20px}
       <div class="row"><span>縦</span><input type="range" id="py" min="0" max="100" step="1"><output id="pyv"></output></div>
     </section>
     <section class="pane" data-p="3">
-      <div class="grp">作品ロゴ</div>
-      <div class="opts" id="logos" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-      <div id="logocolw">
-        <div class="sub">揃え</div><div class="opts" id="logoals" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-        <div class="row"><span>大きさ</span><input type="range" id="logoW" min="15" max="100" step="1" aria-label="ロゴの大きさ（写真の幅に対する%）"><output id="logoWv"></output></div>
-        <div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-      </div>
       <div class="grp">仕上げ</div>
       <div class="opts two" id="fins"></div>
       <div class="sub">透明度（不透明度）</div>
@@ -388,6 +382,16 @@ dialog{border-radius:20px}
       </div>
       <button id="export" hidden></button>
       <p class="note" id="msg" aria-live="polite"></p>
+    </section>
+    <section class="pane" data-p="4">
+      <div class="grp" style="margin-top:0">作品ロゴ</div>
+      <div class="opts" id="logos" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      <div id="logocolw">
+        <div class="sub">揃え</div><div class="opts" id="logoals" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <div class="row"><span>大きさ</span><input type="range" id="logoW" min="15" max="100" step="1" aria-label="ロゴの大きさ（写真の幅に対する%）"><output id="logoWv"></output></div>
+        <div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      </div>
+      <p class="note" style="margin-top:10px">作品のタイトルロゴを、シーンと一緒にプリントできます</p>
     </section>
     </div>
     <div class="wiznav">
@@ -848,7 +852,7 @@ $('#mclose').onclick=()=>$('#mdlg').close();
 $('#mdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 
 /* ---------- step-by-step ---------- */
-let stepI=0;const NSTEP=4;
+let stepI=0;const NSTEP=5;
 function go(i){stepI=clamp(i,0,NSTEP-1);
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.p===stepI));
   document.querySelectorAll('#stepnav [data-go]').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('done',k<stepI);if(k===stepI)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
