@@ -588,7 +588,7 @@ function render(){
   const B=BODY[P.color];
   if($('#base').getAttribute('src')!==bodySrc())$('#base').src=bodySrc();
   $('#base').alt=item();
-  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}<span class="ptag">${k==='long'?'+'+yen(PRICE.long):yen(PRICE.base)}</span></button>`).join('');
+  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${k==='long'?`<span class="ptag">+${yen(PRICE.long)}</span>`:''}</button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
   $('#cols').innerHTML=['white','black'].map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${k==='black'?`<span class="ptag">+${yen(PRICE.black)}</span>`:''}</button>`).join('');
   $('#pricev').textContent=yen(unitPrice());
