@@ -138,7 +138,7 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .pane:not(.on){display:none}
 .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding-top:14px;margin-top:8px}
 .wiznav .btn{min-height:42px;font-size:13px;padding:8px 12px}
-#prev{border-color:transparent}
+#prev{border-color:#3a3a3c}
 .ptag{font-size:11px;color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}.opt[aria-pressed=true] .ptag{color:inherit;opacity:.75}
 .pricebar{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--mute)}.pricebar b{margin-left:auto;font-size:21px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}.pricebar small{font-size:10px}
 .otot{display:flex;align-items:baseline;gap:8px;margin-top:14px;font-size:13px}.otot span{color:var(--mute)}.otot b{margin-left:auto;font-size:23px;font-weight:600;font-variant-numeric:tabular-nums}.otot small{font-size:10px;color:var(--mute)}
@@ -253,7 +253,7 @@ html.locked #gate{display:grid;position:fixed;inset:0;z-index:1000;place-items:c
 @media (max-width:420px){header{padding:14px 16px}.st5 .chip{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 /* softer corners throughout */
-.view{border-radius:16px;overflow:hidden}
+.view{border-radius:16px;overflow:hidden;background:#fff}
 .opt{border-radius:12px}
 .pk img{border-radius:8px}
 .wk img{border-radius:7px}
@@ -449,8 +449,8 @@ const TS=1,TOX=0,TOY=0;
 /* items: each has black/white transparent cut-outs (800×800 → 600×600) and its own collar/centre position.
    Both photos are shot at the same scale, so one cm scale (CM) serves both. */
 const ITEMS={
-  short:{name:'半袖T',neck:133,cx:300,hem:528,side:142,src:{black:'tees/short-black.png?v=4',white:'tees/short-white.png?v=4',wash:'tees/short-wash.png'},geo:{black:{neck:139},wash:{neck:137,cx:296,side:142}}},
-  long:{name:'ロンT',neck:135,cx:300,hem:515,side:141,src:{black:'tees/long-black.png?v=4',white:'tees/long-white.png?v=4',wash:'tees/long-wash.png'},geo:{black:{neck:136},wash:{neck:130,cx:295,hem:489,side:142}}}
+  short:{name:'半袖T',neck:142,cx:300,hem:515,side:133,src:{black:'tees/short-black.jpg?v=6',white:'tees/short-white.jpg?v=6',wash:'tees/short-wash.png'},geo:{black:{neck:148},wash:{neck:137,cx:296,side:142}}},
+  long:{name:'ロンT',neck:135,cx:300,hem:515,side:141,src:{black:'tees/long-black.jpg?v=6',white:'tees/long-white.jpg?v=6',wash:'tees/long-wash.png'},geo:{black:{neck:136},wash:{neck:130,cx:295,hem:489,side:142}}}
 };
 /* small tee silhouettes for the item swatches */
 const TEEICON={
