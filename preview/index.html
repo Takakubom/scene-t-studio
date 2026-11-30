@@ -319,6 +319,14 @@ dialog{border-radius:20px}
 .zbox{position:relative}.zbar{position:absolute;left:12px;right:12px;bottom:12px;border-radius:14px;background:rgba(20,20,20,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 @media (max-width:600px){.zbar{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom))}}
 @media (max-width:900px){.view{border-radius:14px}.opt,.btn{border-radius:10px}}
+
+.langsw{position:fixed;top:14px;right:16px;z-index:80;display:flex;padding:3px;gap:2px;border-radius:999px;background:rgba(20,20,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12)}
+.langsw button{border:0;background:none;color:#bbb;font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:999px;cursor:pointer}
+.langsw button[aria-pressed=true]{background:#f0ede8;color:#111}
+html[lang=en] .wk small{display:none}
+html[lang=en] .stepnav button{font-size:11px}
+html[lang=en] .row{grid-template-columns:6.4em minmax(0,1fr) 5.2em}html[lang=en] .adj .row{grid-template-columns:6.4em minmax(0,1fr) 5.2em}html[lang=en] .row>span:first-child{white-space:nowrap}
+@media (max-width:900px){.langsw{top:10px;right:10px}}
 </style>
 </head>
 <body>
@@ -1019,9 +1027,9 @@ addScene(sample(),null,'サンプル',true);setBg();
    if(img){const r=img.width/img.height,R=iw/ih;let sw=img.width,sh=img.height;if(r>R)sw=sh*R;else sh=sw/R;g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,ix,iy,iw,ih)}else{g.fillStyle='rgba(255,255,255,.06)';g.fillRect(ix,iy,iw,ih)}
    g.restore();
    g.textBaseline='alphabetic';g.fillStyle='rgba(255,255,255,.78)';g.font='600 25px Inter,"Noto Sans JP",sans-serif';
-   let ttl=it.w.t;while(g.measureText(ttl).width>iw&&ttl.length>2)ttl=ttl.slice(0,-1);if(ttl!==it.w.t)ttl+='…';g.fillText(ttl,ix+2,iy+ih+40);
+   const EN=document.documentElement.lang==='en',T0=EN?(it.w.o||it.w.t):it.w.t;let ttl=T0;while(g.measureText(ttl).width>iw&&ttl.length>2)ttl=ttl.slice(0,-1);if(ttl!==T0)ttl+='…';g.fillText(ttl,ix+2,iy+ih+40);
    g.fillStyle='rgba(255,255,255,.55)';g.font='500 16px Inter,"Noto Sans JP",sans-serif';
-   {const full=`${it.w.o||'SAMANSA'} · Now showing`;let sub=full;while(g.measureText(sub+(sub===full?'':'…')).width>iw-4&&sub.length>3)sub=sub.slice(0,-1);g.fillText(sub===full?sub:sub.trimEnd()+'…',ix+2,iy+ih+64)}
+   {const full=EN?'SAMANSA · Now showing':`${it.w.o||'SAMANSA'} · Now showing`;let sub=full;while(g.measureText(sub+(sub===full?'':'…')).width>iw-4&&sub.length>3)sub=sub.slice(0,-1);g.fillText(sub===full?sub:sub.trimEnd()+'…',ix+2,iy+ih+64)}
    const by=iy+ih+96,pr=.15+((i*37)%70)/100;g.fillStyle='rgba(255,255,255,.22)';rr(g,ix+2,by,iw-4,6,3);g.fill();g.fillStyle='rgba(255,255,255,.9)';rr(g,ix+2,by,(iw-4)*pr,6,3);g.fill();
    const tt=it.t==null?40+i*7%120:it.t,tot=tt/pr;g.fillStyle='rgba(255,255,255,.5)';g.font='500 16px Inter,sans-serif';g.fillText(fmt(tt),ix+2,by+30);g.textAlign='right';g.fillText('-'+fmt(tot-tt),ix+iw-2,by+30);g.textAlign='left';
    const cy=SH-46,cx=SW/2;g.fillStyle='#fff';
@@ -1030,6 +1038,7 @@ addScene(sample(),null,'サンプル',true);setBg();
    g.restore();dirty=true}
  let dirty=true;pool.forEach((_,i)=>sprite(i,null));
  const imgs=pool.map((it,i)=>{const im=new Image();im.decoding='async';im.onload=()=>sprite(i,im);im.src=it.src;return im});
+ window.fvRelabel=()=>{pool.forEach((_,i)=>sprite(i,imgs[i]&&imgs[i].complete&&imgs[i].naturalWidth?imgs[i]:null))};
  /* ---- endless masonry tile: columns of different widths, each wrapping exactly at TH ---- */
  /* the tile is larger than what the lens can show, so a card never meets its own copy on screen */
  const TH=2600,G=14,ASP=SH/SW,cols=[];let TW=0;
@@ -1145,6 +1154,28 @@ document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.target.clo
 {const w=work();if(w&&w.v){if(P.mode==='video')openTrailer(w);else loadPick(0)}}
 document.fonts.ready.then(()=>draw());
 }
+
+/* ---------- language switch (JA / EN) ---------- */
+(function(){
+ const D={"ここでは保存できません。画像を右クリック（長押し）で保存してください": "Saving isn’t available here. Right-click (or long-press) the image to save it.", "この形式は再生できません（MP4・H.264で書き出してください）": "This format can’t be played (please export as MP4 / H.264).", "おすすめのシーンです。ほかの場面にしたいときは「動画から選ぶ」へ": "Recommended scenes. To use a different moment, go to “Pick from video”.", "好きな映画のシーンを切り取って、デザインやカラーをカスタマイズ。": "Capture a scene from a film you love, then customise the design and colours.", "このページはデモのため、実際の注文や決済は行われていません。": "This is a demo — no actual order or payment has been made.", "作品のタイトルロゴを、オモテかウラにプリントできます": "Print the film’s title logo on the front or the back.", "背景透明・元映像の解像度のまま・不透明度": "transparent background · original resolution · opacity ", "作品・ボディ・大きさなどを最初の状態に戻します": "Reset the film, body, size and everything else", "標準は85%。下げるほどボディの色が透けます": "Default is 85%. Lower values let more of the body colour show through.", "背面ロゴの上下位置（首元からの距離 cm）": "Back logo vertical position (cm from collar)", "ダブルクリック（ダブルタップ）でも拡大": "Double-click (double-tap) to zoom", "プリント（ドラッグで画角を動かせます）": "Print (drag to reframe)", "着用イメージは半袖Tで表示しています。": "The on-body image shows the short-sleeve tee. ", "やり直す（⇧⌘Z / Ctrl+Y）": "Redo (⇧⌘Z / Ctrl+Y)", "ロゴのカラーコード（#RRGGBB）": "Logo colour code (#RRGGBB)", "プリントの大きさ・位置は目安です。": "Print size and position are approximate.", "ロゴの大きさ（写真の幅に対する%）": "Logo size (% of photo width)", "元に戻す（⌘Z / Ctrl+Z）": "Undo (⌘Z / Ctrl+Z)", "入稿用のプリント部分（背景透明）": "Print file (transparent background)", "映画のワンシーンを、Tシャツに。": "Turn a film scene into a T-shirt.", "未登録（プリントには入りません）": "Not registered (won’t be printed)", "この画像は読み込めませんでした": "This image couldn’t be loaded", "カラーコード（#RRGGBB）": "Colour code (#RRGGBB)", "首元からプリント上端までの距離": "Distance from collar to top of print", "パスワードを入力してください": "Please enter the password", "予告編を読み込めませんでした": "The trailer couldn’t be loaded", "再生位置（←→で1コマずつ）": "Playback position (← → to step frames)", "ご注文ありがとうございます": "Thank you for your order", "仕上がりイメージ（オモテ）": "Preview (front)", "首元を標準（8cm）に戻す": "Reset collar distance (8cm)", "プリントの不透明度（%）": "Print opacity (%)", "仕上がりイメージ（ウラ）": "Preview (back)", "保存をキャンセルしました": "Save cancelled", "大きさと位置（センター）": "Size & position (centred)", "（予告編）を読み込み中…": " (trailer) loading…", "コピーライトの色を指定": "Set copyright colour", "このシーンを切り取る": "Use this scene", "コピーライトの文字色": "Copyright colour", "パスワードが違います": "Incorrect password", "プリントの幅（cm）": "Print width (cm)", "背面ロゴの幅（cm）": "Back logo width (cm)", "Tシャツの拡大表示": "T-shirt close-up", "※全て税抜表示です": "* All prices exclude tax", "ウォッシュブラック": "Washed black", "作品ロゴ（オモテ）": "Title logo (front)", "作品ロゴ（ウラ）": "Title logo (back)", "注文内容を確認する": "Review order", "透明度（不透明度）": "Opacity", "（縦に収まる最大）": " (max that fits)", "おすすめから選ぶ": "Recommended", "ご注文内容の確認": "Review your order", "コンタクトシート": "Contact sheet", "リッチーとの1日": "Curfew", "最初からやり直す": "Start over", "Tシャツを作る": "Make a T-shirt", "もう一度ここで": "The Second Time Around", "もっと調整する": "More adjustments", "イメージを保存": "Save image", "イメージを見る": "On-body view", "シーンの選び方": "Choose a scene", "ロゴの上下位置": "Logo vertical position", "ロゴの色を指定": "Set logo colour", "好きな色を指定": "Custom colour", "戻って修正する": "Back to edit", "注文を確定する": "Place order", "画像を保存する": "Save images", "監督お気に入り": "Director’s pick", "調整を元に戻す": "Reset adjustments", "（作品に連動）": " (set by film)", "コピーライト：": "Copyright: ", "トリミング：": "Crop: ", "カスタマイズ": "Customise", "コピーライト": "Copyright", "コントラスト": "Contrast", "シーンを選ぶ": "Pick a scene", "保存しました": "Saved", "入稿用を保存": "Save print file", "写真に重ねる": "Over the photo", "動画から選ぶ": "Pick from video", "拡大して見る": "Zoom in", "着用イメージ": "On-body view", "背面プリント": "Back print", "1つ増やす": "Add one", "1つ減らす": "Remove one", "ウォッシュ": "Washed", "オリジナル": "Original", "ストレンジ": "Strange", "パスワード": "Password", "プレビュー": "Preview", "ボディの色": "Body colour", "入稿用：": "Print file: ", "文字色：": "Text colour: ", "濃色Tは白": "white on dark tees", "白Tは黒": "black on white tees", "背中の中央": "Mid back", "首の後ろ": "Back of neck", "表示する面": "Side shown", "（予告編）": " (trailer)", "+1コマ": "+1 frame", "−1コマ": "−1 frame", "+1秒": "+1s", "−1秒": "−1s", "おすすめ": "Recommended", "はじめる": "Start", "やり直す": "Redo", "元に戻す": "Undo", "アイテム": "Item", "サンプル": "Sample", "シネスコ": "Scope", "シーンを<br>切り取る": "Pick a<br>scene", "シーンを": "Pick a ", "切り取る": "scene", "ステップ": "Steps", "センター": "Centre", "トップへ": "Home", "フォト": "Photo ", "ブラック": "Black", "ホワイト": "White", "プリント": "Print", "モノクロ": "Mono", "ロゴの色": "Logo colour", "作品ロゴ": "Title logo", "写真の上": "Above photo", "写真の下": "Below photo", "幅 約": "Width approx. ", "注文する": "Order", "首元から": "From collar ", "（税抜）": " (excl. tax)", "の数値": " value", "オモテ": "Front", "カラー": "Colour", "サイズ": "Size", "シーン": "Scene", "ボディ": "Body", "ロンT": "Long sleeve", "仕上げ": "Finish", "半袖T": "Short sleeve", "大きさ": "Size", "明るさ": "Brightness", "標準（": "Standard (", "重ねる": "Over", "閉じる": "Close", "なし": "None", "ウラ": "Back", "上下": "Up/down", "中央": "Centre", "位置：": "Position: ", "位置": "Position", "作品": "Film", "停止": "Pause", "入る": "", "再生": "Play", "単価": "Unit price", "右下": "bottom right", "合計": "Total", "彩度": "Saturation", "戻る": "Back", "拡大": "Zoom", "揃え": "Align", "数量": "Qty", "次へ": "Next", "比率": "Ratio", "濃さ": "Strength ", "画角": "Framing", "税抜": "excl. tax", "縮小": "Zoom out", "肩幅": "Shoulder", "色味：": "Tone: ", "色味": "Tone", "袖丈": "Sleeve", "身丈": "Length", "身幅": "Width", "間隔": "Gap", "シーン：": "Scene: ", "cm（標準": "cm (std ", "cm）。": "cm).", "右": "Right", "左": "Left", "幅": "Width ", "横": "Horizontal", "縦": "Vertical", "色": "Colour", "白": "White", "黒": "Black", "・": " · ", "（": " (", "）": ")", "＋": "+", "、": ", ", "。": ". "},K=Object.keys(D).sort((a,b)=>b.length-a.length),JP=/[　-ヿ一-鿿！-｠]/;
+ const tr=t=>{if(!JP.test(t))return t;const lead=t.match(/^\s*/)[0],tail=t.match(/\s*$/)[0],core=t.trim();if(D[core]!=null)return lead+D[core]+tail;let o=t;for(const k of K){if(o.indexOf(k)>=0)o=o.split(k).join(D[k]);if(!JP.test(o))break}return o.replace(/\s{2,}/g,' ')};
+ const ATTR=['aria-label','title','alt','placeholder'];let LANG='ja';try{LANG=localStorage.getItem('stlang')==='en'?'en':'ja'}catch(e){}
+ const skip=n=>{const p=n.parentNode;return !p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||(p.closest&&p.closest('.langsw'))};
+ function walk(root){if(LANG!=='en')return;
+  if(root.nodeType===3){if(!skip(root)&&JP.test(root.nodeValue)){const v=tr(root.nodeValue);if(v!==root.nodeValue){root.__ja=root.nodeValue;root.nodeValue=v}}return}
+  if(root.nodeType!==1)return;
+  const els=[root,...root.querySelectorAll('*')];for(const el of els){for(const a of ATTR){const v=el.getAttribute&&el.getAttribute(a);if(v&&JP.test(v)){(el.__jaA||(el.__jaA={}))[a]=v;el.setAttribute(a,tr(v))}}}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const list=[];while(n=w.nextNode())list.push(n);
+  for(const t of list){if(!skip(t)&&JP.test(t.nodeValue)){const v=tr(t.nodeValue);if(v!==t.nodeValue){t.__ja=t.nodeValue;t.nodeValue=v}}}}
+ function restore(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.__ja!=null){n.nodeValue=n.__ja;delete n.__ja}
+  document.querySelectorAll('*').forEach(el=>{if(el.__jaA){for(const a in el.__jaA)el.setAttribute(a,el.__jaA[a]);delete el.__jaA}})}
+ new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')walk(m.target);else if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&JP.test(v)){(m.target.__jaA||(m.target.__jaA={}))[m.attributeName]=v;m.target.setAttribute(m.attributeName,tr(v))}}else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+ const sw=document.createElement('div');sw.className='langsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Language');sw.innerHTML='<button data-lang="ja">JP</button><button data-lang="en">EN</button>';document.body.appendChild(sw);
+ function set(l){LANG=l;try{localStorage.setItem('stlang',l)}catch(e){}document.documentElement.lang=l;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  document.documentElement.lang=l;if(l==='en')walk(document.body);else restore();try{window.fvRelabel&&window.fvRelabel()}catch(e){}try{if(typeof render==='function')render()}catch(e){}}
+ sw.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)set(b.dataset.lang)});
+ set(LANG);
+})();
 </script>
 </body>
 </html>
