@@ -320,6 +320,11 @@ dialog{border-radius:20px}
 @media (max-width:600px){.zbar{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom))}}
 @media (max-width:900px){.view{border-radius:14px}.opt,.btn{border-radius:10px}}
 
+.sbrand{position:fixed;top:16px;left:22px;z-index:20;display:flex;align-items:baseline;gap:10px;border:0;background:none;padding:4px 2px;color:#f0ede8;cursor:pointer;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.sbrand b{font:400 30px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.sbrand small{font:500 10px/1 Inter,sans-serif;letter-spacing:.12em;opacity:.7;display:flex;align-items:center;gap:5px}.sbrand small img{height:9px;opacity:.9}
+.sbrand:hover b{opacity:.85}
+@media (max-width:900px){.sbrand{display:none}}
 .langsw{position:fixed;top:14px;right:16px;z-index:80;display:flex;padding:3px;gap:2px;border-radius:999px;background:rgba(20,20,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12)}
 .langsw button{border:0;background:none;color:#bbb;font:600 11px/1 Inter,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:999px;cursor:pointer}
 .langsw button[aria-pressed=true]{background:#f0ede8;color:#111}
@@ -1172,6 +1177,7 @@ document.fonts.ready.then(()=>draw());
  function restore(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.__ja!=null){n.nodeValue=n.__ja;delete n.__ja}
   document.querySelectorAll('*').forEach(el=>{if(el.__jaA){for(const a in el.__jaA)el.setAttribute(a,el.__jaA[a]);delete el.__jaA}})}
  new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')walk(m.target);else if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&JP.test(v)){(m.target.__jaA||(m.target.__jaA={}))[m.attributeName]=v;m.target.setAttribute(m.attributeName,tr(v))}}else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+ {const br=document.createElement('button');br.className='sbrand';br.setAttribute('aria-label','Scene T Studio');br.innerHTML='<b>Scene T Studio</b><small>presented by <img src="brand/samansa.svg" alt="SAMANSA"></small>';br.onclick=()=>{if(window.fvBack)window.fvBack()};document.body.appendChild(br)}
  const sw=document.createElement('div');sw.className='langsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Language');sw.innerHTML='<button data-lang="ja">JP</button><button data-lang="en">EN</button>';document.body.appendChild(sw);
  function set(l){LANG=l;try{localStorage.setItem('stlang',l)}catch(e){}document.documentElement.lang=l;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
   document.documentElement.lang=l;if(l==='en')walk(document.body);else restore();try{window.fvRelabel&&window.fvRelabel()}catch(e){}try{if(typeof render==='function')render()}catch(e){}}
