@@ -372,6 +372,33 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
   .shell .pricebar b{font-size:19px}
   .langsw{transform:scale(.88);transform-origin:top right}
 }
+
+/* ---- mobile breathing room ---- */
+@media (max-width:900px){
+  .shell main{padding:60px 18px 18px;gap:16px}
+  .sbrand{top:14px;left:20px}.langsw{top:14px;right:18px}
+  .shell .stage{width:min(100%,40dvh)}
+  .shell .view .hbtns{top:14px;left:14px}.shell .view .sidesw{top:14px;right:14px}
+  .shell .view .imgbtn{bottom:14px;left:14px}.shell .view .zoombtn{bottom:14px;right:14px}
+  .shell .stepnav{margin-bottom:6px}
+  .shell .panes{padding:6px 2px 12px}
+  .shell .pane .sub{margin:20px 0 10px}
+  .shell .pane .sub:first-child,.shell .pane>.sub:first-of-type{margin-top:8px}
+  .shell .pane .opt{min-height:42px}
+  .shell .pane .opts{gap:10px}
+  .shell .wiznav{padding-top:12px;margin-top:6px;column-gap:10px}
+  .shell .wiznav .btn{min-height:40px}
+}
+@media (max-width:900px) and (max-height:700px){.shell .stage{width:min(100%,34dvh)}.shell main{gap:12px}}
+
+@media (max-width:900px) and (orientation:landscape) and (max-height:540px){
+  .shell .stage{width:100%}
+  .shell main{gap:20px;padding:50px 20px 12px}
+  .shell .view{width:min(46vw,calc(100dvh - 62px))}
+  #tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}
+  #tosample svg{width:14px;height:14px}
+  .shell .pane .sub{margin:14px 0 8px}
+}
 </style>
 </head>
 <body>
