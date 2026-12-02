@@ -404,52 +404,6 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 
 @media (min-width:901px){.sbrand{transform:scale(.9);transform-origin:top left}}
 @media (min-width:901px){.langsw{transform:scale(.85);transform-origin:top right}}
-
-/* ================= Liquid-glass layer ================= */
-:root{
-  --g-fill:rgba(255,255,255,.075);
-  --g-fill-hi:rgba(255,255,255,.13);
-  --g-edge:rgba(255,255,255,.14);
-  --g-hl:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04);
-  --g-blur:blur(22px) saturate(180%);
-  --g-thumb:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.2));
-  --g-ease:cubic-bezier(.3,.7,.2,1);
-}
-/* main panel */
-html body .shell{background:linear-gradient(180deg,rgba(28,28,32,.42),rgba(12,12,14,.5));-webkit-backdrop-filter:blur(40px) saturate(170%);backdrop-filter:blur(40px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.45)}
-html body .view{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-/* segmented controls */
-html body .sidesw,html body .langsw{background:rgba(255,255,255,.08);border:1px solid var(--g-edge);box-shadow:var(--g-hl),0 6px 18px rgba(0,0,0,.22);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);padding:3px;gap:2px}
-html body .sidesw button,html body .langsw button{color:rgba(255,255,255,.62);transition:background .28s var(--g-ease),color .2s,box-shadow .28s var(--g-ease)}
-html body .sidesw button:hover,html body .langsw button:hover{color:#fff}
-html body .sidesw button[aria-pressed=true],html body .langsw button[aria-pressed=true]{background:var(--g-thumb);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08),0 2px 10px rgba(0,0,0,.28);text-shadow:0 1px 2px rgba(0,0,0,.2)}
-/* floating round buttons on the image */
-html body .hbtns button,html body .zoombtn,html body .imgbtn{background:rgba(255,255,255,.09);border:1px solid var(--g-edge);box-shadow:var(--g-hl),0 6px 18px rgba(0,0,0,.22);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);color:#fff;border-radius:999px;transition:background .2s}
-html body .hbtns button:not(:disabled):hover,html body .zoombtn:hover{background:rgba(255,255,255,.17)}
-html body .hbtns button:disabled{opacity:.4}
-html body .hbtns{gap:6px}
-/* option cards / chips */
-html body .pane .opt{background:var(--g-fill);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .25s var(--g-ease),border-color .25s,box-shadow .25s}
-html body .pane .opt:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.16)}
-html body .pane .opt[aria-pressed=true],html body .pane .opt[aria-checked=true]{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1));border-color:rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 16px rgba(0,0,0,.22)}
-html body .opt[aria-pressed=true]::after,html body .opt[aria-checked=true]::after{box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}
-/* inputs */
-html body .numw{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);border-radius:999px;padding:0 11px}
-html body .numw:focus-within{border-color:rgba(255,255,255,.45)}
-html body .cfield{background:var(--g-fill);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-/* nav buttons: capsules */
-html body .wiznav .btn,html body .odlg .btn,html body .zbar .btn,html body .odone .btn{border-radius:999px;transition:background .2s,box-shadow .2s,transform .15s var(--g-ease)}
-html body .wiznav .btn:not(.dark),html body .odlg .btn:not(.dark),html body .zbar .btn,html body .odone .btn:not(.dark){background:rgba(255,255,255,.08);border:1px solid var(--g-edge);color:#f0ede8;box-shadow:var(--g-hl)}
-html body .wiznav .btn:not(.dark):hover,html body .odlg .btn:not(.dark):hover,html body .zbar .btn:hover{background:rgba(255,255,255,.14)}
-html body .wiznav .btn.dark,html body .odlg .btn.dark,html body .odone .btn.dark{background:linear-gradient(180deg,#ffffff,#e7e4df);color:#111;border:0;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.3)}
-html body .wiznav .btn.dark:hover,html body .odlg .btn.dark:hover{opacity:1;background:linear-gradient(180deg,#fff,#f1eee9)}
-html body .wiznav .btn:active,html body .odlg .btn:active,html body .hbtns button:active,html body .zoombtn:active,html body .sidesw button:active,html body .langsw button:active{transform:scale(.97)}
-/* zoom bar + dialog */
-html body .zbar{background:rgba(30,30,34,.45);border:1px solid var(--g-edge);box-shadow:var(--g-hl),0 10px 30px rgba(0,0,0,.35);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-radius:999px;padding:8px 10px}
-html body .odlg{background:linear-gradient(180deg,rgba(32,32,36,.62),rgba(14,14,16,.72));-webkit-backdrop-filter:blur(40px) saturate(170%);backdrop-filter:blur(40px) saturate(170%);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 100px rgba(0,0,0,.55)}
-/* first-view CTA */
-html body .fv-cta{background:linear-gradient(180deg,#ffffff,#e7e4df);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.3);border-radius:999px;border:0}
-html body .fv-panel{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 20px 60px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
 </style>
 </head>
 <body>
