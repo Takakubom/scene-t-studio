@@ -1122,7 +1122,7 @@ let stepI=0;const NSTEP=5;
 function go(i){stepI=clamp(i,0,NSTEP-1);if(stepI<4&&VIEW!=='front'){VIEW='front';render()}
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.p===stepI));
   document.querySelectorAll('#stepnav [data-go]').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('done',k<stepI);if(k===stepI)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-  $('#prev').textContent=stepI===0?'トップへ':'戻る';$('#prev').disabled=stepI===0&&!window.fvBack;$('#next').textContent=stepI<NSTEP-1?'次へ':'注文内容を確認する';$('.panes').scrollTop=0}
+  $('#prev').textContent='戻る';$('#prev').disabled=stepI===0&&!window.fvBack;$('#next').textContent=stepI<NSTEP-1?'次へ':'注文内容を確認する';$('.panes').scrollTop=0}
 $('#stepnav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 $('#prev').onclick=()=>{if(stepI===0){if(window.fvBack)window.fvBack()}else go(stepI-1)};
 $('#next').onclick=()=>{if(stepI<NSTEP-1)go(stepI+1);else $('#export').click()};
