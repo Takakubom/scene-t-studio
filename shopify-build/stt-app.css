@@ -410,6 +410,10 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (max-width:600px){#tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#tosample svg{width:14px;height:14px}}
 /* a little free space between the price and the buttons */
 .shell .wiznav .pricebar{grid-column:1}.shell .wiznav #prev{grid-column:3}.shell .wiznav #next{grid-column:4}
+/* the large view fades/grows in */
+.zdlg[open]{animation:zin .26s cubic-bezier(.2,.7,.2,1)}
+@keyframes zin{from{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.zdlg[open]{animation:none}}
 /* back / next: rounded pill buttons */
 .shell .wiznav .btn{border-radius:999px!important}
 /* phones: studio header logo 1.1x */

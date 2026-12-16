@@ -422,6 +422,10 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (max-width:600px){#tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#tosample svg{width:14px;height:14px}}
 /* a little free space between the price and the buttons */
 .shell .wiznav .pricebar{grid-column:1}.shell .wiznav #prev{grid-column:3}.shell .wiznav #next{grid-column:4}
+/* the large view fades/grows in */
+.zdlg[open]{animation:zin .26s cubic-bezier(.2,.7,.2,1)}
+@keyframes zin{from{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.zdlg[open]{animation:none}}
 /* back / next: rounded pill buttons */
 .shell .wiznav .btn{border-radius:999px!important}
 /* phones: studio header logo 1.1x */
@@ -1036,16 +1040,23 @@ function setZoom(i,cx=.5,cy=.5){const w=$('#zwrap'),im=$('#zimg');
 async function openZoom(){if($('#zdlg').open)return;await document.fonts.ready;const c=await mockCanvas(4);$('#zimg').src=c.toDataURL('image/jpeg',.92);
   $('#zdlg').showModal();zi=0;setZoom(0)}
 $('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
-/* phones: hold the T-shirt box and pull it down to open the large view (same as the magnifier button) */
+/* phones: "pull to expand" — hold the T-shirt box and pull down: the box grows with your finger
+   (the shirt gets bigger), and if you pull far enough it opens the large view (same as the magnifier) */
 (()=>{const v=document.querySelector('.view'),st=$('#stage');if(!v||!st)return;
  const mq=matchMedia('(max-width:900px)');let s=null;
- const reset=()=>{st.style.transition='transform .25s cubic-bezier(.2,.7,.2,1)';st.style.transform='';setTimeout(()=>{st.style.transition=''},260)};
- v.addEventListener('touchstart',e=>{s=null;if(!mq.matches||e.touches.length!==1||e.target.closest('#print,button,.sidesw,.hbtns'))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,on:false,d:0}},{passive:true});
+ const clear=()=>{v.style.height=v.style.transition=st.style.width=st.style.transition=''};
+ const back=()=>{v.style.transition='height .32s cubic-bezier(.2,.7,.2,1)';st.style.transition='width .32s cubic-bezier(.2,.7,.2,1)';v.style.height=s.h0+'px';st.style.width=s.w0+'px';setTimeout(clear,340)};
+ v.addEventListener('touchstart',e=>{s=null;if(!mq.matches||e.touches.length!==1||e.target.closest('#print,button,.sidesw,.hbtns'))return;const t=e.touches[0];
+   s={x:t.clientX,y:t.clientY,on:false,d:0,h0:v.offsetHeight,w0:st.offsetWidth,maxW:v.clientWidth-16}},{passive:true});
  v.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
-  if(!s.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){s=null;return}if(dy>8&&dy>Math.abs(dx))s.on=true;else return}
-  e.preventDefault();s.d=Math.max(0,dy);st.style.transition='';st.style.transform='translateY('+Math.min(s.d*.45,70)+'px) scale('+(1+Math.min(s.d,160)/1600)+')'},{passive:false});
- v.addEventListener('touchend',()=>{if(!s)return;const go=s.on&&s.d>70;s=null;reset();if(go)openZoom()});
- v.addEventListener('touchcancel',()=>{s=null;reset()});
+  if(!s.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){s=null;return}if(dy>6&&dy>Math.abs(dx))s.on=true;else return}
+  e.preventDefault();s.d=Math.max(0,dy);
+  const g=s.d<160?s.d:160+(s.d-160)*.4;                 /* follows the finger, then gets heavier */
+  v.style.transition=st.style.transition='none';v.style.height=(s.h0+g)+'px';st.style.width=Math.min(s.maxW,s.w0+g)+'px'},{passive:false});
+ v.addEventListener('touchend',async()=>{if(!s)return;const o=s;s=null;
+  if(o.on&&o.d>110){await openZoom();clear()}            /* far enough: open the large view, then quietly put the box back behind it */
+  else if(o.on){s=o;back();s=null}});
+ v.addEventListener('touchcancel',()=>{if(s&&s.on){back()}s=null});
 })();
 $('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);
 $('#zimg').addEventListener('dblclick',e=>{const w=$('#zwrap').getBoundingClientRect();setZoom(zi===0?2:0,(e.clientX-w.left)/w.width,(e.clientY-w.top)/w.height)});
