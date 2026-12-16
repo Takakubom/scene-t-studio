@@ -207,10 +207,10 @@ function workSheetHtml_(order, stt, cfg) {
     const fp = file(l, '_入稿データ（オモテ）'), bp = file(l, '_入稿データ（ウラ）');
     const imgF = src(file(l, '_指示図（オモテ）') || file(l, '_完成イメージ（オモテ）'));
     const imgB = src(file(l, '_指示図（ウラ）') || file(l, '_完成イメージ（ウラ）'));
-    const row = (k, val) => '<tr><th>' + k + '</th><td>' + val + '</td></tr>';
+    const row = (k, val) => '<tr><th>' + k + '</th><td colspan="3">' + val + '</td></tr>';
     const info =
-      row('注文番号', '<b>' + esc_(order.no) + '</b>' + (stt.length > 1 ? '（' + (i + 1) + ' / ' + stt.length + ' 枚目）' : '')) +
-      row('出荷予定', '<b>' + fmt_(order.shipBy, 'yyyy/MM/dd（E）') + '</b>') +
+      '<tr><th>注文番号</th><td><b>' + esc_(order.no) + '</b>' + (stt.length > 1 ? '（' + (i + 1) + ' / ' + stt.length + ' 枚目）' : '') + '</td>' +
+      '<th>出荷予定</th><td><b>' + fmt_(order.shipBy, 'yyyy/MM/dd（E）') + '</b></td></tr>' +
       row('ボディ', '<b>' + esc_(bc[0] || '') + '・' + esc_(bc[1] || '') + '・' + esc_(v[1] || '') + 'サイズ</b>　×' + l.qty + '枚') +
       row('作品', esc_(l.props['作品'] || '') + (l.props['コピーライト'] ? '　<span class="g">' + esc_(l.props['コピーライト']) + '</span>' : '')) +
       row('色味', esc_(l.props['色味'] || '')) +
