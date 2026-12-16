@@ -396,6 +396,9 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .pk{padding:0;min-height:0;background:none;border:0;border-radius:8px}
 .pk:hover{border:0;opacity:.88}
 .pk[aria-pressed=true]{background:none;box-shadow:0 0 0 2px var(--ink)}
+/* intro card: title + button only */
+.fv-msg{margin-bottom:20px}
+@media (max-width:700px){.fv-msg{font-size:17px;margin-bottom:14px}}
 
 /* ---- Shopify: shop / cart links (top right, left of the JP/EN switch) ---- */
 .langsw{display:none!important}
