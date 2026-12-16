@@ -241,7 +241,7 @@ function workSheetHtml_(order, stt, cfg) {
     '.page{padding:28px 34px;page-break-after:always}.page:last-child{page-break-after:auto}' +
     'table{border-collapse:collapse;width:100%}td,th{vertical-align:top;text-align:left}' +
     '.top h1{font-size:18px;margin:0}.top .shop{text-align:right;font-size:9px;color:#888;vertical-align:bottom}' +
-    '.info{margin-top:10px;border-top:1px solid #ccc}.info th{width:90px;white-space:nowrap;background:#f2f2f2;font-weight:700;padding:5px 8px;border-bottom:1px solid #ccc}.info td{padding:5px 10px;border-bottom:1px solid #ccc}' +
+    '.info{margin-top:10px;border-top:1px solid #ccc}.info th,.info td{vertical-align:middle}.info th{width:90px;white-space:nowrap;background:#f2f2f2;font-weight:700;padding:5px 8px;border-bottom:1px solid #ccc}.info td{padding:5px 10px;border-bottom:1px solid #ccc}' +
     '.g{color:#888;font-size:10px}.r{color:#c62828}' +
     '.bar{margin:16px 0 0;background:#eee;padding:7px 10px;font-weight:700;font-size:11.5px}' +
     '.box{border:1px solid #555;padding:10px 14px 8px}' +
