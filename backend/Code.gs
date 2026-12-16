@@ -324,7 +324,7 @@ function setupSheets() {
   const m = tab(TAB.manage, 0);
   if (m.fresh) {
     head(m.sh, ['注文番号', '受注日時', 'お客様名', '枚数', '内容', '出荷予定', '工程', '作業指示書', '入稿データ', '納品書', '発送日', 'メモ'],
-      [80, 115, 110, 45, 180, 95, 85, 75, 75, 75, 85, 145]);
+      [80, 115, 110, 45, 180, 95, 85, 75, 75, 75, 85, 125]);
     const sh = m.sh;
     sh.setRowHeight(1, 32);
     sh.getRange('B2:B').setNumberFormat('yyyy/mm/dd hh:mm');
