@@ -524,13 +524,13 @@ function addTestOrder() {
   const no = '#TEST-' + fmt_(new Date(), 'MMddHHmm');
   const old = new Date(Date.now() - 60 * 60000);
   const sample = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-picks-curfew-6.jpg';
-  const mock = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-tees-short-white.png';
+  const mock = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-tees-short-black.png';
   const guide = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-sample-guide-front.png';
-  const custom = ['作品: リッチーとの1日', 'シーン: おすすめ', 'プリント: センター・幅 約28cm・首元から8cm・4:3',
+  const custom = ['作品: リッチーとの1日', 'シーン: おすすめ', 'プリント: センター・幅 約28cm・首元から8cm・16:9',
     '色味: カラー・濃さ85%', '作品ロゴ: なし', 'コピーライト: ©2012 FUZZY LOGIC PICTURES',
     '_入稿データ（オモテ）: ' + sample, '_完成イメージ（オモテ）: ' + mock, '_指示図（オモテ）: ' + guide, '_デザインID: STT-TEST'].join(' || ');
   sh.appendRow([no, old, 'test', 'テスト 太郎', 'test@example.com', '', '150-0002', '東京都渋谷区（テスト）', '通常配送',
-    'テスト注文（あとで消す）', 'Scene T Studio オーダーTシャツ', '半袖T・ホワイト / M / なし', 'STT-SS-WH-M-N', 1, 4400, 600, 5000,
+    'テスト注文（あとで消す）', 'Scene T Studio オーダーTシャツ', '半袖T・ブラック / L / なし', 'STT-SS-BK-L-N', 1, 4400, 600, 5000,
     STT_TAG + ', 受注生産', custom]);
   toast_('テスト用の注文 ' + no + ' を入れました。「いま処理する」で処理できます');
 }
