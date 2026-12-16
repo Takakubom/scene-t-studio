@@ -167,7 +167,7 @@ layout=r'''{%- comment -%}
 </html>
 '''
 open(f'{OUT}/scene-t-studio-layout.liquid','w').write(layout)
-tpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"product":"scene-t-studio-order-tee","ship_days":7,"ship_cutoff":12}}},"order":["main"]}
+tpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"product":"scene-t-studio","ship_days":7,"ship_cutoff":12}}},"order":["main"]}
 open(f'{OUT}/page.scene-t-studio.json','w').write(json.dumps(tpl,ensure_ascii=False,indent=2))
 ptpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"ship_days":7,"ship_cutoff":12}}},"order":["main"]}
 open(f'{OUT}/product.scene-t-studio.json','w').write(json.dumps(ptpl,ensure_ascii=False,indent=2))
