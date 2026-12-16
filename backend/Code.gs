@@ -54,7 +54,9 @@ function processPendingOrders() {
     if (last >= 2) {
       const rows = sh.getRange(2, 1, last - 1, L.done).getValues();
       const groups = {};
-      rows.forEach((r, i) => {
+      rows.forEach((r0, i) => {
+        // Flow は空の値を「-」で送る（カンマは全角「，」に置き換えて送る）
+        const r = r0.map((c, j) => j >= L.status - 1 ? c : (String(c).trim() === '-' || String(c).trim() === '(blank)' ? '' : c));
         const no = String(r[L.no - 1] || '').trim();
         if (!no || String(r[L.status - 1] || '').trim()) return;
         (groups[no] = groups[no] || []).push({ row: i + 2, v: r });
