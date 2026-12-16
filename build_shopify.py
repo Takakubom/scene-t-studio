@@ -113,7 +113,7 @@ section=r'''{%- comment -%}
   ・価格とカートは、下の「注文用の商品」（48バリエーション：ボディ×サイズ×ロゴ）から取る
   ・「カートに追加する」で入稿データ（背景透明PNG）と完成イメージを注文の明細に添付する
 {%- endcomment -%}
-{%- assign p = section.settings.product -%}
+{%- assign p = section.settings.product | default: product -%}
 <script>
 window.STT={
   base:{{ 'stt-brand-samansa.svg' | file_url | split: 'stt-brand-samansa.svg' | first | json }},
@@ -131,7 +131,7 @@ window.STT={
   "name": "Scene T Studio",
   "tag": "div",
   "settings": [
-    { "type": "product", "id": "product", "label": "注文用の商品", "info": "ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" },
+    { "type": "product", "id": "product", "label": "注文用の商品", "info": "商品ページで使うときは空欄のまま（その商品を使う）。ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" },
     { "type": "header", "content": "出荷予定の表示" },
     { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日を除いて数えます（祝日は考慮しません）" },
     { "type": "range", "id": "ship_cutoff", "label": "当日扱いにする締め時刻（時）", "min": 0, "max": 23, "step": 1, "default": 12 }
@@ -141,7 +141,7 @@ window.STT={
 '''
 open(f'{OUT}/scene-t-studio.liquid','w').write(section)
 layout=r'''{%- comment -%}
-  Scene T Studio 専用レイアウト（templates/page.scene-t-studio.json からだけ使う）。
+  Scene T Studio 専用レイアウト（templates/product.scene-t-studio.json と page.scene-t-studio.json から使う）。
   全画面の制作アプリなので、テーマ共通のヘッダー・フッター・base.css は読み込まない。
 {%- endcomment -%}
 <!doctype html>
@@ -169,4 +169,6 @@ layout=r'''{%- comment -%}
 open(f'{OUT}/scene-t-studio-layout.liquid','w').write(layout)
 tpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"product":"scene-t-studio-order-tee","ship_days":7,"ship_cutoff":12}}},"order":["main"]}
 open(f'{OUT}/page.scene-t-studio.json','w').write(json.dumps(tpl,ensure_ascii=False,indent=2))
+ptpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"ship_days":7,"ship_cutoff":12}}},"order":["main"]}
+open(f'{OUT}/product.scene-t-studio.json','w').write(json.dumps(ptpl,ensure_ascii=False,indent=2))
 for f in os.listdir(OUT):print(f,os.path.getsize(f'{OUT}/{f}'))
