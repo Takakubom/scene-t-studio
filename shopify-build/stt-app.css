@@ -408,6 +408,8 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (min-width:3400px) and (min-height:1800px){:root{--z:1.7}}
 /* phones: "start over" shows as an icon only, so it never runs under the FRONT/BACK switch */
 @media (max-width:600px){#tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#tosample svg{width:14px;height:14px}}
+/* "pick from the film": only the player, the scrub bar and 「このシーンを切り取る」 (no frame-step buttons, no contact sheet) */
+#vwrap .st5,#sheet{display:none!important}
 /* no check-mark badge on the selected option (the white outline already shows it) */
 .opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:none!important;display:none!important}
 /* phones: a slightly taller T-shirt box */
