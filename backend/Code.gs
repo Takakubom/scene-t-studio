@@ -222,10 +222,10 @@ function workSheetHtml_(order, stt, cfg) {
       (order.note ? row('注文メモ', esc_(order.note)) : '');
     const front = '<td><p class="side">オモテ</p>' + (imgF ? '<img src="' + imgF + '">' : '<div class="none"></div>') +
       '<p class="red">①オモテ<br>サイズ：W' + esc_(fw) + 'cm・' + esc_(pos) + '<br>首元から：↓' + esc_(fn) + 'cm' +
-      (logoF ? '<br>作品ロゴ：' + esc_(logoF) : '') + '</p></td>';
+      '</p></td>';
     const back = '<td><p class="side">ウラ</p>' + (logoB
       ? (imgB ? '<img src="' + imgB + '">' : '<div class="none"></div>') +
-        '<p class="red">②ウラ<br>サイズ：W' + esc_(bw) + 'cm・' + (Number(bn) <= 5 ? '首の後ろ' : '背中の中央') + '<br>首元から：↓' + esc_(bn) + 'cm<br>作品ロゴ（' + esc_(logoB.split('・').slice(-1)[0] || '') + '）</p>'
+        '<p class="red">②ウラ<br>サイズ：W' + esc_(bw) + 'cm・' + (Number(bn) <= 5 ? '首の後ろ' : '背中の中央') + '<br>首元から：↓' + esc_(bn) + 'cm</p>'
       : '<div class="none">プリントなし</div>') + '</td>';
     return '<section class="page">' +
       '<table class="top"><tr><td><h1>作業指示書</h1></td><td class="shop">' + esc_(cfg['店名'] || '') + '</td></tr></table>' +
