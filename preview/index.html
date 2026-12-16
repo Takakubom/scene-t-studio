@@ -410,11 +410,15 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .pk[aria-pressed=true]{background:none;box-shadow:0 0 0 2px var(--ink)}
 /* top screen: logo + a start button right under it (no bottom card) */
 .fv-brand{height:100%}
-.fv-start{position:relative;z-index:1;pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin-top:clamp(26px,4vh,40px);padding:0 30px;height:52px;border:0;border-radius:999px;background:#fff;color:#111;font:700 15px/1 "Noto Sans JP",Inter,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .15s,opacity .15s}
+/* Liquid-Glass style: almost clear, a light-catching rim (bright top-left / bottom-right), a soft sheen on the upper half */
+.fv-start{position:relative;z-index:1;isolation:isolate;pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin-top:clamp(26px,4vh,40px);padding:0 32px;height:54px;border:0;border-radius:999px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(8px) saturate(180%) brightness(1.12);backdrop-filter:blur(8px) saturate(180%) brightness(1.12);color:#fff;font:600 15px/1 "Noto Sans JP",Inter,sans-serif;letter-spacing:.08em;text-shadow:0 1px 10px rgba(0,0,0,.35);cursor:pointer;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 20px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.25);transition:background .25s,transform .2s}
+.fv-start::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(130deg,rgba(255,255,255,.85),rgba(255,255,255,.12) 32%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.fv-start::after{content:"";position:absolute;left:5%;right:5%;top:1px;height:50%;border-radius:999px 999px 50% 50%/100% 100% 40% 40%;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0));pointer-events:none;z-index:-1}
 .fv-start svg{width:16px;height:16px}
-.fv-start:hover{transform:translateY(-1px);opacity:.92}
+.fv-start:hover{transform:translateY(-1px) scale(1.02);background:rgba(255,255,255,.13)}
+.fv-start:active{transform:scale(.98)}
 .fv-start:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media (max-width:700px){.fv-start{height:46px;padding:0 26px;font-size:14px;margin-top:24px}}
+@media (max-width:700px){.fv-start{height:48px;padding:0 28px;font-size:14px;margin-top:24px}}
 </style>
 </head>
 <body>
