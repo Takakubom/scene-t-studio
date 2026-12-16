@@ -10,6 +10,7 @@
 window.STT={
   base:{{ 'stt-app.js' | asset_url | split: 'stt-app.js' | first | json }},
   root:{{ routes.root_url | append: '/' | replace: '//', '/' | json }},
+  ship:{days:{{ section.settings.ship_days | default: 0 }},cutoff:{{ section.settings.ship_cutoff | default: 12 }}},
   variants:{ {%- if p -%}{%- for v in p.variants -%}{{ v.option1 | append: '|' | append: v.option2 | append: '|' | append: v.option3 | json }}:{id:{{ v.id }},price:{{ v.price | divided_by: 100 }},ok:{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endif -%} }
 };
 </script>
@@ -141,6 +142,7 @@ window.STT={
     </div>
     <div class="wiznav">
       <div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>
+      <p class="shipnote" id="shipv"></p>
       <button class="btn" id="prev">戻る</button>
       <button class="btn dark" id="next">次へ</button>
     </div>
@@ -173,6 +175,7 @@ window.STT={
       <div class="ofoot">
         <div class="qty"><span>数量</span><button class="btn" id="qm" aria-label="1つ減らす">−</button><output id="qv">1</output><button class="btn" id="qp" aria-label="1つ増やす">＋</button></div>
         <div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>
+        <p class="shipnote" id="shipv2"></p>
         <button class="btn dark wide" id="order">カートに追加する</button>
         <p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>
         <details class="more"><summary>画像を保存する</summary>
@@ -207,7 +210,10 @@ window.STT={
   "name": "Scene T Studio",
   "tag": "div",
   "settings": [
-    { "type": "product", "id": "product", "label": "注文用の商品", "info": "ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" }
+    { "type": "product", "id": "product", "label": "注文用の商品", "info": "ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" },
+    { "type": "header", "content": "出荷予定の表示" },
+    { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日を除いて数えます（祝日は考慮しません）" },
+    { "type": "range", "id": "ship_cutoff", "label": "当日扱いにする締め時刻（時）", "min": 0, "max": 23, "step": 1, "default": 12 }
   ]
 }
 {% endschema %}

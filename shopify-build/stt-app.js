@@ -203,6 +203,13 @@ function addScene(cv,t,name,sample=false,key=''){
 const pressed=b=>`aria-pressed="${b}"`;
 const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
 const STTV=(window.STT&&STT.variants)||{};
+/* 出荷予定：締め時刻までの注文は当日から、過ぎたら翌日から数えて N 営業日後（土日を除く・祝日は考慮しない） */
+function sttShip(){const S=(window.STT&&STT.ship)||{days:7,cutoff:12};if(!(S.days>0)){['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e)e.hidden=true});return}
+  const now=new Date(Date.now()+9*36e5),d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));if(now.getUTCHours()>=S.cutoff)d.setUTCDate(d.getUTCDate()+1);
+  let n=S.days;while(n>0){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w!==0&&w!==6)n--}
+  const en=document.documentElement.lang==='en',W='日月火水木金土'[d.getUTCDay()],M=d.getUTCMonth()+1,D=d.getUTCDate();
+  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷`;
+  ['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e&&e.innerHTML!==h)e.innerHTML=h})}
 const bodyKey=()=>(P.item==='long'?'ロンT':'半袖T')+'・'+(P.color==='black'?'ブラック':'ホワイト'),logoKey=()=>P.logo!=='none'?'オモテ':P.back!=='none'?'ウラ':'なし',curVar=()=>STTV[bodyKey()+'|'+P.tsize+'|'+logoKey()];
 const vp=(b,l)=>{const v=STTV[b+'|M|'+l];return v?v.price:NaN};
 const PRICE=(()=>{const d={base:4400,black:550,long:1100,back:1650,backBlack:2200,logo:1100},b=vp('半袖T・ホワイト','なし');if(!(b>0))return d;
@@ -218,7 +225,7 @@ function render(){
   $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${k==='long'?`<span class="ptag">+${yen(PRICE.long)}</span>`:''}</button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
   $('#cols').innerHTML=['white','black'].map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${k==='black'?`<span class="ptag">+${yen(PRICE.black)}</span>`:''}</button>`).join('');
-  $('#pricev').textContent=yen(unitPrice());
+  $('#pricev').textContent=yen(unitPrice());sttShip();
   {const sp=SPEC[P.item],hl=z=>z===P.tsize?' class="on"':'';$('#sztab').innerHTML=`<tr><th>cm</th>${TSIZES.map(z=>`<th${hl(z)}>${z}</th>`).join('')}</tr>`+['身丈','身幅','肩幅','袖丈'].map((l,i)=>`<tr><td>${l}</td>${TSIZES.map(z=>`<td${hl(z)}>${sp[z][i]}</td>`).join('')}</tr>`).join('')}
   $('#tsizes').innerHTML=TSIZES.map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');
   $('#ratios').innerHTML=RATIOS.map(r=>`<button class="opt chip" data-r="${r.id}" ${pressed(r.id===P.ratio)}>${r.name}</button>`).join('');

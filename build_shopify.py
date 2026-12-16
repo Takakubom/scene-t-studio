@@ -20,6 +20,8 @@ css+='''
 .sttnav .cc{min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
 .sttnav .cc:empty{display:none}
 @media (max-width:900px){.sttnav{top:12px;right:92px;transform:scale(.88)}.sttnav .lbl{display:none}.sttnav a{padding:6px 9px}}
+.shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
+.odlg .shipnote{margin:-6px 0 12px}
 .odone .btns2{display:grid;gap:10px;margin-top:18px}.odone .btns2 .btn{margin:0;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 '''
 # ---- markup
@@ -28,6 +30,8 @@ mk=one(mk,'''      <p class="note">デモのため、実際のカートや決済
       <button class="btn dark wide" id="doneclose">閉じる</button>''','''      <p class="note">デザインはご注文と一緒に保存されます。</p>
       <div class="btns2"><a class="btn dark wide" href="{{ routes.cart_url }}" id="gocart">カートを見る</a><button class="btn wide" id="doneclose">続けてデザインする</button></div>''')
 mk=one(mk,'<small>税抜</small>','<small>税込</small>',2)
+mk=one(mk,'<div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>','<div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>\n      <p class="shipnote" id="shipv"></p>')
+mk=one(mk,'<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>','<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>\n        <p class="shipnote" id="shipv2"></p>')
 mk=one(mk,'※全て税抜表示です','※価格はすべて税込です',2)
 mk+='''
 <nav class="sttnav" aria-label="ショップ">
@@ -60,6 +64,15 @@ const PRICE=(()=>{const d={base:4400,black:550,long:1100,back:1650,backBlack:220
   for(const k in r)if(!(r[k]>=0))r[k]=d[k];return r})(),""")
 js=one(js,"unitPrice=()=>PRICE.base+","unitPrice=()=>{const v=curVar();return v?v.price:_up()},_up=()=>PRICE.base+")
 js=one(js,"['単価',yen(unitPrice())+'（税抜）']","['単価',yen(unitPrice())+'（税込）']")
+js=one(js,"$('#pricev').textContent=yen(unitPrice());","$('#pricev').textContent=yen(unitPrice());sttShip();")
+js=one(js,"const STTV=(window.STT&&STT.variants)||{};",r'''const STTV=(window.STT&&STT.variants)||{};
+/* 出荷予定：締め時刻までの注文は当日から、過ぎたら翌日から数えて N 営業日後（土日を除く・祝日は考慮しない） */
+function sttShip(){const S=(window.STT&&STT.ship)||{days:7,cutoff:12};if(!(S.days>0)){['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e)e.hidden=true});return}
+  const now=new Date(Date.now()+9*36e5),d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));if(now.getUTCHours()>=S.cutoff)d.setUTCDate(d.getUTCDate()+1);
+  let n=S.days;while(n>0){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w!==0&&w!==6)n--}
+  const en=document.documentElement.lang==='en',W='日月火水木金土'[d.getUTCDay()],M=d.getUTCMonth()+1,D=d.getUTCDate();
+  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷`;
+  ['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e&&e.innerHTML!==h)e.innerHTML=h})}''')
 # ---- JS: export also renders the back print, keeps blobs for the cart
 a="  out={mock:await blob(c),print:await blob(pp)};"
 js=one(js,a,a+"\n  if(P.back!=='none'){const mb=await mockBack(2);out.mockBack=await blob(mb);const bp=makeBack(sc,Math.round(P.backW/2.54*300));if(bp)out.backPrint=await blob(bp)}")
@@ -103,6 +116,7 @@ section=r'''{%- comment -%}
 window.STT={
   base:{{ 'stt-app.js' | asset_url | split: 'stt-app.js' | first | json }},
   root:{{ routes.root_url | append: '/' | replace: '//', '/' | json }},
+  ship:{days:{{ section.settings.ship_days | default: 0 }},cutoff:{{ section.settings.ship_cutoff | default: 12 }}},
   variants:{ {%- if p -%}{%- for v in p.variants -%}{{ v.option1 | append: '|' | append: v.option2 | append: '|' | append: v.option3 | json }}:{id:{{ v.id }},price:{{ v.price | divided_by: 100 }},ok:{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endif -%} }
 };
 </script>
@@ -115,7 +129,10 @@ window.STT={
   "name": "Scene T Studio",
   "tag": "div",
   "settings": [
-    { "type": "product", "id": "product", "label": "注文用の商品", "info": "ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" }
+    { "type": "product", "id": "product", "label": "注文用の商品", "info": "ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" },
+    { "type": "header", "content": "出荷予定の表示" },
+    { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日を除いて数えます（祝日は考慮しません）" },
+    { "type": "range", "id": "ship_cutoff", "label": "当日扱いにする締め時刻（時）", "min": 0, "max": 23, "step": 1, "default": 12 }
   ]
 }
 {% endschema %}
@@ -148,6 +165,6 @@ layout=r'''{%- comment -%}
 </html>
 '''
 open(f'{OUT}/scene-t-studio-layout.liquid','w').write(layout)
-tpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"product":"scene-t-studio-order-tee"}}},"order":["main"]}
+tpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"product":"scene-t-studio-order-tee","ship_days":7,"ship_cutoff":12}}},"order":["main"]}
 open(f'{OUT}/page.scene-t-studio.json','w').write(json.dumps(tpl,ensure_ascii=False,indent=2))
 for f in os.listdir(OUT):print(f,os.path.getsize(f'{OUT}/{f}'))

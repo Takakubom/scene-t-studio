@@ -401,4 +401,6 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .sttnav .cc{min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
 .sttnav .cc:empty{display:none}
 @media (max-width:900px){.sttnav{top:12px;right:92px;transform:scale(.88)}.sttnav .lbl{display:none}.sttnav a{padding:6px 9px}}
+.shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
+.odlg .shipnote{margin:-6px 0 12px}
 .odone .btns2{display:grid;gap:10px;margin-top:18px}.odone .btns2 .btn{margin:0;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}

@@ -4,7 +4,9 @@
     "main": {
       "type": "scene-t-studio",
       "settings": {
-        "product": "scene-t-studio-order-tee"
+        "product": "scene-t-studio-order-tee",
+        "ship_days": 7,
+        "ship_cutoff": 12
       }
     }
   },
