@@ -392,6 +392,10 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 
 @media (min-width:901px){.sbrand{transform:scale(.9);transform-origin:top left}}
 @media (min-width:901px){.langsw{transform:scale(.85);transform-origin:top right}}
+/* recommended-scene thumbnails: no frame around the photo; a ring only when selected */
+.pk{padding:0;min-height:0;background:none;border:0;border-radius:8px}
+.pk:hover{border:0;opacity:.88}
+.pk[aria-pressed=true]{background:none;box-shadow:0 0 0 2px var(--ink)}
 
 /* ---- Shopify: shop / cart links (top right, left of the JP/EN switch) ---- */
 .langsw{display:none!important}
