@@ -469,9 +469,12 @@ $('#order').onclick=async()=>{
     fd.append('properties[_design]',JSON.stringify({v:1,id:'STT-'+no,work:P.work,scene:sc?{key:sc.key||null,t:sc.t==null?null:+sc.t.toFixed(3)}:null,p:P}));
     const r=await fetch(((window.STT&&STT.root)||'/')+'cart/add.js',{method:'POST',body:fd,headers:{Accept:'application/json'}});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.description||j.message||('HTTP '+r.status));
-    $('#doneimg').src=$('#outimg').src;$('#ordform').hidden=true;$('#orddone').hidden=false;sttCount();
+    /* added: go straight to the cart page (keeps the button locked while the page changes) */
+    b.textContent='カートへ移動しています…';location.href=((window.STT&&STT.root)||'/')+'cart';return;
   }catch(e){msg.textContent='カートに追加できませんでした（'+(e.message||'通信エラー')+'）。時間をおいてもう一度お試しください。'}
-  finally{b.disabled=false;b.textContent=t0}};
+  b.disabled=false;b.textContent=t0};
+/* coming back from the cart with the browser's back button: unlock the button again */
+addEventListener('pageshow',e=>{if(e.persisted){const b=$('#order');if(b){b.disabled=false;b.textContent='カートに追加する'}}});
 sttCount();
 $('#doneclose').onclick=()=>$('#dlg').close();
 
