@@ -456,7 +456,7 @@ $('#export').onclick=async()=>{
   if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png')}$('#othf').src=$('#outimg').src;$('#othb').src=$('#outback').src;$('#othumbs').hidden=P.back==='none';showFace('front');
   $('#prinfo').textContent=`入稿用：${pp.width}×${pp.height}px（背景透明・元映像の解像度のまま・不透明度${P.op}%）`;
   $('#saveMsg').textContent='';$('#dl').hidden=$('#dlp').hidden=false;
-  $('#osum').innerHTML=orderRows().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
+  $('#osum').innerHTML=orderRows().filter(([k])=>['作品','アイテム','サイズ'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
   $('#ordform').hidden=false;$('#orddone').hidden=true;$('#dlg').showModal();
 };
 /* inside Claude the downloads capability saves the file; on the demo site a plain link download does it */

@@ -478,6 +478,30 @@ html,body{overscroll-behavior-x:none}
 .policy{font-size:11px!important;line-height:1.6;text-align:center;margin:6px 0 0!important}
 .odone .btns2{display:grid;gap:10px;margin-top:18px}.odone .btns2 .btn{margin:0;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 
+/* ---- order review = simple modal ---- */
+.odlg,.shell .odlg{width:min(92vw,420px)!important;height:fit-content!important;max-height:88dvh!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.1)!important;margin:auto!important;overflow:auto}
+.odlg[open]{animation:zin .26s cubic-bezier(.2,.7,.2,1)}
+.odlg .dlg{padding:18px 20px 20px!important}
+.odlg .ohead{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.odlg .ohead h2{font-size:16px;margin:0}
+.odlg .oclose{font-size:0!important;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:0;color:#f0ede8}
+.odlg .oclose::before{content:"";width:12px;height:12px;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%)}
+.odlg .ogrid{display:grid!important;grid-template-columns:92px minmax(0,1fr)!important;gap:0 16px!important;align-items:center!important}
+.odlg .oside{display:contents}
+.odlg .oimgs{position:static!important;grid-column:1;grid-row:1}
+.odlg .oimgs figure{margin:0}.odlg .oimgs figcaption,.odlg #outbackf,.odlg .othumbs{display:none!important}
+.odlg .oimgs img{width:92px;height:92px;object-fit:cover;border-radius:12px;display:block}
+.odlg .osum{grid-column:2;grid-row:1;gap:0 14px;font-size:13px}
+.odlg .osum dt,.odlg .osum dd{padding:5px 0;border:0}
+.odlg .ofoot{grid-column:1/-1;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.odlg .qty{display:flex;align-items:center;gap:10px}.odlg .qty span{margin-right:auto;color:#9a978f;font-size:13px}
+.odlg .qty .btn{width:34px!important;min-height:34px!important;border-radius:50%!important}
+.odlg .otot{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px!important}.odlg .otot span{margin-right:auto;color:#9a978f;font-size:13px}.odlg .otot b{font-size:24px!important}
+.odlg .shipnote{margin:0 0 14px;text-align:right;font-size:11px}
+.odlg #order{border-radius:999px!important;min-height:50px}
+.odlg .ofoot>.note:not(.policy):not(#saveMsg),.odlg .more{display:none!important}
+.odlg .policy{font-size:10.5px;line-height:1.6;margin:10px 0 0;text-align:center;color:#9a978f}
+
 /* ---- header: logo centred, menu (hamburger) on the left, cart on the right ---- */
 .sbrand{left:50%!important;transform:translateX(-50%)!important;align-items:center}
 @media (min-width:901px){.sbrand{transform:translateX(-50%) scale(.9)!important;transform-origin:top center}}
