@@ -217,6 +217,8 @@ const PRICE=(()=>{const d={base:4400,black:550,long:1100,back:1650,backBlack:220
   for(const k in r)if(!(r[k]>=0))r[k]=d[k];return r})(),backFee=()=>P.color==='black'?PRICE.backBlack:PRICE.back,unitPrice=()=>{const v=curVar();return v?v.price:_up()},_up=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?backFee():0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function render(){
   setCM();
+  /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
+  if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
   document.querySelector('.view').classList.toggle('onblack',P.color==='black');
   const B=BODY[P.color];
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
@@ -717,4 +719,16 @@ document.fonts.ready.then(()=>draw());
   document.documentElement.lang=l;if(l==='en')walk(document.body);else restore();try{window.fvRelabel&&window.fvRelabel()}catch(e){}try{if(typeof render==='function')render()}catch(e){}}
  sw.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)set(b.dataset.lang)});
  set(LANG);
+})();
+
+/* ---- hamburger menu ---- */
+(function(){const btn=document.getElementById('sttmenu'),d=document.getElementById('sttdrawer');if(!btn||!d)return;
+ let last=null;
+ const open=()=>{last=document.activeElement;d.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('open')));btn.setAttribute('aria-expanded','true');const f=d.querySelector('a');if(f)setTimeout(()=>f.focus({preventScroll:true}),60)};
+ const close=()=>{d.classList.remove('open');btn.setAttribute('aria-expanded','false');setTimeout(()=>{d.hidden=true},300);if(last&&last.focus)last.focus({preventScroll:true})};
+ btn.addEventListener('click',()=>d.hidden?open():close());
+ d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)close()});
+ const top=document.getElementById('sttm-top');
+ if(top)top.addEventListener('click',e=>{e.preventDefault();close();if(!document.body.classList.contains('fvon')&&window.fvBack)window.fvBack()});
 })();

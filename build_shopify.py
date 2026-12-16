@@ -43,6 +43,20 @@ mk+='''
 <nav class="sttnav" aria-label="カート">
   <a href="{{ routes.cart_url }}" title="カート" aria-label="カート"><svg class="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
 </nav>
+<button class="sttmenu" id="sttmenu" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="sttdrawer"><span></span><span></span><span></span></button>
+<div class="sttdrawer" id="sttdrawer" hidden>
+  <div class="sttdrawer-bg" data-close></div>
+  <nav class="sttdrawer-panel" aria-label="メニュー">
+    <button class="sttdrawer-x" type="button" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <p class="sttdrawer-h">Scene T Studio</p>
+    <a href="#" id="sttm-top">トップ</a>
+    <a href="{{ routes.cart_url }}">カート</a>
+    <p class="sttdrawer-h">SAMANSA Shop</p>
+    <a href="{{ routes.root_url }}">ショップトップ</a>
+    <a href="/#apparel">Apparel</a>
+    <a href="/#goods">Goods</a>
+  </nav>
+</div>
 '''
 # ---- JP only: no JP/EN switch on the shop (always Japanese)
 js_lang_fix=True
@@ -138,6 +152,42 @@ sttCount();""")
 # ---- i18n entries
 js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax", "※価格はすべて税込です": "* All prices include tax", "ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。": "Each item is printed to order, so we can’t accept returns, exchanges or cancellations for change of mind (defective items excepted).", "（税込）": " (incl. tax)", "デザインはご注文と一緒に保存されます。": "Your design is saved with your order.", "カートを見る": "View cart", "続けてデザインする": "Keep designing", "ショップ": "Shop", "カート": "Cart", "カートに追加しています…": "Adding to cart…", "ただいま準備中です。もうしばらくお待ちください。": "Coming soon. Please check back shortly.", "カートに追加できませんでした（": "Couldn’t add to cart (", "）。時間をおいてもう一度お試しください。": "). Please try again in a moment."')
 # langsw: hide the shop nav labels from translation? (translated via dictionary)
+css+='''
+/* ---- header: logo centred, menu (hamburger) on the left, cart on the right ---- */
+.sbrand{left:50%!important;transform:translateX(-50%)!important;align-items:center}
+@media (min-width:901px){.sbrand{transform:translateX(-50%) scale(.9)!important;transform-origin:top center}}
+.sttmenu{position:fixed;top:20px;left:22px;z-index:80;width:32px;height:32px;padding:0;border:0;background:none;color:#f2f0ec;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.sttmenu span{display:block;width:20px;height:1.5px;border-radius:2px;background:currentColor}
+.sttmenu:hover{opacity:.75}
+.sttmenu:focus-visible,.sttdrawer a:focus-visible,.sttdrawer-x:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:900px){.sttmenu{top:14px;left:12px}}
+.sttdrawer{position:fixed;inset:0;z-index:120}
+.sttdrawer[hidden]{display:none}
+.sttdrawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
+.sttdrawer-panel{position:absolute;top:0;left:0;bottom:0;width:min(320px,84vw);padding:64px 28px 28px;background:rgba(18,17,16,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,.08);transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;overflow-y:auto}
+.sttdrawer.open .sttdrawer-bg{opacity:1}
+.sttdrawer.open .sttdrawer-panel{transform:none}
+.sttdrawer-x{position:absolute;top:14px;left:16px;width:36px;height:36px;padding:6px;border:0;background:none;color:#f2f0ec;cursor:pointer}
+.sttdrawer-x svg{width:24px;height:24px;display:block}
+.sttdrawer-h{margin:22px 0 6px;font:500 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.sttdrawer-h:first-of-type{margin-top:0}
+.sttdrawer a{display:block;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#f2f0ec;text-decoration:none;font:500 15px/1.3 Inter,"Noto Sans JP",sans-serif}
+.sttdrawer a:hover{opacity:.7}
+@media (prefers-reduced-motion:reduce){.sttdrawer-bg,.sttdrawer-panel{transition:none}}
+'''
+js+=r'''
+/* ---- hamburger menu ---- */
+(function(){const btn=document.getElementById('sttmenu'),d=document.getElementById('sttdrawer');if(!btn||!d)return;
+ let last=null;
+ const open=()=>{last=document.activeElement;d.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('open')));btn.setAttribute('aria-expanded','true');const f=d.querySelector('a');if(f)setTimeout(()=>f.focus({preventScroll:true}),60)};
+ const close=()=>{d.classList.remove('open');btn.setAttribute('aria-expanded','false');setTimeout(()=>{d.hidden=true},300);if(last&&last.focus)last.focus({preventScroll:true})};
+ btn.addEventListener('click',()=>d.hidden?open():close());
+ d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)close()});
+ const top=document.getElementById('sttm-top');
+ if(top)top.addEventListener('click',e=>{e.preventDefault();close();if(!document.body.classList.contains('fvon')&&window.fvBack)window.fvBack()});
+})();
+'''
 open(f'{OUT}/stt-app.css','w').write(css)
 js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
 js=one(js,"$('#zdlg').showModal();","$('#zdlg').style.background=mockBg();$('#zdlg').showModal();")

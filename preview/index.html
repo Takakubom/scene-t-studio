@@ -829,6 +829,8 @@ const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
 const PRICE={base:4000,black:500,long:1000,back:1500,backBlack:2000,logo:1000},backFee=()=>P.color==='black'?PRICE.backBlack:PRICE.back,unitPrice=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?backFee():0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function render(){
   setCM();
+  /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
+  if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
   document.querySelector('.view').classList.toggle('onblack',P.color==='black');
   const B=BODY[P.color];
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
