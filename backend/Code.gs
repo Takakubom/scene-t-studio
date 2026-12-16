@@ -29,6 +29,8 @@ function onOpen() {
     .addItem('自動処理をオンにする（5分ごと）', 'installTrigger')
     .addSeparator()
     .addItem('テスト用の注文を1件入れる', 'addTestOrder')
+    .addSeparator()
+    .addItem('シートを初期設定する（新しいシートで1回だけ）', 'setupSheets')
     .addToUi();
 }
 
@@ -297,6 +299,94 @@ function notify_(cfg, order, stt, qty, sheetPdf, folder, invoicePdf) {
     body: body,
     attachments: [sheetPdf.getBlob()]
   });
+}
+
+/* ------------------------------------------------------------------ 初期設定 */
+
+/** 空のスプレッドシートに、受注管理・受注明細・設定・キャンセル記録の4タブを作る（既にあるタブは触らない） */
+function setupSheets() {
+  const book = book_();
+  book.setSpreadsheetTimeZone('Asia/Tokyo');
+  const dark = '#1f1f1f';
+  const head = (sh, cols, widths) => {
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setFontColor('#ffffff').setBackground(dark).setVerticalAlignment('middle');
+    sh.setFrozenRows(1);
+    (widths || []).forEach((w, i) => w && sh.setColumnWidth(i + 1, w));
+  };
+  const tab = (name, i) => {
+    let sh = book.getSheetByName(name);
+    if (sh) return { sh: sh, fresh: false };
+    const blank = book.getSheets().length === 1 && book.getSheets()[0].getLastRow() === 0 && !Object.values(TAB).includes(book.getSheets()[0].getName());
+    sh = blank ? book.getSheets()[0].setName(name) : book.insertSheet(name, i);
+    return { sh: sh, fresh: true };
+  };
+
+  const m = tab(TAB.manage, 0);
+  if (m.fresh) {
+    head(m.sh, ['注文番号', '受注日時', 'お客様名', '枚数', '内容', '出荷予定', '工程', '作業指示書', '入稿データ', '納品書', '発送日', 'メモ'],
+      [90, 130, 120, 50, 300, 95, 95, 85, 85, 85, 95, 260]);
+    const sh = m.sh;
+    sh.setRowHeight(1, 32);
+    sh.getRange('B2:B').setNumberFormat('yyyy/mm/dd hh:mm');
+    sh.getRange('F2:F').setNumberFormat('yyyy/mm/dd(ddd)');
+    sh.getRange('K2:K').setNumberFormat('yyyy/mm/dd');
+    sh.getRange('E2:E').setWrap(true);
+    sh.getRange('A2:L').setVerticalAlignment('middle');
+    sh.getRange('G2:G').setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(['未着手', 'プリント中', 'プリント済', '発送済', 'キャンセル'], true).setAllowInvalid(false).build());
+    sh.getRange('K2:K').setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(true).build());
+    const all = sh.getRange('A2:L'), f = sh.getRange('F2:F');
+    sh.setConditionalFormatRules([
+      SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$G2="キャンセル"').setBackground('#fadede').setStrikethrough(true).setRanges([all]).build(),
+      SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$G2="発送済"').setFontColor('#999999').setRanges([all]).build(),
+      SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($F2<>"",$F2<=TODAY()+1,$G2<>"発送済",$G2<>"キャンセル")').setBackground('#ffeebf').setBold(true).setRanges([f]).build()
+    ]);
+    sh.setTabColor(dark);
+  }
+
+  const l = tab(TAB.lines, 1);
+  if (l.fresh) {
+    head(l.sh, ['注文番号', '注文日時', '注文ID', 'お客様名', 'メール', '電話番号', '郵便番号', '配送先住所', '配送方法', '注文メモ',
+      '商品名', 'バリエーション', 'SKU', '数量', '単価', '送料', '注文合計', '商品タグ', 'カスタム内容', '処理状況', '処理日時']);
+    l.sh.setColumnWidth(19, 360);
+  }
+
+  const st = tab(TAB.settings, 2);
+  if (st.fresh) {
+    const rows = [
+      ['項目', '設定値', '説明'],
+      ['店名', 'SAMANSA Shop｜Scene T Studio', '作業指示書の右上に入ります'],
+      ['保存フォルダID', '', '空欄なら初回の処理でマイドライブに「Scene T Studio 受注データ」フォルダを作り、ここにIDを書き込みます'],
+      ['通知メール', 'goods_samansa@samansa.com', '新しい注文が入ると、作業指示書PDFを付けてこのアドレスへ送ります（複数はカンマ区切り）。空欄なら送りません'],
+      ['出荷までの営業日数', 7, '受注日の翌営業日から数えます。土日と下の休業日を除きます'],
+      ['当日扱いの締め時刻（時）', 12, 'この時刻より前の注文は、受注日を1日目として数えます'],
+      ['休業日', '2026/12/29, 2026/12/30, 2026/12/31, 2027/01/01, 2027/01/02, 2027/01/03', '出荷予定から除く日。年/月/日をカンマ区切りで'],
+      ['処理待ち時間（分）', 3, '注文の明細がすべて届くまで待つ時間'],
+      ['価格を作業指示書に載せる', 'いいえ', '「はい」で単価を載せます'],
+      ['', '', ''],
+      ['発行者名', '株式会社SAMANSA', '納品書の発行元'],
+      ['発行者住所', '〒150-0002 東京都渋谷区渋谷2-14-13 岡崎ビル503', 'Shopify のストア住所から入れています'],
+      ['発行者電話', '', '空欄なら納品書に載せません'],
+      ['登録番号', '', '適格請求書発行事業者の登録番号（T＋13桁）。空欄なら納品書に載せません'],
+      ['問い合わせメール', 'customer@samansa.com', '納品書の下に入ります'],
+      ['入力欄の見かた', '黄色のセル', '黄色のセルが変更できる設定値です']
+    ];
+    const sh = st.sh;
+    sh.getRange(1, 1, rows.length, 3).setValues(rows);
+    head(sh, rows[0], [220, 380, 520]);
+    sh.getRange('B7').setNumberFormat('@').setValue(rows[6][1]);
+    sh.getRange('B2:B9').setBackground('#fff8bf');
+    sh.getRange('B11:B16').setBackground('#fff8bf');
+    sh.getRange('B2:B16').setHorizontalAlignment('left');
+    sh.getRange('C2:C16').setWrap(true).setFontColor('#666666');
+    sh.getRange('B9').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['はい', 'いいえ'], true).build());
+  }
+
+  const c = tab(TAB.cancel, 3);
+  if (c.fresh) head(c.sh, ['注文番号', 'キャンセル日時', '理由', '注文ID', '反映'], [140, 140, 140, 140, 140]);
+
+  book.setActiveSheet(book.getSheetByName(TAB.manage));
+  toast_('シートを用意しました。次に「自動処理をオンにする」を選んでください');
 }
 
 /* ------------------------------------------------------------------ テスト */
