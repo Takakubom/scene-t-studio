@@ -408,6 +408,14 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (min-width:3400px) and (min-height:1800px){:root{--z:1.7}}
 /* phones: "start over" shows as an icon only, so it never runs under the FRONT/BACK switch */
 @media (max-width:600px){#tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#tosample svg{width:14px;height:14px}}
+/* price + back + next on a single row (all screen sizes) */
+.shell .wiznav{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.3fr);align-items:center;column-gap:8px}
+.shell .wiznav .pricebar{grid-column:auto;margin:0 6px 0 0;gap:4px;white-space:nowrap}
+.shell .wiznav .pricebar>span{display:none}
+.shell .wiznav .pricebar b{margin-left:0;font-size:19px}
+.shell .wiznav .pricebar small{font-size:10px}
+.shell .wiznav .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
+@media (max-width:380px){.shell .wiznav .pricebar b{font-size:17px}.shell .wiznav .btn{font-size:12px}}
 /* studio screen: no shipping-date note under the total (it stays in the order review) */
 #shipv{display:none!important}
 /* studio screen: the corner logo is the title only (no "presented by SAMANSA") */
@@ -433,6 +441,7 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .sttnav .cc:empty{display:none}
 @media (max-width:900px){.sttnav{top:14px;right:14px}}
 .sidesw button{font-family:Inter,"Noto Sans JP",sans-serif;letter-spacing:.08em;font-size:11px;font-weight:600}
+@media (max-width:900px){.sidesw{padding:2px;gap:0}.sidesw button{letter-spacing:.06em;font-size:9.5px;padding:5px 10px}}
 .shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
 .odlg .shipnote{margin:-6px 0 12px}
 .policy{font-size:11px!important;line-height:1.6;text-align:center;margin:6px 0 0!important}

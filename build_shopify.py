@@ -22,6 +22,7 @@ css+='''
 .sttnav .cc:empty{display:none}
 @media (max-width:900px){.sttnav{top:14px;right:14px}}
 .sidesw button{font-family:Inter,"Noto Sans JP",sans-serif;letter-spacing:.08em;font-size:11px;font-weight:600}
+@media (max-width:900px){.sidesw{padding:2px;gap:0}.sidesw button{letter-spacing:.06em;font-size:9.5px;padding:5px 10px}}
 .shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
 .odlg .shipnote{margin:-6px 0 12px}
 .policy{font-size:11px!important;line-height:1.6;text-align:center;margin:6px 0 0!important}
