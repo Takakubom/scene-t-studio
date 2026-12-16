@@ -188,98 +188,79 @@ function processCancellations_(book) {
 
 /* ------------------------------------------------------------------ PDF */
 
-/** 作業指示書：1枚＝1ページ。上から順に「ボディを用意 → オモテ → ウラ → チェック」。参考情報は最後に小さく */
+/** 作業指示書（1枚＝1ページ）。注文の基本情報 → 完成イメージ（オモテ・ウラの寸法入り）→ 注意書き */
 function workSheetHtml_(order, stt, cfg) {
   const showPrice = String(cfg['価格を作業指示書に載せる'] || '') === 'はい';
-  const img = (l, k) => l.files && l.files[k]
-    ? 'data:' + l.files[k].blob.getContentType() + ';base64,' + Utilities.base64Encode(l.files[k].blob.getBytes()) : '';
-  const fname = (l, k) => l.files && l.files[k] ? esc_(l.files[k].blob.getName()) : '';
+  const file = (l, k) => l.files && l.files[k] ? l.files[k].blob : null;
+  const src = b => b ? 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()) : '';
   const noPrice = s => String(s || '').replace(/（\+?¥[\d,]+）/g, '').trim();
   const pages = stt.map((l, i) => {
-    // バリエーション「半袖T・ホワイト / M / オモテ」
-    const v = l.variant.split(/\s*\/\s*/);
-    const bc = (v[0] || '').split('・');
-    const body = bc[0] || '', color = bc[1] || '', size = v[1] || '';
-    // プリント「センター・幅 約28cm・首元から8cm・4:3」
+    const v = l.variant.split(/\s*\/\s*/), bc = (v[0] || '').split('・');
     const pr = String(l.props['プリント'] || '');
-    const w = (pr.match(/幅\s*約?\s*([\d.]+)\s*cm/) || [])[1] || '';
-    const neck = (pr.match(/首元から\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const fw = (pr.match(/幅\s*約?\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const fn = (pr.match(/首元から\s*([\d.]+)\s*cm/) || [])[1] || '';
     const pos = pr.split('・')[0] || 'センター';
-    const ratio = pr.split('・').slice(-1)[0] || '';
     const logoF = noPrice(l.props['作品ロゴ（オモテ）'] || (l.props['作品ロゴ'] && l.props['作品ロゴ'] !== 'なし' ? l.props['作品ロゴ'] : ''));
     const logoB = noPrice(l.props['作品ロゴ（ウラ）']);
-    const bNeck = (logoB.match(/首元から\s*([\d.]+)\s*cm/) || [])[1] || '';
-    const bW = (logoB.match(/幅\s*([\d.]+)\s*cm/) || [])[1] || '';
-    const bCol = logoB.split('・').slice(-1)[0] || '';
-    // 指示図（寸法入りの配置図）があればそれを、なければ完成イメージを使う
-    const mockF = img(l, '_指示図（オモテ）') || img(l, '_完成イメージ（オモテ）'), printF = img(l, '_入稿データ（オモテ）');
-    const mockB = img(l, '_指示図（ウラ）') || img(l, '_完成イメージ（ウラ）'), printB = img(l, '_入稿データ（ウラ）');
-    const capF = img(l, '_指示図（オモテ）') ? '配置図' : '仕上がり';
-    const capB = img(l, '_指示図（ウラ）') ? '配置図' : '仕上がり';
-    const tile = (k, val, big) => '<td class="tile' + (big ? ' big' : '') + '"><span>' + k + '</span><b>' + esc_(val || '—') + '</b></td>';
-    const num = (k, val, unit) => '<div class="num"><span>' + k + '</span><b>' + esc_(val || '—') + '<small>' + unit + '</small></b></div>';
-    const ref = [['作品', l.props['作品']], ['シーン', l.props['シーン']], ['色味', l.props['色味']], ['コピーライト', l.props['コピーライト']],
-      ['デザインID', l.props['_デザインID']], ['SKU', l.sku], ['お客様', order.name + ' 様'], ['受注', fmt_(order.date, 'yyyy/MM/dd HH:mm')]]
-      .concat(showPrice ? [['単価', yen_(l.price) + '（税込）']] : [])
-      .filter(r => r[1]);
-    let refHtml = '';
-    for (let j = 0; j < ref.length; j += 2) {
-      const c = r => r ? '<th>' + r[0] + '</th><td>' + esc_(r[1]) + '</td>' : '<th></th><td></td>';
-      refHtml += '<tr>' + c(ref[j]) + c(ref[j + 1]) + '</tr>';
-    }
+    const bw = (logoB.match(/幅\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const bn = (logoB.match(/首元から\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const fp = file(l, '_入稿データ（オモテ）'), bp = file(l, '_入稿データ（ウラ）');
+    const imgF = src(file(l, '_指示図（オモテ）') || file(l, '_完成イメージ（オモテ）'));
+    const imgB = src(file(l, '_指示図（ウラ）') || file(l, '_完成イメージ（ウラ）'));
+    const row = (k, val) => '<tr><th>' + k + '</th><td>' + val + '</td></tr>';
+    const info =
+      row('注文番号', '<b>' + esc_(order.no) + '</b>' + (stt.length > 1 ? '（' + (i + 1) + ' / ' + stt.length + ' 枚目）' : '')) +
+      row('出荷予定', '<b>' + fmt_(order.shipBy, 'yyyy/MM/dd（E）') + '</b>') +
+      row('ボディ', '<b>' + esc_(bc[0] || '') + '・' + esc_(bc[1] || '') + '・' + esc_(v[1] || '') + 'サイズ</b>　×' + l.qty + '枚') +
+      row('作品', esc_(l.props['作品'] || '') + (l.props['コピーライト'] ? '　<span class="g">' + esc_(l.props['コピーライト']) + '</span>' : '')) +
+      row('色味', esc_(l.props['色味'] || '')) +
+      row('入稿データ', [fp && 'オモテ：' + esc_(fp.getName()), bp && 'ウラ：' + esc_(bp.getName())].filter(Boolean).join('<br>') || '—') +
+      row('お客様', esc_(order.name) + ' 様　<span class="g">受注 ' + fmt_(order.date, 'yyyy/MM/dd HH:mm') + '　' + esc_(l.props['_デザインID'] || '') + '</span>') +
+      (showPrice ? row('単価', yen_(l.price) + '（税込）') : '') +
+      (order.note ? row('注文メモ', '<b class="r">' + esc_(order.note) + '</b>') : '');
+    const front = '<td><p class="side">オモテ</p>' + (imgF ? '<img src="' + imgF + '">' : '<div class="none"></div>') +
+      '<p class="red">①オモテ<br>サイズ：W' + esc_(fw) + 'cm・' + esc_(pos) + '<br>首元から：↓' + esc_(fn) + 'cm' +
+      (logoF ? '<br>作品ロゴ：' + esc_(logoF) : '') + '</p></td>';
+    const back = '<td><p class="side">ウラ</p>' + (logoB
+      ? (imgB ? '<img src="' + imgB + '">' : '<div class="none"></div>') +
+        '<p class="red">②ウラ<br>サイズ：W' + esc_(bw) + 'cm・' + (Number(bn) <= 5 ? '首の後ろ' : '背中の中央') + '<br>首元から：↓' + esc_(bn) + 'cm<br>作品ロゴ（' + esc_(logoB.split('・').slice(-1)[0] || '') + '）</p>'
+      : '<div class="none">プリントなし</div>') + '</td>';
     return '<section class="page">' +
-      '<header><div><p class="shop">' + esc_(cfg['店名'] || '') + '　作業指示書</p><p class="no">' + esc_(order.no) +
-        (stt.length > 1 ? '<span>' + (i + 1) + ' / ' + stt.length + ' 枚目</span>' : '') + '</p></div>' +
-        '<div class="due"><span>出荷予定</span><b>' + fmt_(order.shipBy, 'M/d（E）') + '</b></div></header>' +
-
-      '<h2><i>1</i>ボディを用意する</h2>' +
-      '<table class="tiles"><tr>' + tile('アイテム', body, true) + tile('カラー', color, true) + tile('サイズ', size, true) + tile('数量', l.qty + ' 枚', true) + '</tr></table>' +
-
-      '<h2><i>2</i>オモテにプリントする</h2>' +
-      '<table class="side"><tr><td class="pic">' + (mockF ? '<img src="' + mockF + '">' : '<div class="none">画像なし</div>') + '<p>' + capF + '</p></td>' +
-      '<td class="spec">' +
-        '<div class="nums">' + num('プリント幅', w, 'cm') + num('首元から', neck, 'cm') + '</div>' +
-        '<p class="line">位置：<b>' + esc_(pos) + '</b>　比率：' + esc_(ratio) + '</p>' +
-        (logoF ? '<p class="line">作品ロゴ：' + esc_(logoF) + '<br><small>ロゴとコピーライトは入稿データに入っています</small></p>' : '<p class="line">作品ロゴ：なし<br><small>コピーライトは入稿データに入っています</small></p>') +
-        '<div class="file">' + (printF ? '<img src="' + printF + '">' : '') + '<p><span>入稿データ</span>' + (fname(l, '_入稿データ（オモテ）') || '（なし）') + '</p></div>' +
-      '</td></tr></table>' +
-
-      '<h2><i>3</i>ウラにプリントする</h2>' +
-      (logoB
-        ? '<table class="side"><tr><td class="pic small">' + (mockB ? '<img src="' + mockB + '">' : '') + '<p>仕上がり</p></td><td class="spec">' +
-            '<div class="nums">' + num('ロゴ幅', bW, 'cm') + num('首元から', bNeck, 'cm') + '</div>' +
-            '<p class="line">作品ロゴ・色：' + esc_(bCol) + '</p>' +
-            '<div class="file">' + (printB ? '<img src="' + printB + '">' : '') + '<p><span>入稿データ</span>' + (fname(l, '_入稿データ（ウラ）') || '（なし）') + '</p></div>' +
-          '</td></tr></table>'
-        : '<p class="nothing">ウラのプリントはありません</p>') +
-
-      (order.note ? '<p class="memo"><b>注文メモ</b>　' + esc_(order.note) + '</p>' : '') +
-
-      '<h2><i>4</i>チェック</h2>' +
-      '<table class="checks"><tr><td>□ プリント</td><td>□ 検品</td><td>□ 梱包</td><td>□ 発送</td><td class="who">担当</td></tr></table>' +
-
-      '<table class="ref">' + refHtml + '</table>' +
+      '<table class="top"><tr><td><h1>作業指示書</h1></td><td class="shop">' + esc_(cfg['店名'] || '') + '</td></tr></table>' +
+      '<table class="info">' + info + '</table>' +
+      '<p class="bar">完成イメージ（お客様がサイトで見た画面）</p>' +
+      '<div class="box"><table class="faces"><tr>' + front + back + '</tr></table>' +
+      '<p class="foot">※位置は首元（襟付け根の中央）からデザインの上端まで。左右の指定がなければ中央合わせ。イメージと数値が違う場合は数値を優先。全サイズ同位置・同寸。</p></div>' +
+      '<p class="checks">□ プリント　　□ 検品　　□ 梱包　　□ 発送　　担当：＿＿＿＿＿＿</p>' +
       '</section>';
   }).join('');
   return '<html><head><meta charset="utf-8"><style>' +
-    'body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#111;margin:0;font-size:11px}' +
-    '.page{padding:14px 26px;page-break-after:always}.page:last-child{page-break-after:auto}' +
-    'header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #111;padding-bottom:10px}' +
-    '.shop{font-size:10px;color:#666;margin:0 0 2px}.no{font-size:30px;font-weight:700;margin:0;letter-spacing:.02em}.no span{font-size:13px;font-weight:500;margin-left:12px;color:#444}' +
-    '.due{background:#111;color:#fff;padding:8px 16px;text-align:center;border-radius:6px}.due span{display:block;font-size:10px;opacity:.75}.due b{font-size:22px}' +
-    'h2{font-size:14px;margin:12px 0 6px;display:flex;align-items:center;gap:8px}h2 i{font-style:normal;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#111;color:#fff;font-size:12px}' +
-    'table{border-collapse:collapse;width:100%}' +
-    '.tiles td{border:2px solid #111;padding:6px 10px;width:25%}.tile span{display:block;font-size:10px;color:#666}.tile b{font-size:22px}' +
-    '.side td{vertical-align:top}.pic{width:50%;padding-right:16px;text-align:center}.pic img{width:100%;max-height:250px;object-fit:contain;border:1px solid #ddd;border-radius:4px}.pic.small img{max-height:160px}.pic p{margin:4px 0 0;font-size:10px;color:#666}' +
-    '.none{height:160px;line-height:160px;border:1px dashed #bbb;color:#999}' +
-    '.nums{display:flex;gap:10px}.num{flex:1;border:2px solid #111;border-radius:6px;padding:6px 10px}.num span{display:block;font-size:10px;color:#666}.num b{font-size:26px}.num small{font-size:13px;margin-left:2px}' +
-    '.line{margin:8px 0 0;font-size:12px;line-height:1.6}.line small{color:#666;font-size:10px}' +
-    '.file{margin-top:8px;display:flex;gap:10px;align-items:center;background:#f4f2ee;border-radius:6px;padding:8px}.file img{width:60px;height:60px;object-fit:contain;background:#fff}.file p{margin:0;font-size:11px;word-break:break-all}.file span{display:block;font-size:10px;color:#666}' +
-    '.nothing{margin:0;padding:10px 12px;background:#f4f2ee;border-radius:6px;font-size:12px;color:#444}' +
-    '.memo{margin:10px 0 0;padding:10px 12px;border:2px solid #c2410c;border-radius:6px;font-size:12px}.memo b{color:#c2410c}' +
-    '.checks td{border:1px solid #111;padding:9px 10px;font-size:14px;width:18%}.checks .who{width:28%;font-size:11px;color:#666;vertical-align:top}' +
-    '.ref{margin-top:10px;font-size:10px;color:#555}.ref th{text-align:left;font-weight:500;width:62px;padding:3px 0;color:#888;border-top:1px solid #eee}.ref td{padding:3px 0;border-top:1px solid #eee}' +
+    'body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#222;margin:0;font-size:11px;line-height:1.55}' +
+    '.page{padding:28px 34px;page-break-after:always}.page:last-child{page-break-after:auto}' +
+    'table{border-collapse:collapse;width:100%}td,th{vertical-align:top;text-align:left}' +
+    '.top h1{font-size:18px;margin:0}.top .shop{text-align:right;font-size:9px;color:#888;vertical-align:bottom}' +
+    '.info{margin-top:10px;border-top:1px solid #ccc}.info th{width:90px;white-space:nowrap;background:#f2f2f2;font-weight:700;padding:5px 8px;border-bottom:1px solid #ccc}.info td{padding:5px 10px;border-bottom:1px solid #ccc}' +
+    '.g{color:#888;font-size:10px}.r{color:#c62828}' +
+    '.bar{margin:16px 0 0;background:#eee;padding:7px 10px;font-weight:700;font-size:11.5px}' +
+    '.box{border:1px solid #555;padding:10px 14px 8px}' +
+    '.faces td{width:50%;text-align:center;padding:0 6px}.side{margin:0 0 4px;font-weight:700;font-size:13px}' +
+    '.faces img{width:100%;max-height:300px;object-fit:contain}.none{height:200px;line-height:200px;color:#bbb;font-weight:700}' +
+    '.red{text-align:left;color:#c62828;font-weight:700;margin:8px 0 0 18px;line-height:1.7;font-size:11.5px}' +
+    '.foot{margin:14px 0 0;font-size:8.5px;color:#555}' +
+    '.checks{margin:12px 0 0;font-size:11.5px}' +
     '</style></head><body>' + pages + '</body></html>';
+}
+
+/** 入稿データ（PNG）の縦横比から高さ(cm)を出す。PNG 以外は空 */
+function heightCm_(blob, widthCm) {
+  try {
+    if (!blob || !widthCm) return '';
+    const b = blob.getBytes();
+    if (b.length < 24 || (b[1] & 255) !== 0x50) return '';
+    const u32 = o => ((b[o] & 255) * 16777216) + ((b[o + 1] & 255) << 16) + ((b[o + 2] & 255) << 8) + (b[o + 3] & 255);
+    const w = u32(16), h = u32(20);
+    return w ? String(Math.round(Number(widthCm) * h / w * 2) / 2) : '';
+  } catch (e) { return ''; }
 }
 
 function invoiceHtml_(order, cfg) {
@@ -381,7 +362,7 @@ function applyDesign() {
   const mr = base(m, 12);
   m.setHiddenGridlines(true);
   m.setRowHeights(2, mr - 1, 44);
-  [92, 92, 120, 46, 230, 92, 104, 70, 76, 70, 84, 166].forEach((w, i) => m.setColumnWidth(i + 1, w));
+  [106, 106, 138, 53, 266, 106, 120, 80, 88, 80, 97, 190].forEach((w, i) => m.setColumnWidth(i + 1, w));
   const al = ['left', 'center', 'left', 'center', 'left', 'center', 'center', 'center', 'center', 'center', 'center', 'left'];
   al.forEach((a, i) => m.getRange(1, i + 1, mr, 1).setHorizontalAlignment(a));
   m.getRange(2, 1, mr - 1, 1).setFontWeight('bold');
