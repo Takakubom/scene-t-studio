@@ -12,7 +12,6 @@
  * 設定はシートの「設定」タブ（黄色のセル）で変える。
  */
 
-const SSID = '1GFMpnn2cXHvqMISi02hV4yBs5PRRWu_oijTyuRsyrKI';
 const TAB = { manage: '受注管理', lines: '受注明細', settings: '設定', cancel: 'キャンセル記録' };
 const STT_TAG = 'scene-t-studio';
 // 受注明細の列（1始まり）
@@ -290,7 +289,7 @@ function notify_(cfg, order, stt, qty, sheetPdf, folder, invoicePdf) {
     '作業指示書：' + sheetPdf.getUrl(),
     '入稿データ：' + folder.getUrl(),
     '納品書：' + invoicePdf.getUrl(), '',
-    '受注管理：https://docs.google.com/spreadsheets/d/' + SSID + '/edit'
+    '受注管理：' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
   ].join('\n');
   MailApp.sendEmail({
     to: to,
@@ -319,8 +318,9 @@ function addTestOrder() {
 
 /* ------------------------------------------------------------------ 共通 */
 
+// このスクリプトはシートに付いている（拡張機能 > Apps Script）。シートをコピーすればスクリプトも一緒に移る
 function book_() {
-  return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SSID);
+  return SpreadsheetApp.getActiveSpreadsheet();
 }
 
 function settings_(book) {
