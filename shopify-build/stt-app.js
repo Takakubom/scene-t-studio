@@ -377,6 +377,37 @@ async function mockBack(k){
   g.fillStyle=mockBg();g.fillRect(0,0,W*k,H*k);g.drawImage(await load(backSrc()),0,0,W*k,H*k);
   const t=bslot(),b=makeBack(sc,t.w*k);if(b){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(b,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}
   return c}
+async function guideCanvas(side,k){
+  const back=side==='back',sc=scenes[sel],c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
+  g.fillStyle='#f3f1ec';g.fillRect(0,0,W*k,H*k);
+  if(back){g.drawImage(await load(backSrc()),0,0,W*k,H*k);const t=bslot(),b0=makeBack(sc,t.w*k);if(b0){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(b0,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+  else{g.drawImage(await load(bodySrc()),TOX*k,TOY*k,W*TS*k,H*TS*k);if(sc){const s=slot(),p0=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(p0,(TOX+(s.cx-s.w/2)*TS)*k,(TOY+s.top*TS)*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+  let x,y,w,h,neckY,cx,wcm,ncm;
+  if(back){const t=bslot(),b=makeBack(sc,t.w*k);if(!b)return c;w=b.width;h=b.height;x=(t.cx-t.w/2)*k;y=t.top*k;neckY=it().back.neck*k;cx=t.cx*k;wcm=P.backW;ncm=P.backY}
+  else{if(!sc)return c;const s=slot(),p=makePrint(sc,s.w*TS*k);w=p.width;h=p.height;x=(TOX+(s.cx-s.w/2)*TS)*k;y=(TOY+s.top*TS)*k;neckY=(TOY+geo().neck*TS)*k;cx=(TOX+s.cx*TS)*k;wcm=Math.round(s.w*CM*2)/2;ncm=P.neck}
+  const hcm=Math.round(wcm*h/w*2)/2,RED='#e5372b',u=k;
+  g.save();g.strokeStyle=RED;g.fillStyle=RED;g.lineWidth=1.6*u;
+  g.setLineDash([6*u,4*u]);g.strokeRect(x,y,w,h);g.setLineDash([]);
+  const tick=(x1,y1,x2,y2)=>{g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()};
+  const dimV=(X,Y1,Y2)=>{tick(X,Y1,X,Y2);tick(X-5*u,Y1,X+5*u,Y1);tick(X-5*u,Y2,X+5*u,Y2)};
+  const dimH=(Y,X1,X2)=>{tick(X1,Y,X2,Y);tick(X1,Y-5*u,X1,Y+5*u);tick(X2,Y-5*u,X2,Y+5*u)};
+  const pill=(t,X,Y,al)=>{g.font=`700 ${12.5*u}px "Noto Sans JP","Hiragino Sans",sans-serif`;const tw=g.measureText(t).width,pw=tw+12*u,ph=20*u;
+    const L=al==='left'?X:al==='right'?X-pw:X-pw/2;g.fillStyle=RED;g.beginPath();g.roundRect?g.roundRect(L,Y-ph/2,pw,ph,ph/2):g.rect(L,Y-ph/2,pw,ph);g.fill();
+    g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,L+pw/2,Y+.5*u);g.fillStyle=RED};
+  dimV(cx,neckY,y);pill(`首元から ${ncm}cm`,cx-9*u,(neckY+y)/2,'right');
+  const yb=y+h+14*u;dimH(yb,x,x+w);pill(`幅 ${wcm}cm`,x+w/2,yb+15*u,'center');
+  const xr=x+w+12*u;dimV(xr,y,y+h);pill(`高さ 約${hcm}cm`,xr+9*u,y+h/2,'left');
+  g.restore();
+  /* crop to the print area (+ collar and labels) so the numbers read large on the work sheet */
+  g.font=`700 ${12.5*u}px "Noto Sans JP","Hiragino Sans",sans-serif`;
+  const lw=t=>g.measureText(t).width+12*u;
+  let L=Math.min(x,cx-9*u-lw(`首元から ${ncm}cm`))-24*u,R=Math.max(x+w,xr+9*u+lw(`高さ 約${hcm}cm`))+24*u,T=neckY-34*u,B=yb+15*u+10*u+24*u;
+  const minW=260*u;if(R-L<minW){const m=(minW-(R-L))/2;L-=m;R+=m}
+  const minH=(R-L)*.62;if(B-T<minH){B=T+minH}
+  L=Math.max(0,L);T=Math.max(0,T);R=Math.min(c.width,R);B=Math.min(c.height,B);
+  const o=document.createElement('canvas'),sc2=1400/(R-L);o.width=1400;o.height=Math.round((B-T)*sc2);
+  const q=o.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(c,L,T,R-L,B-T,0,0,o.width,o.height);return o}
+if(window.STT&&STT.debug)window.__sttGuide=guideCanvas;
 async function mockCanvas(k){
   const sc=scenes[sel],s=slot(),c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
   g.fillStyle=mockBg();g.fillRect(0,0,W*k,H*k);
@@ -410,6 +441,7 @@ $('#export').onclick=async()=>{
   pp.width=p0.width;pp.height=p0.height;{const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0)}
   out={mock:await blob(c),print:await blob(pp)};
   if(P.back!=='none'){const mb=await mockBack(2);out.mockBack=await blob(mb);const bp=makeBack(sc,Math.round(P.backW/2.54*300));if(bp)out.backPrint=await blob(bp)}
+  out.guide=await blob(await guideCanvas('front',2));if(P.back!=='none')out.guideBack=await blob(await guideCanvas('back',2));
   $('#outimg').src=c.toDataURL('image/png');$('#outprint').src=pp.toDataURL('image/png');
   if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png')}$('#othf').src=$('#outimg').src;$('#othb').src=$('#outback').src;$('#othumbs').hidden=P.back==='none';showFace('front');
   $('#prinfo').textContent=`入稿用：${pp.width}×${pp.height}px（背景透明・元映像の解像度のまま・不透明度${P.op}%）`;
@@ -441,6 +473,8 @@ $('#order').onclick=async()=>{
     if(out.backPrint)fd.append('properties[_入稿データ（ウラ）]',out.backPrint,`STT-${no}-back.png`);
     if(out.mock)fd.append('properties[_完成イメージ（オモテ）]',out.mock,`STT-${no}-mock-front.png`);
     if(out.mockBack)fd.append('properties[_完成イメージ（ウラ）]',out.mockBack,`STT-${no}-mock-back.png`);
+    if(out.guide)fd.append('properties[_指示図（オモテ）]',out.guide,`STT-${no}-guide-front.png`);
+    if(out.guideBack)fd.append('properties[_指示図（ウラ）]',out.guideBack,`STT-${no}-guide-back.png`);
     fd.append('properties[_デザインID]','STT-'+no);
     fd.append('properties[_design]',JSON.stringify({v:1,id:'STT-'+no,work:P.work,scene:sc?{key:sc.key||null,t:sc.t==null?null:+sc.t.toFixed(3)}:null,p:P}));
     const r=await fetch(((window.STT&&STT.root)||'/')+'cart/add.js',{method:'POST',body:fd,headers:{Accept:'application/json'}});

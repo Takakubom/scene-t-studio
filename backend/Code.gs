@@ -118,7 +118,8 @@ function processOrder_(book, cfg, no, g) {
     const n = no.replace(/^#/, '') + '-' + (i + 1);
     l.files = {};
     [['_入稿データ（オモテ）', 'オモテ_入稿データ'], ['_入稿データ（ウラ）', 'ウラ_入稿データ'],
-     ['_完成イメージ（オモテ）', 'オモテ_完成イメージ'], ['_完成イメージ（ウラ）', 'ウラ_完成イメージ']].forEach(([k, label]) => {
+     ['_完成イメージ（オモテ）', 'オモテ_完成イメージ'], ['_完成イメージ（ウラ）', 'ウラ_完成イメージ'],
+     ['_指示図（オモテ）', 'オモテ_指示図'], ['_指示図（ウラ）', 'ウラ_指示図']].forEach(([k, label]) => {
       const url = l.props[k];
       if (!url) return;
       const blob = UrlFetchApp.fetch(url, { muteHttpExceptions: false }).getBlob();
@@ -210,8 +211,11 @@ function workSheetHtml_(order, stt, cfg) {
     const bNeck = (logoB.match(/首元から\s*([\d.]+)\s*cm/) || [])[1] || '';
     const bW = (logoB.match(/幅\s*([\d.]+)\s*cm/) || [])[1] || '';
     const bCol = logoB.split('・').slice(-1)[0] || '';
-    const mockF = img(l, '_完成イメージ（オモテ）'), printF = img(l, '_入稿データ（オモテ）');
-    const mockB = img(l, '_完成イメージ（ウラ）'), printB = img(l, '_入稿データ（ウラ）');
+    // 指示図（寸法入りの配置図）があればそれを、なければ完成イメージを使う
+    const mockF = img(l, '_指示図（オモテ）') || img(l, '_完成イメージ（オモテ）'), printF = img(l, '_入稿データ（オモテ）');
+    const mockB = img(l, '_指示図（ウラ）') || img(l, '_完成イメージ（ウラ）'), printB = img(l, '_入稿データ（ウラ）');
+    const capF = img(l, '_指示図（オモテ）') ? '配置図' : '仕上がり';
+    const capB = img(l, '_指示図（ウラ）') ? '配置図' : '仕上がり';
     const tile = (k, val, big) => '<td class="tile' + (big ? ' big' : '') + '"><span>' + k + '</span><b>' + esc_(val || '—') + '</b></td>';
     const num = (k, val, unit) => '<div class="num"><span>' + k + '</span><b>' + esc_(val || '—') + '<small>' + unit + '</small></b></div>';
     const ref = [['作品', l.props['作品']], ['シーン', l.props['シーン']], ['色味', l.props['色味']], ['コピーライト', l.props['コピーライト']],
@@ -232,7 +236,7 @@ function workSheetHtml_(order, stt, cfg) {
       '<table class="tiles"><tr>' + tile('アイテム', body, true) + tile('カラー', color, true) + tile('サイズ', size, true) + tile('数量', l.qty + ' 枚', true) + '</tr></table>' +
 
       '<h2><i>2</i>オモテにプリントする</h2>' +
-      '<table class="side"><tr><td class="pic">' + (mockF ? '<img src="' + mockF + '">' : '<div class="none">画像なし</div>') + '<p>仕上がり</p></td>' +
+      '<table class="side"><tr><td class="pic">' + (mockF ? '<img src="' + mockF + '">' : '<div class="none">画像なし</div>') + '<p>' + capF + '</p></td>' +
       '<td class="spec">' +
         '<div class="nums">' + num('プリント幅', w, 'cm') + num('首元から', neck, 'cm') + '</div>' +
         '<p class="line">位置：<b>' + esc_(pos) + '</b>　比率：' + esc_(ratio) + '</p>' +
@@ -266,7 +270,7 @@ function workSheetHtml_(order, stt, cfg) {
     'h2{font-size:14px;margin:12px 0 6px;display:flex;align-items:center;gap:8px}h2 i{font-style:normal;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#111;color:#fff;font-size:12px}' +
     'table{border-collapse:collapse;width:100%}' +
     '.tiles td{border:2px solid #111;padding:6px 10px;width:25%}.tile span{display:block;font-size:10px;color:#666}.tile b{font-size:22px}' +
-    '.side td{vertical-align:top}.pic{width:46%;padding-right:16px;text-align:center}.pic img{width:100%;max-height:230px;object-fit:contain;border:1px solid #ddd;border-radius:4px}.pic.small img{max-height:130px}.pic p{margin:4px 0 0;font-size:10px;color:#666}' +
+    '.side td{vertical-align:top}.pic{width:50%;padding-right:16px;text-align:center}.pic img{width:100%;max-height:250px;object-fit:contain;border:1px solid #ddd;border-radius:4px}.pic.small img{max-height:160px}.pic p{margin:4px 0 0;font-size:10px;color:#666}' +
     '.none{height:160px;line-height:160px;border:1px dashed #bbb;color:#999}' +
     '.nums{display:flex;gap:10px}.num{flex:1;border:2px solid #111;border-radius:6px;padding:6px 10px}.num span{display:block;font-size:10px;color:#666}.num b{font-size:26px}.num small{font-size:13px;margin-left:2px}' +
     '.line{margin:8px 0 0;font-size:12px;line-height:1.6}.line small{color:#666;font-size:10px}' +
@@ -540,9 +544,10 @@ function addTestOrder() {
   const old = new Date(Date.now() - 60 * 60000);
   const sample = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-picks-curfew-6.jpg';
   const mock = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-tees-short-white.png';
+  const guide = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-sample-guide-front.png';
   const custom = ['作品: リッチーとの1日', 'シーン: おすすめ', 'プリント: センター・幅 約28cm・首元から8cm・4:3',
     '色味: カラー・濃さ85%', '作品ロゴ: なし', 'コピーライト: ©2012 FUZZY LOGIC PICTURES',
-    '_入稿データ（オモテ）: ' + sample, '_完成イメージ（オモテ）: ' + mock, '_デザインID: STT-TEST'].join(' || ');
+    '_入稿データ（オモテ）: ' + sample, '_完成イメージ（オモテ）: ' + mock, '_指示図（オモテ）: ' + guide, '_デザインID: STT-TEST'].join(' || ');
   sh.appendRow([no, old, 'test', 'テスト 太郎', 'test@example.com', '', '150-0002', '東京都渋谷区（テスト）', '通常配送',
     'テスト注文（あとで消す）', 'Scene T Studio オーダーTシャツ', '半袖T・ホワイト / M / なし', 'STT-SS-WH-M-N', 1, 4400, 600, 5000,
     STT_TAG + ', 受注生産', custom]);
