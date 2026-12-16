@@ -14,13 +14,13 @@ js=body[body.index('\n<script>\n{')+len('\n<script>\n'):body.rindex('</script>')
 css+='''
 /* ---- Shopify: shop / cart links (top right, left of the JP/EN switch) ---- */
 .langsw{display:none!important}
-.sttnav{position:fixed;top:18px;right:18px;z-index:80;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);transform:scale(.85);transform-origin:top right}
-.sttnav a{display:flex;align-items:center;gap:6px;color:#e8e6e2;text-decoration:none;font:600 12px/1 "Noto Sans JP",Inter,sans-serif;padding:7px 12px;border-radius:999px}
-.sttnav a:hover{background:rgba(255,255,255,.1)}
-.sttnav svg{width:14px;height:14px}.sttnav svg.cart{width:18px;height:18px}
-.sttnav .cc{min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
+.sttnav{position:fixed;top:20px;right:22px;z-index:80}
+.sttnav a{position:relative;display:block;color:#f2f0ec;padding:4px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.sttnav a:hover{opacity:.75}
+.sttnav svg.cart{display:block;width:24px;height:24px}
+.sttnav .cc{position:absolute;top:-2px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
 .sttnav .cc:empty{display:none}
-@media (max-width:900px){.sttnav{top:12px;right:12px;transform:scale(.88)}.sttnav .lbl{display:none}.sttnav a{padding:6px 9px}}
+@media (max-width:900px){.sttnav{top:14px;right:14px}}
 .shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
 .odlg .shipnote{margin:-6px 0 12px}
 .policy{font-size:11px!important;line-height:1.6;text-align:center;margin:6px 0 0!important}
@@ -37,9 +37,8 @@ mk=one(mk,'<div class="otot"><span>合計</span><b id="ototv"></b><small>税込<
 mk=one(mk,'※全て税抜表示です','※価格はすべて税込です',2)
 mk=one(mk,'<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>','<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>\n        <p class="note policy">ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。</p>')
 mk+='''
-<nav class="sttnav" aria-label="ショップ">
-  <a href="{{ routes.root_url }}" title="SAMANSA Shop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">ショップ</span></a>
-  <a href="{{ routes.cart_url }}" title="カート"><svg class="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="lbl">カート</span><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
+<nav class="sttnav" aria-label="カート">
+  <a href="{{ routes.cart_url }}" title="カート" aria-label="カート"><svg class="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
 </nav>
 '''
 # ---- JP only: no JP/EN switch on the shop (always Japanese)
