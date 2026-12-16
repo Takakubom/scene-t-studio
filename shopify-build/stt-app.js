@@ -666,7 +666,7 @@ addScene(sample(),null,'サンプル',true);setBg();
    if(hit)startItem(pool[hit.sp])});
  stage.addEventListener('pointercancel',()=>{drag=null});
  stage.addEventListener('wheel',e=>{e.preventDefault();cam.x+=e.deltaX/K();cam.y+=e.deltaY/K()},{passive:false});
- const measure=()=>fv.style.setProperty('--ph',Math.round($('.fv-panel').getBoundingClientRect().height)+'px');measure();addEventListener('resize',measure);
+ fv.style.setProperty('--ph','0px');
  document.body.classList.add('fvon');raf=requestAnimationFrame(loop);
  /* entering the studio adds one history entry, so the browser's back button returns to the top screen */
  const enter=()=>{if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};

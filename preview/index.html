@@ -408,9 +408,13 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .pk{padding:0;min-height:0;background:none;border:0;border-radius:8px}
 .pk:hover{border:0;opacity:.88}
 .pk[aria-pressed=true]{background:none;box-shadow:0 0 0 2px var(--ink)}
-/* intro card: title + button only */
-.fv-msg{margin-bottom:20px}
-@media (max-width:700px){.fv-msg{font-size:17px;margin-bottom:14px}}
+/* top screen: logo + a start button right under it (no bottom card) */
+.fv-brand{height:100%}
+.fv-start{position:relative;z-index:1;pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin-top:clamp(26px,4vh,40px);padding:0 30px;height:52px;border:0;border-radius:999px;background:#fff;color:#111;font:700 15px/1 "Noto Sans JP",Inter,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .15s,opacity .15s}
+.fv-start svg{width:16px;height:16px}
+.fv-start:hover{transform:translateY(-1px);opacity:.92}
+.fv-start:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:700px){.fv-start{height:46px;padding:0 26px;font-size:14px;margin-top:24px}}
 </style>
 </head>
 <body>
@@ -423,12 +427,8 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 <section class="fv" id="fv" aria-label="Scene T Studio">
   <div class="fv-stage" id="fvstage"><canvas id="fvgl"></canvas></div>
   <div class="fv-shade"></div>
-  <div class="fv-brand"><h1 class="fv-logo" aria-label="Scene T Studio"><span class="ly-frost" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-over" aria-hidden="true">Scene T Studio</span><span class="ly-line" aria-hidden="true">Scene T Studio</span></h1><p class="fv-by">presented by<img src="brand/samansa.svg" alt="SAMANSA"></p></div>
+  <div class="fv-brand"><h1 class="fv-logo" aria-label="Scene T Studio"><span class="ly-frost" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-over" aria-hidden="true">Scene T Studio</span><span class="ly-line" aria-hidden="true">Scene T Studio</span></h1><p class="fv-by">presented by<img src="brand/samansa.svg" alt="SAMANSA"></p><button class="fv-start" id="fvgo">はじめる<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <button class="fv-down" id="fvdown" aria-label="はじめる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="fv-panel">
-    <h2 class="fv-msg">映画のワンシーンを、Tシャツに。</h2>
-    <button class="fv-cta" id="fvgo">Tシャツを作る<svg class="arw" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  </div>
 </section>
 <div class="shell">
 
@@ -1206,7 +1206,7 @@ addScene(sample(),null,'サンプル',true);setBg();
    if(hit)startItem(pool[hit.sp])});
  stage.addEventListener('pointercancel',()=>{drag=null});
  stage.addEventListener('wheel',e=>{e.preventDefault();cam.x+=e.deltaX/K();cam.y+=e.deltaY/K()},{passive:false});
- const measure=()=>fv.style.setProperty('--ph',Math.round($('.fv-panel').getBoundingClientRect().height)+'px');measure();addEventListener('resize',measure);
+ fv.style.setProperty('--ph','0px');
  document.body.classList.add('fvon');raf=requestAnimationFrame(loop);
  /* entering the studio adds one history entry, so the browser's back button returns to the top screen */
  const enter=()=>{if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};

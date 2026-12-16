@@ -396,9 +396,13 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .pk{padding:0;min-height:0;background:none;border:0;border-radius:8px}
 .pk:hover{border:0;opacity:.88}
 .pk[aria-pressed=true]{background:none;box-shadow:0 0 0 2px var(--ink)}
-/* intro card: title + button only */
-.fv-msg{margin-bottom:20px}
-@media (max-width:700px){.fv-msg{font-size:17px;margin-bottom:14px}}
+/* top screen: logo + a start button right under it (no bottom card) */
+.fv-brand{height:100%}
+.fv-start{position:relative;z-index:1;pointer-events:auto;display:inline-flex;align-items:center;gap:10px;margin-top:clamp(26px,4vh,40px);padding:0 30px;height:52px;border:0;border-radius:999px;background:#fff;color:#111;font:700 15px/1 "Noto Sans JP",Inter,sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .15s,opacity .15s}
+.fv-start svg{width:16px;height:16px}
+.fv-start:hover{transform:translateY(-1px);opacity:.92}
+.fv-start:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:700px){.fv-start{height:46px;padding:0 26px;font-size:14px;margin-top:24px}}
 
 /* ---- Shopify: shop / cart links (top right, left of the JP/EN switch) ---- */
 .langsw{display:none!important}
