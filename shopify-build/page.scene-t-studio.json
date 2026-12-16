@@ -1,0 +1,14 @@
+{
+  "layout": "scene-t-studio",
+  "sections": {
+    "main": {
+      "type": "scene-t-studio",
+      "settings": {
+        "product": "scene-t-studio-order-tee"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

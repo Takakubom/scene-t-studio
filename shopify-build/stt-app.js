@@ -1,0 +1,686 @@
+const STTA=p=>((window.STT&&STT.base)||"")+"stt-"+p.replace(/\//g,"-");
+{
+const $=s=>document.querySelector(s);
+const W=600,H=600,FPS=24;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const tc=t=>{const f=Math.round(t*FPS),s=Math.floor(f/FPS);return [Math.floor(s/60),s%60,f%FPS].map(n=>String(n).padStart(2,'0')).join(':')};
+const CAPFONT='Inter,"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif';
+
+/* ---------- tee body (long-sleeve photos, 800×800) ---------- */
+const BODY={
+  black:{name:'ブラック',dot:'#232325',body:'#1c1c1c',ink:'#f2f2ef'},
+  white:{name:'ホワイト',dot:'#ffffff',body:'#f6f6f4',ink:'#1a1a1a',light:true},
+  wash:{name:'ウォッシュブラック',short:'ウォッシュ',dot:'#3a3a3c',body:'#2e2e30',ink:'#f2f2ef'}
+};
+
+/* tee photo fills the stage (TS=1); kept as variables in case the tee is ever inset */
+const TS=1,TOX=0,TOY=0;
+/* items: each has black/white transparent cut-outs (800×800 → 600×600) and its own collar/centre position.
+   Both photos are shot at the same scale, so one cm scale (CM) serves both. */
+const ITEMS={
+  short:{name:'半袖T',back:{neck:96,cx:299,src:{black:STTA('tees/short-black-back.png'),white:STTA('tees/short-white-back.png')}},neck:127,cx:299,hem:516,side:144,src:{black:STTA('tees/short-black.png'),white:STTA('tees/short-white.png'),wash:STTA('tees/short-wash.png')},geo:{wash:{neck:137,cx:296,side:142}}},
+  long:{name:'ロンT',back:{neck:96,cx:302,src:{black:STTA('tees/long-black-back.png'),white:STTA('tees/long-white-back.png')}},neck:127,cx:299,hem:516,side:141,src:{black:STTA('tees/long-black.png'),white:STTA('tees/long-white.png'),wash:STTA('tees/long-wash.png')},geo:{wash:{neck:130,cx:295,hem:489,side:142}}}
+};
+/* small tee silhouettes for the item swatches */
+const TEEICON={
+  long:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3c.6 1.3 5.4 1.3 6 0l4.2 1.8 2.8 15.4-2.6.6L17 9v12H7V9l-2.4 11.8-2.6-.6L4.8 4.8Z" fill="currentColor"/></svg>',
+  short:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4c.6 1.3 5.4 1.3 6 0l5 2.2 2.2 5-3 1.4-1.7-2.6V20H6.5V10L4.8 12.6l-3-1.4 2.2-5Z" fill="currentColor"/></svg>'
+};
+const TSIZES=['S','M','L','XL'];
+const it=()=>ITEMS[P.item]||ITEMS.short,bodySrc=()=>it().src[P.color],geo=()=>({neck:it().neck,cx:it().cx,hem:it().hem,side:it().side,...((it().geo||{})[P.color]||{})});
+/* ---------- fixed print spots (stage 600×600 = photo 800×800 at .75) ---------- */
+const SLOTS=[
+  {id:'L',name:'センター',cx:299,top:150,w:214}
+];
+const RATIOS=[{id:'169',name:'16:9',r:16/9},{id:'43',name:'4:3',r:4/3},{id:'11',name:'1:1',r:1},{id:'45',name:'4:5',r:.8},{id:'239',name:'シネスコ',r:2.39}];
+const FINS=[{id:'color',name:'カラー'},{id:'mono',name:'モノクロ'}];
+/* copyright always sits under the photo, right-aligned */
+/* works — Japanese titles from the SAMANSA AWARD 2026 nominee page; copyright is provisional (©English title) until the real lines are known
+   (picks = seconds of the 4 recommended stills, bundled as picks/<id>-<n>.jpg; null = a still supplied by SAMANSA, not from the trailer): c = copyright line (fixed per work; '' = not registered yet → nothing printed), col = text colour, v = bundled trailer */
+const WORKS=[
+  {id:'curfew',t:'リッチーとの1日',o:'Curfew',c:'©2012 FUZZY LOGIC PICTURES',v:STTA('trailers/curfew.mp4'),picks:[null,null,null,null,null,null]},
+  {id:'sandwitch',t:'もう一度ここで',o:'The Second Time Around',c:'©The Second Time Around',v:STTA('trailers/sandwitch.mp4'),picks:[null,null,null,null,null,null]},
+  {id:'stilldark',t:'still dark',c:'©still dark',v:STTA('trailers/stilldark.mp4'),picks:[null,null,null,null,null,null]}
+];
+const work=()=>WORKS.find(w=>w.id===P.work);
+const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
+/* the letterbox trim is no longer a choice: it is always on */
+let P={...DEF};
+try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='object'){for(const k in DEF)if(typeof v[k]===typeof DEF[k])P[k]=v[k];
+  if(v.sv!==2){P.size=28;P.sv=2} /* default print width is now 28cm */
+  if(v.opv!==5){P.op=85;P.opv=5} /* default opacity is now 85% (range 70–100) */
+  P.op=Math.min(100,Math.max(70,P.op));
+  if(v.ccv!==2){P.capColor='';P.ccv=2} /* copyright colour no longer follows the work: back to the body default */
+  if(v.rv!==2){P.ratio='169';P.rv=2} /* default ratio moved to 16:9 */
+  if(v.cv!==2){P.color='white';P.cv=2} /* default body colour moved to white */
+  if(v.lpv!==1){if(P.logo==='none')P.logoPos='over';P.lpv=1} /* front logo now defaults to over the scene */
+  if(v.iv!==1){P.item='short';P.iv=1} /* default body moved to short sleeve */}}catch(e){}
+const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);P.neck=clamp(Math.round(P.neck*2)/2,3,15);
+if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['orig','white','black','custom'].includes(P.logoCol))P.logoCol='orig';if(!/^#[0-9a-f]{6}$/i.test(P.logoHex||''))P.logoHex='#1a1a1a';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';if(P.back==='logocr')P.back='logo';if(!['none','logo'].includes(P.back))P.back='none';if(P.back!=='none'&&P.logo!=='none')P.back='none';if(!['above','below','over'].includes(P.logoPos))P.logoPos=P.logo!=='none'?P.logo:'over';P.backCr=P.backCr!==false;P.backW=clamp(+P.backW||9,5,35);P.backY=clamp(+P.backY||3,1,30);if(!['neck','center'].includes(P.backPos))P.backPos='neck';P.logoW=clamp(Math.round(+P.logoW||45),15,100);P.logoY=clamp(Math.round(P.logoY==null?10:+P.logoY),0,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='short';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
+if(!/^#[0-9a-f]{6}$/i.test(P.capColor))P.capColor='';
+if(!WORKS.some(w=>w.id===P.work))P.work='curfew';if(P.mode!=='video')P.mode='pick';
+/* copyright text is fixed per work; no work chosen → the company line */
+const credit=()=>{const w=work();return w?w.c:'©SAMANSA, Inc'};
+const save=()=>{try{localStorage.setItem('photot-studio',JSON.stringify(P))}catch(e){};hist.note()};
+/* ---------- undo / redo: snapshots of the settings + the chosen scene ---------- */
+const hist={list:[],i:-1,busy:false,t:0,
+  snap(){return {p:JSON.stringify(P),sc:scenes[sel]||null}},
+  same(a,b){return a&&b&&a.p===b.p&&a.sc===b.sc},
+  note(){if(this.busy)return;clearTimeout(this.t);this.t=setTimeout(()=>this.commit(),350)},
+  commit(){const s=this.snap();if(this.same(s,this.list[this.i]))return;this.list=this.list.slice(0,this.i+1);this.list.push(s);
+    if(this.list.length>80)this.list.shift();this.i=this.list.length-1;this.ui()},
+  go(d){clearTimeout(this.t);this.commit();const j=this.i+d;if(j<0||j>=this.list.length)return;this.i=j;const s=this.list[j];
+    this.busy=true;P=JSON.parse(s.p);if(s.sc){const k=scenes.indexOf(s.sc);if(k>=0)sel=k}
+    if(typeof setBg==='function')setBg();render();this.busy=false;this.ui()},
+  ui(){const u=document.getElementById('undo'),r=document.getElementById('redo');if(!u)return;u.disabled=this.i<=0;r.disabled=this.i>=this.list.length-1}
+};
+const ratio=()=>RATIOS.find(r=>r.id===P.ratio);
+/* stage px: the torso is ~283px wide (身幅52cm・Mサイズ換算). Collar seam at centre front sits at y130;
+   the print's top is P.neck cm below it (standard 8cm) and its bottom stays above y492 (≈4cm over the hem) */
+/* garment specs (cm): 身丈・身幅・肩幅・袖丈 per item & size — United Athle 5300 (short) / 4511 (long) */
+const SPEC={short:{S:[66,50,47,20],M:[69,53,50,21],L:[72,56,53,22],XL:[75,59,56,23]},long:{S:[69,50,47,61],M:[72,53,50,62],L:[75,56,53,63],XL:[78,59,56,65]}};
+const TORSO={short:289,long:281}; /* body width in stage px on the photos */
+let CM=53/289;/* preview is always drawn at M size (one photo for every size); the chart shows the real differences */
+const setCM=()=>{CM=(SPEC[P.item]||SPEC.long).M[1]/(TORSO[P.item]||281)};setCM();
+const LIMIT=492,NECK_STD=8;
+const CR=2.24; /* copyright cap height in stage px (was 2.8, ×0.8) */
+/* film title logos (transparent PNGs); 'below' = centred under the scene, 'over' = laid on the scene's lower left */
+const LOGOS={};
+const logoImg=()=>{const w=work();if(!w)return null;let im=LOGOS[w.id];if(!im){im=LOGOS[w.id]=new Image();im.onload=()=>render();im.src=STTA(`brand/logos/${w.id}.png`)}return im.complete&&im.naturalWidth?im:null};
+const logoK=()=>{const im=(P.logo==='below'||P.logo==='above')&&logoImg();return im?P.logoW/100*im.naturalHeight/im.naturalWidth:0};
+/* back print: front/back preview switch + what goes on the back */
+let VIEW='front';
+const BACK_W={neck:{logo:9,logocr:9,scene:10},center:{logo:24,logocr:24,scene:26}},BACK_TOP={neck:3,center:10};
+const backSrc=()=>it().back.src[P.color]||it().back.src.white;
+const BACK_PRESET={neck:{w:9,y:3},center:{w:24,y:10}};
+const bslot=()=>{const b=it().back;return {cx:b.cx,top:b.neck+P.backY/CM,w:P.backW/CM}};
+function makeBack(sc,IW){
+  IW=Math.round(IW);const cm=P.backW,cs=IW*.4/cm,C=credit();
+  const cv=document.createElement('canvas'),g=cv.getContext('2d');g.imageSmoothingQuality='high';
+  if(P.back==='scene'){if(!sc)return null;const c=cropRect(sc),IH=Math.round(IW/ratio().r),capH=C?cs*2.1:0;cv.width=IW;cv.height=Math.round(IH+capH);
+    g.drawImage(sc.cv,c.x,c.y,c.w,c.h,0,0,IW,IH);adjust(g,0,0,IW,IH);if(P.fin==='mono')tone(g,0,0,IW,IH);
+    if(C){g.fillStyle=ink();g.font=`500 ${cs}px ${CAPFONT}`;g.textAlign='right';g.fillText(C,IW,IH+cs*1.55)}return cv}
+  const L=logoImg();if(!L)return null;const lh=Math.round(IW*L.naturalHeight/L.naturalWidth),capH=P.back==='logocr'&&C?cs*2.6:0;
+  cv.width=IW;cv.height=Math.round(lh+capH);g.drawImage(L,0,0,IW,lh);
+  if(P.logoCol!=='orig'){g.globalCompositeOperation='source-in';g.fillStyle=logoFill();g.fillRect(0,0,IW,lh);g.globalCompositeOperation='source-over'}
+  if(capH){g.fillStyle=ink();g.font=`500 ${cs}px ${CAPFONT}`;g.textAlign='center';g.fillText(C,IW/2,lh+cs*2)}
+  return cv}
+const logoGapCm=()=>.2+P.logoY/100*5.8;
+const logoFill=()=>({white:'#ffffff',black:'#111111',custom:P.logoHex})[P.logoCol]||'#111111';
+const slot=()=>{const b=SLOTS[0],r=ratio().r,cap=credit()?CR*2.1:0,k=logoK(),gap=k?logoGapCm()/CM:0,top=geo().neck+P.neck/CM;return {...b,cx:geo().cx,top,w:Math.min(P.size/CM,(Math.min(LIMIT,geo().hem-4/CM)-top-cap-gap)/(1/r+k))}};
+const sizeTxt=()=>{const s=slot(),cm=Math.round(s.w*CM*2)/2;return `幅 約${cm}cm`+(cm<P.size?'（縦に収まる最大）':'')};
+const ink=()=>P.capColor||BODY[P.color].ink;
+
+let scenes=[],sel=-1;
+
+/* ---------- letterbox detection ---------- */
+function bars(cv){
+  const w=cv.width,h=cv.height,d=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+  const dark=(x0,y0,dx,dy,n)=>{let mx=0,s=0;for(let i=0;i<n;i++){const x=x0+dx*i,y=y0+dy*i,p=(y*w+x)*4,l=d[p]*.3+d[p+1]*.59+d[p+2]*.11;s+=l;if(l>mx)mx=l}return s/n<7&&mx<26};
+  const nx=Math.floor(w/8),ny=Math.floor(h/8);
+  let t=0;while(t<h*.3&&dark(0,t,8,0,nx))t++;let b=h-1;while(b>h*.7&&dark(0,b,8,0,nx))b--;
+  let l=0;while(l<w*.3&&dark(l,0,0,8,ny))l++;let r=w-1;while(r>w*.7&&dark(r,0,0,8,ny))r--;
+  if(t>=Math.floor(h*.3)||b<=Math.ceil(h*.7)){t=0;b=h-1}if(l>=Math.floor(w*.3)||r<=Math.ceil(w*.7)){l=0;r=w-1}
+  return {x:l,y:t,w:r-l+1,h:b-t+1};
+}
+function cropRect(sc){
+  const R=ratio().r,a=sc.rect;
+  let w0,h0;if(a.w/a.h>R){h0=a.h;w0=h0*R}else{w0=a.w;h0=w0/R}
+  const w=w0*100/P.zoom,h=h0*100/P.zoom;
+  return {x:a.x+(a.w-w)*P.px/100,y:a.y+(a.h-h)*P.py/100,w,h,a};
+}
+
+/* ---------- print composition ---------- */
+/* もっと調整する: brightness, contrast and saturation, each −50…+50 (0 = untouched), applied to the cropped scene before the finish */
+function adjust(g,x,y,w,h){
+  if(!(P.br||P.ct||P.sat))return;
+  const im=g.getImageData(x,y,w,h),d=im.data,b=P.br*1.6,c=1+P.ct/62.5,s=1+P.sat/50;
+  for(let i=0;i<d.length;i+=4){let r=d[i],gg=d[i+1],bb=d[i+2];const l=r*.299+gg*.587+bb*.114;
+    r=l+(r-l)*s;gg=l+(gg-l)*s;bb=l+(bb-l)*s;
+    d[i]=(r-128)*c+128+b;d[i+1]=(gg-128)*c+128+b;d[i+2]=(bb-128)*c+128+b}
+  g.putImageData(im,x,y);
+}
+function tone(g,x,y,w,h){
+  const im=g.getImageData(x,y,w,h),d=im.data;
+  for(let i=0;i<d.length;i+=4){const l=clamp(((d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255-.5)*1.12+.5,0,1)*255;d[i]=d[i+1]=d[i+2]=l}
+  g.putImageData(im,x,y);
+}
+function makePrint(sc,IW){
+  IW=Math.round(IW);
+  const c=cropRect(sc),IH=Math.round(IW/ratio().r),C=credit();
+  const cs=CR*IW/slot().w,capH=C?cs*2.1:0,L=P.logo!=='none'?logoImg():null,out=L&&P.logo!=='over';
+  const lw=L?IW*P.logoW/100:0,lh=L?lw*L.naturalHeight/L.naturalWidth:0,lgap=out?logoGapCm()/CM*IW/slot().w:0,oy=L&&P.logo==='above'?Math.round(lh+lgap):0;
+  const cv=document.createElement('canvas');cv.width=IW;cv.height=Math.round(IH+capH+(out?lgap+lh:0));
+  const g=cv.getContext('2d');
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(sc.cv,c.x,c.y,c.w,c.h,0,oy,IW,IH);
+  adjust(g,0,oy,IW,IH);
+  if(P.fin==='mono')tone(g,0,oy,IW,IH);
+  if(C){g.fillStyle=ink();g.textBaseline='alphabetic';g.font=`500 ${cs}px ${CAPFONT}`;
+    if('letterSpacing' in g)g.letterSpacing='0px';
+    g.textAlign='right';g.fillText(C,IW,oy+IH+cs*1.55)}
+  if(L){const t=document.createElement('canvas');t.width=Math.max(1,Math.round(lw));t.height=Math.max(1,Math.round(lh));const tg=t.getContext('2d');
+    tg.imageSmoothingQuality='high';tg.drawImage(L,0,0,t.width,t.height);
+    if(P.logoCol!=='orig'){tg.globalCompositeOperation='source-in';tg.fillStyle=logoFill();tg.fillRect(0,0,t.width,t.height)}
+    const m=P.logo==='over'?IW*.045:0,lx=P.logoAl==='l'?m:P.logoAl==='r'?IW-m-t.width:(IW-t.width)/2;
+    const om=IW*.045,oyy=IH-om-t.height-(IH-2*om-t.height)*P.logoY/100;
+    g.drawImage(t,lx,P.logo==='above'?0:P.logo==='below'?IH+capH+lgap:oy+Math.max(om,oyy))}
+  return cv;
+}
+
+/* ---------- sample scene (drawn, letterboxed 2.39) ---------- */
+function sample(){
+  const c=document.createElement('canvas');c.width=1920;c.height=1080;const g=c.getContext('2d');
+  g.fillStyle='#000';g.fillRect(0,0,1920,1080);g.save();g.translate(0,138);const h=804;
+  g.beginPath();g.rect(0,0,1920,h);g.clip();
+  let gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#203a4a');gr.addColorStop(.45,'#6e8c8a');gr.addColorStop(.74,'#e2b285');gr.addColorStop(1,'#f0cf9f');g.fillStyle=gr;g.fillRect(0,0,1920,h);
+  gr=g.createRadialGradient(1330,560,10,1330,560,420);gr.addColorStop(0,'rgba(255,240,210,.95)');gr.addColorStop(.12,'rgba(255,226,180,.7)');gr.addColorStop(1,'rgba(255,220,170,0)');g.fillStyle=gr;g.fillRect(0,0,1920,h);
+  g.fillStyle='#fff4dd';g.beginPath();g.arc(1330,560,46,0,7);g.fill();
+  g.fillStyle='#3d4b48';g.beginPath();g.moveTo(0,600);g.bezierCurveTo(420,540,760,630,1100,590);g.bezierCurveTo(1450,550,1700,610,1920,580);g.lineTo(1920,h);g.lineTo(0,h);g.fill();
+  g.fillStyle='#161d1c';g.beginPath();g.moveTo(0,690);g.bezierCurveTo(500,640,900,700,1400,672);g.bezierCurveTo(1650,660,1800,690,1920,680);g.lineTo(1920,h);g.lineTo(0,h);g.fill();
+  g.strokeStyle='#161d1c';g.lineWidth=7;for(const x of [1520,1760]){g.beginPath();g.moveTo(x,676);g.lineTo(x,350);g.stroke();g.beginPath();g.moveTo(x-34,372);g.lineTo(x+34,372);g.stroke()}
+  g.lineWidth=2;for(const o of [0,14]){g.beginPath();g.moveTo(1300,360+o);g.quadraticCurveTo(1400,410+o,1520,372+o);g.quadraticCurveTo(1640,420+o,1760,372+o);g.quadraticCurveTo(1860,410+o,1960,380+o);g.stroke()}
+  const fx=690,fy=668;g.fillStyle='#121717';g.beginPath();g.ellipse(fx,fy-150,17,20,0,0,7);g.fill();
+  g.beginPath();g.moveTo(fx-26,fy-128);g.quadraticCurveTo(fx,fy-138,fx+26,fy-128);g.lineTo(fx+32,fy-30);g.lineTo(fx+14,fy);g.lineTo(fx-14,fy);g.lineTo(fx-32,fy-30);g.fill();
+  g.strokeStyle='#121717';g.lineWidth=5;g.beginPath();g.moveTo(fx+24,fy-110);g.lineTo(fx+40,fy-208);g.stroke();
+  g.fillStyle='#c8372d';g.beginPath();g.moveTo(fx-48,fy-196);g.quadraticCurveTo(fx+30,fy-300,fx+128,fy-214);g.quadraticCurveTo(fx+40,fy-226,fx-48,fy-196);g.fill();
+  const n=document.createElement('canvas');n.width=n.height=256;const ng=n.getContext('2d'),id=ng.createImageData(256,256);
+  for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=22}ng.putImageData(id,0,0);
+  g.fillStyle=g.createPattern(n,'repeat');g.fillRect(0,0,1920,h);
+  gr=g.createRadialGradient(960,400,500,960,400,1150);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,1920,h);
+  g.restore();return c;
+}
+function addScene(cv,t,name,sample=false,key=''){
+  const rect=bars(cv),th=document.createElement('canvas');th.width=240;th.height=150;
+  const tg=th.getContext('2d'),r=rect.w/rect.h,R=240/150;let sw=rect.w,sh=rect.h;if(r>R)sw=sh*R;else sh=sw/R;
+  tg.drawImage(cv,rect.x+(rect.w-sw)/2,rect.y+(rect.h-sh)/2,sw,sh,0,0,240,150);
+  if(!sample)scenes=scenes.filter(s=>!s.sample);
+  scenes.push({cv,rect,t,name,sample,key,thumb:th.toDataURL('image/jpeg',.8)});sel=scenes.length-1;render();
+}
+
+/* ---------- render ---------- */
+const pressed=b=>`aria-pressed="${b}"`;
+const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
+const STTV=(window.STT&&STT.variants)||{};
+const bodyKey=()=>(P.item==='long'?'ロンT':'半袖T')+'・'+(P.color==='black'?'ブラック':'ホワイト'),logoKey=()=>P.logo!=='none'?'オモテ':P.back!=='none'?'ウラ':'なし',curVar=()=>STTV[bodyKey()+'|'+P.tsize+'|'+logoKey()];
+const vp=(b,l)=>{const v=STTV[b+'|M|'+l];return v?v.price:NaN};
+const PRICE=(()=>{const d={base:4400,black:550,long:1100,back:1650,backBlack:2200,logo:1100},b=vp('半袖T・ホワイト','なし');if(!(b>0))return d;
+  const r={base:b,black:vp('半袖T・ブラック','なし')-b,long:vp('ロンT・ホワイト','なし')-b,logo:vp('半袖T・ホワイト','オモテ')-b,back:vp('半袖T・ホワイト','ウラ')-b,backBlack:vp('半袖T・ブラック','ウラ')-vp('半袖T・ブラック','なし')};
+  for(const k in r)if(!(r[k]>=0))r[k]=d[k];return r})(),backFee=()=>P.color==='black'?PRICE.backBlack:PRICE.back,unitPrice=()=>{const v=curVar();return v?v.price:_up()},_up=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?backFee():0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
+function render(){
+  setCM();
+  document.querySelector('.view').classList.toggle('onblack',P.color==='black');
+  const B=BODY[P.color];
+  {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
+  document.querySelectorAll('#sidesw [data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===VIEW));
+  $('#base').alt=item();
+  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${k==='long'?`<span class="ptag">+${yen(PRICE.long)}</span>`:''}</button>`).join('');
+  $('#stage').classList.toggle('light',!!B.light);
+  $('#cols').innerHTML=['white','black'].map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${k==='black'?`<span class="ptag">+${yen(PRICE.black)}</span>`:''}</button>`).join('');
+  $('#pricev').textContent=yen(unitPrice());
+  {const sp=SPEC[P.item],hl=z=>z===P.tsize?' class="on"':'';$('#sztab').innerHTML=`<tr><th>cm</th>${TSIZES.map(z=>`<th${hl(z)}>${z}</th>`).join('')}</tr>`+['身丈','身幅','肩幅','袖丈'].map((l,i)=>`<tr><td>${l}</td>${TSIZES.map(z=>`<td${hl(z)}>${sp[z][i]}</td>`).join('')}</tr>`).join('')}
+  $('#tsizes').innerHTML=TSIZES.map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');
+  $('#ratios').innerHTML=RATIOS.map(r=>`<button class="opt chip" data-r="${r.id}" ${pressed(r.id===P.ratio)}>${r.name}</button>`).join('');
+  {const side=P.logo!=='none'?'front':P.back!=='none'?'back':'none';
+  $('#logoside').innerHTML=[['none','なし',0],['front','オモテ',PRICE.logo],['back','ウラ',backFee()]].map(([k,n,f])=>`<button class="opt chip" data-ls="${k}" ${pressed(k===side)}>${n}${f?`<span class="ptag">+${yen(f)}</span>`:''}</button>`).join('');
+  $('#frontw').hidden=side!=='front';$('#backw').hidden=side!=='back';$('#logocolw2').hidden=side==='none';
+}
+  $('#logos').innerHTML=[['above','写真の上'],['below','写真の下'],['over','重ねる']].map(([k,n])=>`<button class="opt chip" data-logo="${k}" ${pressed(k===P.logo)}>${n}</button>`).join('');
+  $('#logocolor').value=P.logoCol==='orig'?P.logoHex:logoFill();if(document.activeElement!==$('#logohex'))$('#logohex').value=P.logoCol==='orig'?'':logoFill().toUpperCase();$('#logohex').placeholder=P.logoHex.toUpperCase();
+  $('#logocols').innerHTML=[['orig','オリジナル'],['white','白'],['black','黒']].map(([k,n])=>`<button class="opt chip" data-lc="${k}" ${pressed(k===P.logoCol)}>${n}</button>`).join('');
+  $('#logoals').innerHTML=[['l','左'],['c','中央'],['r','右']].map(([k,n])=>`<button class="opt chip" data-la="${k}" ${pressed(k===P.logoAl)}>${n}</button>`).join('');if(P.logo!=='none'||P.back!=='none')logoImg();
+  $('#backposs').innerHTML=[['neck','首の後ろ'],['center','背中の中央']].map(([k,n])=>`<button class="opt chip" data-bp="${k}" ${pressed(BACK_PRESET[k].w===P.backW&&BACK_PRESET[k].y===P.backY)}>${n}</button>`).join('');
+  $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
+  {const pre=[['','標準（'+(P.color==='white'?'白Tは黒':'濃色Tは白')+'）',B.ink]],cur=P.capColor.toLowerCase();
+   $('#capc').innerHTML=pre.map(([v,n,d])=>`<button class="opt chip" data-cc="${v}" ${pressed(cur===v)}><i class="dot" style="background:${d||v};display:inline-block;vertical-align:-3px;margin-right:8px"></i>${n}</button>`).join('');}
+  $('#capcolor').value=P.capColor||B.ink;if(document.activeElement!==$('#caphex'))$('#caphex').value=(P.capColor||B.ink).toUpperCase();
+  {const w=work(),hv=!!(w&&w.v),pk=hv&&P.mode==='pick',cur=scenes[sel]?.key;
+   $('#modes').hidden=!hv;$('#pickwrap').hidden=!pk;$('#videowrap').hidden=pk;
+   $('#modes').innerHTML=`<button class="opt" data-m="pick" ${pressed(P.mode==='pick')}>おすすめから選ぶ</button><button class="opt" data-m="video" ${pressed(P.mode==='video')}>動画から選ぶ</button>`;
+   $('#picks').innerHTML=pk?w.picks.map((t,i)=>`<button class="opt pk" data-k="${i}" ${pressed(cur===w.id+'-'+i)} title="${esc(w.t)}${t==null?'':' '+tc(t)}">${i===0?'<span class="pkbadge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2.2 10.1 2.2 6.1A3 3 0 0 1 8 4.6a3 3 0 0 1 5.8 1.5c0 4-5.8 7.5-5.8 7.5z" fill="currentColor"/></svg>監督お気に入り</span>':''}<img src="${STTA(`picks/${w.id}-${i+1}.jpg`)}" alt="${esc(w.t)}${t==null?'':' '+tc(t)}"></button>`).join(''):''}
+  document.querySelectorAll('#work .wk').forEach(b=>b.setAttribute('aria-checked',b.dataset.w===P.work));$('#crline').textContent=credit()||'未登録（プリントには入りません）';
+  draw();
+}
+function draw(){
+  for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','logoW','logoY','backW','backY'])$('#'+k).value=P[k];$('#backWv').textContent=P.backW+'cm';document.querySelectorAll('#backposs [data-bp]').forEach(b=>{const q=BACK_PRESET[b.dataset.bp];b.setAttribute('aria-pressed',q.w===P.backW&&q.y===P.backY)});$('#backYv').textContent=P.backY+'cm';$('#logoWv').textContent=P.logoW+'%';$('#logoYl').textContent=P.logo==='over'?'上下':'間隔';$('#logoYv').textContent=P.logo==='over'?P.logoY+'%':logoGapCm().toFixed(1)+'cm';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===NECK_STD;
+  $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${NECK_STD}cm）。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
+  const s=slot(),pr=$('#print'),gh=$('#ghost'),sc=scenes[sel];
+  const pos=el=>{el.style.left=(TOX+(s.cx-s.w/2)*TS)/W*100+'%';el.style.top=(TOY+s.top*TS)/H*100+'%';el.style.width=s.w*TS/W*100+'%'};
+  const bp=$('#bprint');
+  if(VIEW==='back'){pr.hidden=true;gh.hidden=true;const b=P.back!=='none'&&makeBack(sc,bslot().w*2);
+    if(b){const t=bslot();bp.width=b.width;bp.height=b.height;bp.getContext('2d').drawImage(b,0,0);bp.style.left=(t.cx-t.w/2)/W*100+'%';bp.style.top=t.top/H*100+'%';bp.style.width=t.w/W*100+'%';bp.style.opacity=P.op/100;bp.hidden=false}else bp.hidden=true}
+  else{bp.hidden=true;
+  if(sc){const cv=makePrint(sc,s.w*2);pr.width=cv.width;pr.height=cv.height;pr.getContext('2d').drawImage(cv,0,0);pos(pr);pr.hidden=false;gh.hidden=true}
+  else{pr.hidden=true;pos(gh);gh.style.height=s.w*TS/ratio().r/H*100+'%';gh.hidden=false}}
+  $('#export').disabled=!sc;$('#next').disabled=stepI===NSTEP-1&&!sc;
+  if(window.__numsReady)syncNums();
+  save();
+}
+let qty=1;
+const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税込）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['色味',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`],[P.logo==='none'?'作品ロゴ':'作品ロゴ（オモテ）',P.logo==='none'?'なし':({above:'写真の上',below:'写真の下',over:'写真に重ねる'})[P.logo]+'・'+({l:'左',c:'中央',r:'右'})[P.logoAl]+'・幅'+P.logoW+'%・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オリジナル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(PRICE.logo)+'）'],...(P.back!=='none'?[['作品ロゴ（ウラ）','首元から'+P.backY+'cm・幅'+P.backW+'cm'+'・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オリジナル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(backFee())+'）']]:[]),['コピーライト',credit()||'なし']].filter(([k,v])=>!(k==='作品ロゴ'&&v==='なし'&&P.back!=='none'))};
+const summary=()=>{const sc=scenes[sel],s=slot();return [item(),`シーン：${sc?sc.name+(sc.t==null?'':' '+tc(sc.t)):'なし'}`,`位置：${s.name}・首元から${P.neck}cm・${sizeTxt()}`,`トリミング：${ratio().name}・拡大${P.zoom}%・横${P.px}・縦${P.py}`,`色味：${FINS.find(f=>f.id===P.fin).name}・不透明度${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}`,`コピーライト：${credit()?credit()+'（'+'右下'+'）':'なし'}`,`文字色：${ink().toUpperCase()}`].join('\n')};
+
+/* ---------- events ---------- */
+const on=(sel,attr,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.closest(`[${attr}]`);if(b)fn(b.getAttribute(attr))});
+on('#cols','data-c',v=>{P.color=v;render()});
+on('#items','data-it',v=>{P.item=v;render()});
+on('#tsizes','data-z',v=>{P.tsize=v;render()});
+on('#ratios','data-r',v=>{P.ratio=v;render()});
+on('#fins','data-fin',v=>{P.fin=v;render()});
+on('#logos','data-logo',v=>{P.logo=P.logoPos=v;VIEW='front';render()});
+on('#logoside','data-ls',v=>{if(v==='front'){P.logo=P.logoPos;P.back='none';VIEW='front'}else if(v==='back'){P.logo='none';P.back='logo';VIEW='back'}else{P.logo=P.back='none';VIEW='front'}render()});
+on('#logocols','data-lc',v=>{P.logoCol=v;render()});
+$('#logocolor').addEventListener('input',e=>{P.logoHex=e.target.value.toLowerCase();P.logoCol='custom';render()});
+$('#logohex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.logoHex=v.toLowerCase();P.logoCol='custom';render()}});on('#logoals','data-la',v=>{P.logoAl=v;VIEW='front';render()});
+on('#backposs','data-bp',v=>{P.backPos=v;P.backW=BACK_PRESET[v].w;P.backY=BACK_PRESET[v].y;VIEW='back';render()});
+on('#sidesw','data-side',v=>{VIEW=v;render()});
+$('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){P.capColor=b.dataset.cc;render()}});
+
+$('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
+$('#neckdef').onclick=()=>{P.neck=NECK_STD;draw()};
+/* sliders stick at their standard value: within 4% of it the thumb holds there (a short buzz on phones), and a tick marks the spot */
+const SNAP={size:28,neck:8,op:85,zoom:100,px:50,py:50,br:0,ct:0,sat:0,logoW:45,logoY:10,backW:9,backY:3};
+for(const [k,d] of Object.entries(SNAP)){const el=$('#'+k),w=document.createElement('span');w.className='rng';w.style.setProperty('--d',(d-el.min)/(el.max-el.min));el.before(w);w.append(el,document.createElement('i'))}
+for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','logoW','logoY','backW','backY'])$('#'+k).addEventListener('input',e=>{if((k==='backW'||k==='backY')&&VIEW!=='back'){VIEW='back';render()}const el=e.target;let v=+el.value;const d=SNAP[k];
+  if(d!=null){if(Math.abs(v-d)<=(el.max-el.min)*.04){v=d;el.value=d}
+    if(v===d&&P[k]!==d){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}const o=el.parentNode.nextElementSibling;if(o){o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit')}}}
+  P[k]=v;draw()});
+$('#adjreset').onclick=()=>{P.br=P.ct=P.sat=0;render()};
+/* editable numbers beside each slider: type a value (or use ↑↓) for fine adjustment */
+const NUMK={size:'cm',neck:'cm',zoom:'%',px:'',py:'',op:'%',br:'',ct:'',sat:'',logoY:'',logoW:'%',backY:'cm',backW:'cm'};
+const gapMode=()=>P.logo!=='over';
+const numSpec=k=>{const r=$('#'+k);if(k==='logoY'&&gapMode())return {min:.2,max:6,step:.1,unit:'cm',get:()=>+logoGapCm().toFixed(1),set:v=>{P.logoY=Math.round((v-.2)/5.8*100)}};
+  return {min:+r.min,max:+r.max,step:+r.step||1,unit:k==='logoY'?'%':NUMK[k],get:()=>P[k],set:v=>{P[k]=v}}};
+for(const k of Object.keys(NUMK)){const o=$('#'+k+'v');if(!o)continue;const w=document.createElement('span');w.className='numw';
+  w.innerHTML=`<input class="num" type="number" inputmode="decimal" aria-label="${$('#'+k).getAttribute('aria-label')||k}の数値"><i></i>`;o.after(w);o.hidden=true;
+  const inp=w.firstChild,commit=()=>{const sp=numSpec(k);let v=parseFloat(inp.value);if(isNaN(v)){syncNums();return}
+    v=clamp(Math.round(v/sp.step)*sp.step,sp.min,sp.max);v=+v.toFixed(2);if(v!==sp.get()){hist.commit&&hist.commit();sp.set(v);if(k==='backW'||k==='backY')VIEW='back';render()}else syncNums()};
+  inp.addEventListener('change',commit);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){inp.blur()}});}
+function syncNums(){for(const k of Object.keys(NUMK)){const o=$('#'+k+'v');if(!o)continue;const w=o.nextElementSibling;if(!w||!w.classList.contains('numw'))continue;
+  const sp=numSpec(k),inp=w.firstChild;inp.min=sp.min;inp.max=sp.max;inp.step=sp.step;if(document.activeElement!==inp)inp.value=sp.get();w.lastChild.textContent=sp.unit}}
+window.__numsReady=true;syncNums();
+$('#work').innerHTML=WORKS.map(w=>`<button class="opt wk" role="radio" data-w="${w.id}"><img src="${STTA(`picks/${w.id}-1.jpg`)}" alt=""><span><b>${esc(w.t)}</b>${w.o&&w.o!==w.t?`<small>${esc(w.o)}</small>`:''}</span></button>`).join('');
+on('#work','data-w',v=>{if(v===P.work)return;P.work=v;const w=work();setBg();
+  if(w&&w.v){if(P.mode==='video')openTrailer(w);else loadPick(0)}render()});
+on('#modes','data-m',v=>{P.mode=v;const w=work();if(v==='video'&&w&&w.v&&trailer!==w.v)openTrailer(w);render()});
+on('#picks','data-k',v=>loadPick(+v));
+function loadPick(i){
+  const w=work();if(!w||!w.picks)return;const key=w.id+'-'+i,ex=scenes.findIndex(s=>s.key===key);
+  if(ex>=0){sel=ex;render();return}
+  const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);addScene(c,w.picks[i],w.t,false,key)};
+  im.src=STTA(`picks/${w.id}-${i+1}.jpg`);
+}
+
+
+/* drag the print to reframe */
+let drag=null;const pr=$('#print');
+pr.addEventListener('pointerdown',e=>{if(sel<0)return;drag={x:e.clientX,y:e.clientY,px:P.px,py:P.py};pr.setPointerCapture(e.pointerId)});
+pr.addEventListener('pointermove',e=>{if(!drag)return;const c=cropRect(scenes[sel]),k=c.w/pr.getBoundingClientRect().width;
+  if(c.a.w-c.w>1)P.px=Math.round(clamp(drag.px-(e.clientX-drag.x)*k/(c.a.w-c.w)*100,0,100));
+  if(c.a.h-c.h>1)P.py=Math.round(clamp(drag.py-(e.clientY-drag.y)*k/(c.a.h-c.h)*100,0,100));draw()});
+const end=()=>{drag=null};pr.addEventListener('pointerup',end);pr.addEventListener('pointercancel',end);
+
+/* ---------- video ---------- */
+const vid=$('#vid'),scrub=$('#scrub');let fileName='',url='',loadId=0;
+const once=(el,ev,ms=6000)=>new Promise(r=>{const t=setTimeout(r,ms);el.addEventListener(ev,()=>{clearTimeout(t);r()},{once:true})});
+function openFile(f){
+  if(!f)return;fileName=f.name.replace(/\.[^.]+$/,'');$('#fname').textContent=f.name;
+  if(f.type.startsWith('image/')){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);addScene(c,null,fileName);URL.revokeObjectURL(im.src)};im.onerror=()=>{$('#fname').textContent='この画像は読み込めませんでした'};im.src=URL.createObjectURL(f);return}
+  const w=work();openVideo(URL.createObjectURL(f),w?w.t:fileName,f.name,true);
+}
+/* bundled trailers are fetched once into blob URLs so seeking always works */
+const cache={};let trailer='';
+function openTrailer(w){
+  trailer=w.v;$('#fname').textContent=w.t+'（予告編）を読み込み中…';$('#vwrap').hidden=true;
+  const go=b=>{if(trailer===w.v)openVideo(b,w.t,w.t+'（予告編）')};
+  if(cache[w.v])return go(cache[w.v]);
+  fetch(w.v).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{cache[w.v]=URL.createObjectURL(b);go(cache[w.v])}).catch(()=>{$('#fname').textContent='予告編を読み込めませんでした'});
+}
+function openVideo(src,name,label,blob){
+  if(url&&!Object.values(cache).includes(url)&&url.startsWith('blob:'))URL.revokeObjectURL(url);if(blob)trailer='';url=src;fileName=name;$('#fname').textContent='';const id=++loadId;
+  vid.src=url;$('#vwrap').hidden=false;$('#sheet').innerHTML='';
+  vid.onerror=()=>{$('#fname').textContent='この形式は再生できません（MP4・H.264で書き出してください）';$('#vwrap').hidden=true};
+  vid.onloadedmetadata=()=>{scrub.max=Math.max(1,Math.floor(vid.duration*FPS));$('#dur').textContent=tc(vid.duration);vid.currentTime=vid.duration*.1;sheet(id)};
+}
+async function sheet(id){
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;await once(v,'loadeddata');
+  const n=12,box=$('#sheet');box.innerHTML='<span class="wait"></span>'.repeat(n);
+  for(let i=0;i<n;i++){if(id!==loadId)return;const t=v.duration*(i+.5)/n;v.currentTime=t;await once(v,'seeked',4000);
+    const c=document.createElement('canvas');c.width=168;c.height=Math.round(168*(v.videoHeight||9)/(v.videoWidth||16));c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    const b=document.createElement('button');b.dataset.t=t;b.title=tc(t);b.innerHTML=`<img src="${c.toDataURL('image/jpeg',.7)}" alt=""><em>${tc(t)}</em>`;box.children[i].replaceWith(b)}
+}
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){vid.pause();vid.currentTime=+b.dataset.t}});
+const upd=()=>{$('#tc').textContent=tc(vid.currentTime);scrub.value=Math.round(vid.currentTime*FPS)};
+vid.addEventListener('timeupdate',upd);vid.addEventListener('seeked',upd);
+vid.addEventListener('play',()=>$('#play').textContent='停止');vid.addEventListener('pause',()=>$('#play').textContent='再生');
+scrub.addEventListener('input',()=>{vid.pause();vid.currentTime=scrub.value/FPS;$('#tc').textContent=tc(scrub.value/FPS)});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{vid.pause();vid.currentTime=clamp(vid.currentTime+(+b.dataset.f)/FPS,0,vid.duration||0)});
+$('#play').onclick=()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()};
+$('#grab').onclick=()=>{if(!vid.videoWidth)return;vid.pause();const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);addScene(c,vid.currentTime,fileName||'シーン')};
+
+/* ---------- export ---------- */
+const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+let out={},dls=null;
+if(window.claude&&claude.use)claude.use('downloads').then(n=>{dls=n}).catch(()=>{});
+const mockBg=()=>P.color==='black'?'#d6d4d0':'#2b2927';
+async function mockBack(k){
+  const sc=scenes[sel],c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
+  g.fillStyle=mockBg();g.fillRect(0,0,W*k,H*k);g.drawImage(await load(backSrc()),0,0,W*k,H*k);
+  const t=bslot(),b=makeBack(sc,t.w*k);if(b){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(b,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  return c}
+async function mockCanvas(k){
+  const sc=scenes[sel],s=slot(),c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
+  g.fillStyle=mockBg();g.fillRect(0,0,W*k,H*k);
+  g.drawImage(await load(bodySrc()),TOX*k,TOY*k,W*TS*k,H*TS*k);
+  if(sc){const p=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;
+    g.drawImage(p,(TOX+(s.cx-s.w/2)*TS)*k,(TOY+s.top*TS)*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  return c;
+}
+/* ---------- 拡大表示 ---------- */
+const ZL=[1,1.5,2,3,4];let zi=0;
+function setZoom(i,cx=.5,cy=.5){const w=$('#zwrap'),im=$('#zimg');
+  const ox=(w.scrollLeft+w.clientWidth*cx)/w.scrollWidth,oy=(w.scrollTop+w.clientHeight*cy)/w.scrollHeight;
+  zi=clamp(i,0,ZL.length-1);im.style.width=Math.floor(Math.min(w.clientWidth,w.clientHeight)*ZL[zi])+'px';$('#zlv').textContent=Math.round(ZL[zi]*100)+'%';
+  $('#zout').disabled=zi===0;$('#zin').disabled=zi===ZL.length-1;
+  w.scrollLeft=ox*w.scrollWidth-w.clientWidth*cx;w.scrollTop=oy*w.scrollHeight-w.clientHeight*cy}
+async function openZoom(){await document.fonts.ready;const c=await mockCanvas(4);$('#zimg').src=c.toDataURL('image/jpeg',.92);
+  $('#zdlg').showModal();zi=0;setZoom(0)}
+$('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
+$('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);
+$('#zimg').addEventListener('dblclick',e=>{const w=$('#zwrap').getBoundingClientRect();setZoom(zi===0?2:0,(e.clientX-w.left)/w.width,(e.clientY-w.top)/w.height)});
+$('#zclose').onclick=()=>$('#zdlg').close();
+/* drag to pan when zoomed (mouse); touch scrolls natively */
+{let d=null;const w=$('#zwrap');w.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||zi===0)return;d={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop};w.setPointerCapture(e.pointerId);w.style.cursor='grabbing'});
+ w.addEventListener('pointermove',e=>{if(!d)return;w.scrollLeft=d.l-(e.clientX-d.x);w.scrollTop=d.t-(e.clientY-d.y)});
+ const up=()=>{d=null;w.style.cursor=''};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up)}
+
+$('#export').onclick=async()=>{
+  const sc=scenes[sel];if(!sc)return;await document.fonts.ready;
+  const c=await mockCanvas(2);
+  const crop=cropRect(sc),IW=Math.round(clamp(crop.w,200,4000)),p0=makePrint(sc,IW),pp=document.createElement('canvas');
+  pp.width=p0.width;pp.height=p0.height;{const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0)}
+  out={mock:await blob(c),print:await blob(pp)};
+  if(P.back!=='none'){const mb=await mockBack(2);out.mockBack=await blob(mb);const bp=makeBack(sc,Math.round(P.backW/2.54*300));if(bp)out.backPrint=await blob(bp)}
+  $('#outimg').src=c.toDataURL('image/png');$('#outprint').src=pp.toDataURL('image/png');
+  if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png')}$('#othf').src=$('#outimg').src;$('#othb').src=$('#outback').src;$('#othumbs').hidden=P.back==='none';showFace('front');
+  $('#prinfo').textContent=`入稿用：${pp.width}×${pp.height}px（背景透明・元映像の解像度のまま・不透明度${P.op}%）`;
+  $('#saveMsg').textContent='';$('#dl').hidden=$('#dlp').hidden=false;
+  $('#osum').innerHTML=orderRows().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
+  $('#ordform').hidden=false;$('#orddone').hidden=true;$('#dlg').showModal();
+};
+/* inside Claude the downloads capability saves the file; on the demo site a plain link download does it */
+const saveAs=async(b,name)=>{if(!b)return;if(!dls){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#saveMsg').textContent='保存しました';return}try{await dls.save({filename:name,data:b});$('#saveMsg').textContent='保存しました'}
+  catch(err){$('#saveMsg').textContent=err&&err.code==='declined'?'保存をキャンセルしました':'ここでは保存できません。画像を右クリック（長押し）で保存してください'}};
+const base=()=>(scenes[sel]?.name||'photo-t').replace(/[\\/:*?"<>|]/g,'_');
+$('#dl').onclick=()=>saveAs(out.mock,base()+'_photot.png');
+$('#dlp').onclick=()=>saveAs(out.print,base()+'_print.png');
+$('#close').onclick=()=>$('#dlg').close();
+function showFace(f){$('#outimg').parentNode.hidden=f!=='front';$('#outbackf').hidden=f!=='back';document.querySelectorAll('#othumbs [data-of]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.of===f))}
+$('#othumbs').addEventListener('click',e=>{const b=e.target.closest('[data-of]');if(b)showFace(b.dataset.of)});
+$('#qm').onclick=()=>{qty=Math.max(1,qty-1);$('#qv').textContent=qty;setTot()};
+$('#qp').onclick=()=>{qty=Math.min(10,qty+1);$('#qv').textContent=qty;setTot()};
+const sttCount=()=>fetch(((window.STT&&STT.root)||'/')+'cart.js',{headers:{Accept:'application/json'}}).then(r=>r.json()).then(c=>{const e=$('#sttcc');if(e)e.textContent=c.item_count||''}).catch(()=>{});
+$('#order').onclick=async()=>{
+  const v=curVar(),b=$('#order'),msg=$('#saveMsg');msg.textContent='';
+  if(!v||v.ok===false){msg.textContent='ただいま準備中です。もうしばらくお待ちください。';return}
+  const t0=b.textContent;b.disabled=true;b.textContent='カートに追加しています…';
+  try{
+    const sc=scenes[sel],no=Date.now().toString(36).toUpperCase(),fd=new FormData();
+    fd.append('id',v.id);fd.append('quantity',qty);
+    for(const [k,val] of orderRows())if(!['アイテム','単価','サイズ'].includes(k))fd.append(`properties[${k}]`,val);
+    if(out.print)fd.append('properties[_入稿データ（オモテ）]',out.print,`STT-${no}-front.png`);
+    if(out.backPrint)fd.append('properties[_入稿データ（ウラ）]',out.backPrint,`STT-${no}-back.png`);
+    if(out.mock)fd.append('properties[_完成イメージ（オモテ）]',out.mock,`STT-${no}-mock-front.png`);
+    if(out.mockBack)fd.append('properties[_完成イメージ（ウラ）]',out.mockBack,`STT-${no}-mock-back.png`);
+    fd.append('properties[_デザインID]','STT-'+no);
+    fd.append('properties[_design]',JSON.stringify({v:1,id:'STT-'+no,work:P.work,scene:sc?{key:sc.key||null,t:sc.t==null?null:+sc.t.toFixed(3)}:null,p:P}));
+    const r=await fetch(((window.STT&&STT.root)||'/')+'cart/add.js',{method:'POST',body:fd,headers:{Accept:'application/json'}});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.description||j.message||('HTTP '+r.status));
+    $('#doneimg').src=$('#outimg').src;$('#ordform').hidden=true;$('#orddone').hidden=false;sttCount();
+  }catch(e){msg.textContent='カートに追加できませんでした（'+(e.message||'通信エラー')+'）。時間をおいてもう一度お試しください。'}
+  finally{b.disabled=false;b.textContent=t0}};
+sttCount();
+$('#doneclose').onclick=()=>$('#dlg').close();
+
+/* ---------- 着用イメージ: the print warped onto the model photo ----------
+   model/*.jpg are the SAMANSA model shot with the original print removed (white) and the shirt recoloured (black).
+   The original print's corners mark a 30×35cm frame whose top sits 7cm below the collar; the new print is placed
+   in that frame by cm and bent with it (bilinear, drawn as a triangle mesh). */
+/* the wearing view uses the 半袖T model shot for every item (ロンT shows it with a note) */
+const MQ={tl:[377,531],tr:[675,519],br:[728,848],bl:[432,879],w:30,h:35,neck:7};
+const mPt=(u,v)=>{const s=u/MQ.w,t=v/MQ.h,f=(a,b,c,d)=>(1-s)*(1-t)*a+s*(1-t)*b+s*t*c+(1-s)*t*d;
+  return [f(MQ.tl[0],MQ.tr[0],MQ.br[0],MQ.bl[0]),f(MQ.tl[1],MQ.tr[1],MQ.br[1],MQ.bl[1])]};
+function tri(g,img,s0,s1,s2,d0,d1,d2){
+  const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,ex=p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return [p[0]+dx/l*1.6,p[1]+dy/l*1.6]};
+  const [a,b,c]=[ex(d0),ex(d1),ex(d2)];
+  g.save();g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.closePath();g.clip();
+  const den=s0[0]*(s1[1]-s2[1])+s1[0]*(s2[1]-s0[1])+s2[0]*(s0[1]-s1[1]);
+  const m11=(d0[0]*(s1[1]-s2[1])+d1[0]*(s2[1]-s0[1])+d2[0]*(s0[1]-s1[1]))/den,
+        m12=(d0[0]*(s2[0]-s1[0])+d1[0]*(s0[0]-s2[0])+d2[0]*(s1[0]-s0[0]))/den,
+        m13=(d0[0]*(s1[0]*s2[1]-s2[0]*s1[1])+d1[0]*(s2[0]*s0[1]-s0[0]*s2[1])+d2[0]*(s0[0]*s1[1]-s1[0]*s0[1]))/den,
+        m21=(d0[1]*(s1[1]-s2[1])+d1[1]*(s2[1]-s0[1])+d2[1]*(s0[1]-s1[1]))/den,
+        m22=(d0[1]*(s2[0]-s1[0])+d1[1]*(s0[0]-s2[0])+d2[1]*(s1[0]-s0[0]))/den,
+        m23=(d0[1]*(s1[0]*s2[1]-s2[0]*s1[1])+d1[1]*(s2[0]*s0[1]-s0[0]*s2[1])+d2[1]*(s0[0]*s1[1]-s1[0]*s0[1]))/den;
+  g.transform(m11,m21,m12,m22,m13,m23);g.drawImage(img,0,0);g.restore();
+}
+function warp(g,img,u0,v0,wc,hc,N=8){
+  const W0=img.width,H0=img.height;
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const sx0=W0*i/N,sx1=W0*(i+1)/N,sy0=H0*j/N,sy1=H0*(j+1)/N;
+    const p=(a,b)=>mPt(u0+wc*a,v0+hc*b),a=p(i/N,j/N),b=p((i+1)/N,j/N),c=p((i+1)/N,(j+1)/N),d=p(i/N,(j+1)/N);
+    tri(g,img,[sx0,sy0],[sx1,sy0],[sx1,sy1],a,b,c);tri(g,img,[sx0,sy0],[sx1,sy1],[sx0,sy1],a,c,d);
+  }
+}
+async function modelImage(){
+  const sc=scenes[sel];
+  const mimg=c=>`model/model-${c==='white'?'white':'black'}.jpg`,base=await load(mimg(P.color));
+  const c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const g=c.getContext('2d');
+  g.drawImage(base,0,0);
+  if(!sc)return c;
+  const s=slot(),wc=s.w*CM,pr=makePrint(sc,1200),hc=wc*pr.height/pr.width,u0=MQ.w/2-wc/2,v0=P.neck-MQ.neck;
+  const lay=document.createElement('canvas');lay.width=c.width;lay.height=c.height;const lg=lay.getContext('2d');
+  lg.imageSmoothingQuality='high';warp(lg,pr,u0,v0,wc,hc);
+  if(P.color==='white'){g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(lay,0,0)}
+  else{g.globalAlpha=P.op/100;g.drawImage(lay,0,0);g.globalAlpha=1;
+    /* let the folds of the fabric show through the print */
+    const sh=document.createElement('canvas');sh.width=c.width;sh.height=c.height;const sg=sh.getContext('2d');
+    sg.drawImage(lay,0,0);sg.globalCompositeOperation='source-in';sg.drawImage(await load(mimg('white')),0,0);
+    g.globalCompositeOperation='multiply';g.drawImage(sh,0,0)}
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;return c;
+}
+$('#imgbtn').onclick=async()=>{const c=await modelImage();$('#mimg').src=c.toDataURL('image/jpeg',.9);
+  $('#mnote').textContent=(P.item==='long'?'着用イメージは半袖Tで表示しています。':'')+'プリントの大きさ・位置は目安です。';$('#mdlg').showModal()};
+$('#mclose').onclick=()=>$('#mdlg').close();
+$('#mdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
+/* ---------- step-by-step ---------- */
+let stepI=0;const NSTEP=5;
+function go(i){stepI=clamp(i,0,NSTEP-1);if(stepI<4&&VIEW!=='front'){VIEW='front';render()}
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.p===stepI));
+  document.querySelectorAll('#stepnav [data-go]').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('done',k<stepI);if(k===stepI)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('#prev').textContent=stepI===0?'トップへ':'戻る';$('#prev').disabled=stepI===0&&!window.fvBack;$('#next').textContent=stepI<NSTEP-1?'次へ':'注文内容を確認する';$('.panes').scrollTop=0}
+$('#stepnav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+$('#prev').onclick=()=>{if(stepI===0){if(window.fvBack)window.fvBack()}else go(stepI-1)};
+$('#next').onclick=()=>{if(stepI<NSTEP-1)go(stepI+1);else $('#export').click()};
+go(0);
+
+/* ---------- background trailer ---------- */
+const bgv=$('#pagebg');let bgOn=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setBg(){const w=work();if(!w||!w.v)return;const src=cache[w.v]||w.v;if(bgv.dataset.v!==w.v){bgv.dataset.v=w.v;bgv.src=src}
+  if(bgOn)bgv.play().catch(()=>{});else bgv.pause();}
+addScene(sample(),null,'サンプル',true);setBg();
+/* ---------- first view: an endless wall of player cards seen through a fisheye lens (WebGL) ---------- */
+{const fv=$('#fv'),stage=$('#fvstage'),cv=$('#fvgl');
+ /* every recommended still + extra frames pulled from each trailer */
+ const FVT={"curfew": [2.65, 10.4, 14.4, 15.15, 18.9, 24.4], "sandwitch": [0.65, 3.65, 10.65, 14.4, 17.4, 18.15, 19.15, 20.65, 22.15], "dishpit": [0.9, 1.65, 5.4, 9.65, 10.4, 11.65, 13.4, 14.9, 29.4], "stilldark": [0.65, 2.65, 8.15, 9.65, 10.4, 12.65, 13.4, 14.4, 16.4, 17.15], "strange": [8.4, 11.9, 13.65, 16.15, 17.4, 18.4, 19.4, 20.4]};
+ const pool=[...WORKS.flatMap(w=>w.picks.map((t,i)=>({w,t,pick:i,src:STTA(`picks/${w.id}-${i+1}.jpg`)}))),
+   ...WORKS.flatMap(w=>(FVT[w.id]||[]).map((t,i)=>({w,t,pick:-1,src:STTA(`fvpics/${w.id}-${i}.jpg`)})))];
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ /* ---- card sprites in one atlas ---- */
+ const SW=384,SH=516,AC=10,AR=Math.ceil(pool.length/AC);
+ const atlas=document.createElement('canvas');atlas.width=SW*AC;atlas.height=SH*AR;const ag=atlas.getContext('2d');
+ const rr=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+ function sprite(i,img){const it=pool[i],x=(i%AC)*SW,y=Math.floor(i/AC)*SH,g=ag;
+   g.save();g.translate(x,y);g.clearRect(0,0,SW,SH);
+   let tint=[40,36,46];
+   if(img){const t=document.createElement('canvas');t.width=t.height=6;const tg=t.getContext('2d');tg.drawImage(img,0,0,6,6);const d=tg.getImageData(0,0,6,6).data;let r=0,gg=0,b=0;for(let k=0;k<d.length;k+=4){r+=d[k];gg+=d[k+1];b+=d[k+2]}const n=d.length/4;tint=[r/n*.42+16,gg/n*.42+14,b/n*.42+20]}
+   const gr=g.createLinearGradient(0,0,0,SH);gr.addColorStop(0,`rgb(${tint.map(v=>Math.round(v*1.25)).join()})`);gr.addColorStop(1,`rgb(${tint.map(v=>Math.round(v*.8)).join()})`);
+   rr(g,6,6,SW-12,SH-12,30);g.fillStyle=gr;g.fill();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.12)';g.stroke();
+   const ix=24,iy=24,iw=SW-48,ih=Math.round(iw*.82);
+   g.save();rr(g,ix,iy,iw,ih,16);g.clip();
+   if(img){const r=img.width/img.height,R=iw/ih;let sw=img.width,sh=img.height;if(r>R)sw=sh*R;else sh=sw/R;g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,ix,iy,iw,ih)}else{g.fillStyle='rgba(255,255,255,.06)';g.fillRect(ix,iy,iw,ih)}
+   g.restore();
+   g.textBaseline='alphabetic';g.fillStyle='rgba(255,255,255,.78)';g.font='600 25px Inter,"Noto Sans JP",sans-serif';
+   const EN=document.documentElement.lang==='en',T0=EN?(it.w.o||it.w.t):it.w.t;let ttl=T0;while(g.measureText(ttl).width>iw&&ttl.length>2)ttl=ttl.slice(0,-1);if(ttl!==T0)ttl+='…';g.fillText(ttl,ix+2,iy+ih+40);
+   g.fillStyle='rgba(255,255,255,.55)';g.font='500 16px Inter,"Noto Sans JP",sans-serif';
+   {const full=EN?'SAMANSA · Now showing':`${it.w.o||'SAMANSA'} · Now showing`;let sub=full;while(g.measureText(sub+(sub===full?'':'…')).width>iw-4&&sub.length>3)sub=sub.slice(0,-1);g.fillText(sub===full?sub:sub.trimEnd()+'…',ix+2,iy+ih+64)}
+   const by=iy+ih+96,pr=.15+((i*37)%70)/100;g.fillStyle='rgba(255,255,255,.22)';rr(g,ix+2,by,iw-4,6,3);g.fill();g.fillStyle='rgba(255,255,255,.9)';rr(g,ix+2,by,(iw-4)*pr,6,3);g.fill();
+   const tt=it.t==null?40+i*7%120:it.t,tot=tt/pr;g.fillStyle='rgba(255,255,255,.5)';g.font='500 16px Inter,sans-serif';g.fillText(fmt(tt),ix+2,by+30);g.textAlign='right';g.fillText('-'+fmt(tot-tt),ix+iw-2,by+30);g.textAlign='left';
+   const cy=SH-46,cx=SW/2;g.fillStyle='#fff';
+   const tri=(x0,dir,sz)=>{g.beginPath();g.moveTo(x0,cy-sz);g.lineTo(x0+dir*sz*1.5,cy);g.lineTo(x0,cy+sz);g.closePath();g.fill()};
+   tri(cx-14,1,17);tri(cx-78,-1,11);tri(cx-62,-1,11);tri(cx+62,1,11);tri(cx+78,1,11);
+   g.restore();dirty=true}
+ let dirty=true;pool.forEach((_,i)=>sprite(i,null));
+ const imgs=pool.map((it,i)=>{const im=new Image();im.decoding='async';im.onload=()=>sprite(i,im);im.src=it.src;return im});
+ window.fvRelabel=()=>{pool.forEach((_,i)=>sprite(i,imgs[i]&&imgs[i].complete&&imgs[i].naturalWidth?imgs[i]:null))};
+ /* ---- endless masonry tile: columns of different widths, each wrapping exactly at TH ---- */
+ /* the tile is larger than what the lens can show, so a card never meets its own copy on screen */
+ const TH=2600,G=14,ASP=SH/SW,cols=[];let TW=0;
+ while(TW<3600){const n=[8,10,10,12,12,14,16][Math.floor(rnd()*7)],w=(TH-n*G)/(n*ASP),dir=cols.length%2?1:-1;
+   cols.push({n,w,x:TW,off:rnd()*TH,sp:dir*(10+rnd()*22),y:0});TW+=w+G}
+ const cards=[];
+ /* the column under the opening view shows リッチーとの1日 and もう一度ここで only, alternating */
+ const CX0=400,mid=cols.findIndex(c=>CX0>=c.x&&CX0<=c.x+c.w+G);
+ const featA=pool.map((p,i)=>p.w.id==='curfew'?i:-1).filter(i=>i>=0).sort(()=>rnd()-.5),featB=pool.map((p,i)=>p.w.id==='sandwitch'?i:-1).filter(i=>i>=0).sort(()=>rnd()-.5);
+ cols.forEach((c,ci)=>{for(let k=0;k<c.n;k++)cards.push({x:c.x,y:c.off+k*(c.w*ASP+G),w:c.w,h:c.w*ASP,sp:-1,col:ci})});
+ /* spread the scenes out: columns slide past each other, so the same scene must not sit in a nearby column at all,
+    and within one column its copies stay half a tile apart. Least-used scenes go first. */
+ const used=new Array(pool.length).fill(0),placed=pool.map(()=>[]);
+ const colDist=(a,b)=>{const d=Math.abs(cols[a].x-cols[b].x);return Math.min(d,TW-d)};
+ const clash=(i,c)=>{let worst=0;for(const q of placed[i]){if(q.col===c.col){const d=Math.abs(q.y-c.y),dy=Math.min(d,TH-d);if(dy<TH/2)worst=Math.max(worst,3-dy/TH)}else{const dx=colDist(q.col,c.col);if(dx<900)worst=Math.max(worst,2-dx/900)}}return worst};
+ const place=(c,i)=>{c.sp=i;used[i]++;placed[i].push(c)};
+ const pick=(c,cands)=>{let best=-1,bs=1e9;for(const i of cands.slice().sort(()=>rnd()-.5)){const sc=clash(i,c)*100+used[i];if(sc<bs){bs=sc;best=i}}return best};
+ cards.filter(c=>c.col===mid).forEach((c,k)=>place(c,pick(c,k%2?featB:featA)));
+ const all=pool.map((_,i)=>i),order=cols.map((_,ci)=>ci).sort((a,b)=>colDist(a,mid)-colDist(b,mid));
+ for(const ci of order){if(ci===mid)continue;for(const c of cards)if(c.col===ci)place(c,pick(c,all))}
+ const cy_=c=>(((c.y+cols[c.col].y)%TH)+TH)%TH;
+ /* ---- view / lens ---- */
+ const S=.42;let W=0,H=0,Rn=1,z=.6,dpr=1;
+ const fwd=(px,py)=>{const k=1-S+S*(px*px+py*py);return [px*k,py*k]};        /* screen → wall (normalised) */
+ const inv=(qx,qy)=>{const rq=Math.hypot(qx,qy);if(rq<1e-6)return [qx,qy];let r=rq;for(let i=0;i<5;i++){r-=(r*(1-S+S*r*r)-rq)/(1-S+3*S*r*r)}return [qx*r/rq,qy*r/rq]};
+ let cam={x:cols[mid].x+cols[mid].w/2,y:300},vel={x:0,y:0};const DRIFT={x:0,y:0};
+ /* ---- WebGL ---- */
+ const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true})||cv.getContext('webgl',{antialias:true});
+ let prog,buf,tex,aPos,aUv,aR,isGL2=false;
+ if(gl){isGL2=typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext;
+   const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o};
+   prog=gl.createProgram();
+   gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 u;attribute float r;varying vec2 vu;varying float vr;void main(){vu=u;vr=r;gl_Position=vec4(p,0.,1.);}'));
+   gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D t;varying vec2 vu;varying float vr;void main(){vec4 c=texture2D(t,vu);float d=1.-.62*smoothstep(.35,1.05,vr);gl_FragColor=vec4(c.rgb*d,c.a);}'));
+   gl.linkProgram(prog);gl.useProgram(prog);aPos=gl.getAttribLocation(prog,'p');aUv=gl.getAttribLocation(prog,'u');aR=gl.getAttribLocation(prog,'r');
+   buf=gl.createBuffer();tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,isGL2?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)}
+ const g2=gl?null:cv.getContext('2d');
+ function size(){dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+   Rn=Math.hypot(W,H)/2;z=clamp(W/1440*.744,.43,.96);if(gl)gl.viewport(0,0,cv.width,cv.height)}
+ size();addEventListener('resize',size);
+ const G_=7;let verts=new Float32Array(0);
+ function frame(){
+   if(gl&&dirty){gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);if(isGL2)gl.generateMipmap(gl.TEXTURE_2D);dirty=false}
+   const ze=z*zf,turning=ang!==0||zf!==1,hw=turning?Math.hypot(W,H)/2/ze:W/2/ze,hh=turning?hw:H/2/ze,out=[],ca=Math.cos(ang),sa=Math.sin(ang);
+   const x0=cam.x-hw,x1=cam.x+hw,y0=cam.y-hh,y1=cam.y+hh;
+   for(let tx=Math.floor(x0/TW)*TW;tx<x1;tx+=TW)for(let ty=Math.floor((y0-TH)/TH)*TH;ty<y1;ty+=TH)
+     for(const c of cards){const cx=c.x+tx,cy=cy_(c)+ty;if(cx+c.w<x0||cx>x1||cy+c.h<y0||cy>y1)continue;out.push([cx,cy,c])}
+   if(gl){const need=out.length*G_*G_*6*5;if(verts.length<need)verts=new Float32Array(need*1.5);let n=0;
+     const P=(wx,wy)=>{const qx=(wx-cam.x)*ze/Rn,qy=(wy-cam.y)*ze/Rn,[px,py]=inv(qx*ca-qy*sa,qx*sa+qy*ca);return [px*Rn/(W/2),-py*Rn/(H/2),Math.hypot(px,py)]};
+     for(const [cx,cy,c] of out){const u0=(c.sp%AC)*SW/atlas.width,v0=Math.floor(c.sp/AC)*SH/atlas.height,du=SW/atlas.width,dv=SH/atlas.height;
+       const grid=[];for(let j=0;j<=G_;j++)for(let i=0;i<=G_;i++){const q=P(cx+c.w*i/G_,cy+c.h*j/G_);grid.push([q[0],q[1],u0+du*i/G_,v0+dv*j/G_,q[2]])}
+       for(let j=0;j<G_;j++)for(let i=0;i<G_;i++){const a=grid[j*(G_+1)+i],b=grid[j*(G_+1)+i+1],d=grid[(j+1)*(G_+1)+i],e=grid[(j+1)*(G_+1)+i+1];
+         for(const v of [a,b,d,b,e,d]){verts[n++]=v[0];verts[n++]=v[1];verts[n++]=v[2];verts[n++]=v[3];verts[n++]=v[4]}}}
+     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,verts.subarray(0,n),gl.DYNAMIC_DRAW);
+     gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,2,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(aUv);gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,20,8);gl.enableVertexAttribArray(aR);gl.vertexAttribPointer(aR,1,gl.FLOAT,false,20,16);
+     gl.drawArrays(gl.TRIANGLES,0,n/5)}
+   else{g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,W,H);
+     for(const [cx,cy,c] of out){g2.drawImage(atlas,(c.sp%AC)*SW,Math.floor(c.sp/AC)*SH,SW,SH,W/2+(cx-cam.x)*ze*1.4,H/2+(cy-cam.y)*ze*1.4,c.w*ze*1.4,c.h*ze*1.4)}}}
+ /* ---- opening: cards start big and pull back to their resting size, while the columns race up and down and coast to their normal pace ---- */
+ const INTRO=2800;let t0=null,ang=0,zf=1,boost=1,loaded=0;
+ imgs.forEach(im=>{if(im.complete)loaded++;else im.addEventListener('load',()=>loaded++,{once:true})});
+ const intro=now=>{if(still){zf=1;boost=1;cv.style.opacity=1;return}
+   /* behind the password screen the wall waits, so the opening plays right after the password is entered */
+   if(document.documentElement.classList.contains('locked')){t0=null;zf=2.6;boost=0;cv.style.opacity=0;return}
+   if(t0===null){if(loaded<pool.length*.6&&now<1800){zf=2.6;boost=0;cv.style.opacity=0;return}t0=now}
+   const p=Math.min(1,(now-t0)/INTRO),e=1-Math.pow(1-p,3);
+   zf=2.6-1.6*e;boost=1+60*Math.pow(1-p,2.2);cv.style.opacity=Math.min(1,p*5);
+   /* after the opening, every 10s the columns surge again like the opening (no zoom): a quick rise, then a long coast down */
+   if(p>=1){const T=10000,D=2600,q=(now-t0-INTRO)%T;if(q<D&&!drag&&!document.hidden){const r=q/D,env=r<.12?Math.sin(r/.12*Math.PI/2):Math.pow(1-(r-.12)/.88,2.2);boost=1+45*env}else boost=1}};
+ /* ---- motion: slow diagonal drift, drag with inertia, wheel ---- */
+ let drag=null,moved=0,last=performance.now(),raf=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+   if(!drag){vel.x*=.94;vel.y*=.94;cam.x+=vel.x*dt;cam.y+=vel.y*dt}
+   if(!still)for(const c of cols)c.y+=c.sp*dt*boost;   /* every column scrolls on its own, alternating up and down */
+   intro(now);frame();raf=fv.hidden?0:requestAnimationFrame(loop)};
+ const K=()=>z*(1/(1-S));
+ stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,t=performance.now(),dt=Math.max(1,t-drag.t)/1000;
+   moved+=Math.abs(dx)+Math.abs(dy);cam.x-=dx/K();cam.y-=dy/K();vel={x:-dx/K()/dt,y:-dy/K()/dt};drag={x:e.clientX,y:e.clientY,t}});
+ stage.addEventListener('pointerup',e=>{const was=drag;drag=null;if(!was||moved>6)return;
+   const r=stage.getBoundingClientRect(),[qx,qy]=fwd((e.clientX-r.left-W/2)/Rn,(e.clientY-r.top-H/2)/Rn);
+   const ca=Math.cos(-ang),sa=Math.sin(-ang),ux=qx*ca-qy*sa,uy=qx*sa+qy*ca,wx=cam.x+ux*Rn/(z*zf),wy=cam.y+uy*Rn/(z*zf),mx=((wx%TW)+TW)%TW,my=((wy%TH)+TH)%TH;
+   const hit=cards.find(c=>mx>=c.x&&mx<=c.x+c.w&&[my,my+TH,my-TH].some(y=>y>=cy_(c)&&y<=cy_(c)+c.h));
+   if(hit)startItem(pool[hit.sp])});
+ stage.addEventListener('pointercancel',()=>{drag=null});
+ stage.addEventListener('wheel',e=>{e.preventDefault();cam.x+=e.deltaX/K();cam.y+=e.deltaY/K()},{passive:false});
+ const measure=()=>fv.style.setProperty('--ph',Math.round($('.fv-panel').getBoundingClientRect().height)+'px');measure();addEventListener('resize',measure);
+ document.body.classList.add('fvon');raf=requestAnimationFrame(loop);
+ /* entering the studio adds one history entry, so the browser's back button returns to the top screen */
+ const enter=()=>{if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};
+ function startItem(it){const wid=it.w.id;if(it.pick>=0)return startWith(wid,it.pick);
+   const w=it.w,t=it.t;if(P.work!==wid){P.work=wid;setBg()}P.mode='pick';
+   grabAt(w,t).then(c=>{if(c)addScene(c,t,w.t,false,`fv-${wid}-${t}`);else loadPick(0);render()});enter();go(1)}
+ async function grabAt(w,t){try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+   if(!cache[w.v]){const b=await (await fetch(w.v)).blob();cache[w.v]=URL.createObjectURL(b)}v.src=cache[w.v];
+   await once(v,'loadeddata');v.currentTime=t;await once(v,'seeked');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c}catch(e){return null}}
+ function startWith(wid,i){if(P.work!==wid){P.work=wid;setBg()}P.mode='pick';loadPick(i);render();enter();go(1)}
+ $('#fvgo').onclick=()=>{enter();go(0)};$('#fvdown').onclick=()=>{enter();go(0)};
+   const back=()=>{fv.hidden=false;scrollTo(0,0);document.body.classList.add('fvon');requestAnimationFrame(()=>fv.classList.remove('out'));if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
+ addEventListener('popstate',()=>{if(fv.hidden||fv.classList.contains('out'))back()});
+ if(history.state&&history.state.studio)history.replaceState(null,'');
+ window.fvBack=()=>{if(history.state&&history.state.studio)history.back();else back()};}
+/* back to the opening sample: default work, body, size, crop and finish (undoable) */
+const toSample=()=>{hist.commit();P=JSON.parse(JSON.stringify(DEF));setBg();loadPick(0);render();$('#msg').textContent='';hist.commit()};
+$('#tosample').onclick=toSample;
+$('#caphex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.capColor=v.toLowerCase();render()}});
+$('#undo').onclick=()=>hist.go(-1);$('#redo').onclick=()=>hist.go(1);
+document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.target.closest('input[type=text],input:not([type]),textarea'))return;const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();hist.go(-1)}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();hist.go(1)}});
+{const w=work();if(w&&w.v){if(P.mode==='video')openTrailer(w);else loadPick(0)}}
+document.fonts.ready.then(()=>draw());
+}
+
+/* ---------- language switch (JA / EN) ---------- */
+(function(){
+ const D={"ここでは保存できません。画像を右クリック（長押し）で保存してください": "Saving isn’t available here. Right-click (or long-press) the image to save it.", "この形式は再生できません（MP4・H.264で書き出してください）": "This format can’t be played (please export as MP4 / H.264).", "おすすめのシーンです。ほかの場面にしたいときは「動画から選ぶ」へ": "Recommended scenes. To use a different moment, go to “Pick from video”.", "好きな映画のシーンを切り取って、デザインやカラーをカスタマイズ。": "Capture a scene from a film you love, then customise the design and colours.", "デモのため、実際のカートや決済には反映されません。": "This is a demo — nothing is actually added to a cart or charged.", "作品のタイトルロゴを、オモテかウラにプリントできます": "Print the film’s title logo on the front or the back.", "背景透明・元映像の解像度のまま・不透明度": "transparent background · original resolution · opacity ", "作品・ボディ・大きさなどを最初の状態に戻します": "Reset the film, body, size and everything else", "標準は85%。下げるほどボディの色が透けます": "Default is 85%. Lower values let more of the body colour show through.", "背面ロゴの上下位置（首元からの距離 cm）": "Back logo vertical position (cm from collar)", "ダブルクリック（ダブルタップ）でも拡大": "Double-click (double-tap) to zoom", "プリント（ドラッグで画角を動かせます）": "Print (drag to reframe)", "着用イメージは半袖Tで表示しています。": "The on-body image shows the short-sleeve tee. ", "やり直す（⇧⌘Z / Ctrl+Y）": "Redo (⇧⌘Z / Ctrl+Y)", "ロゴのカラーコード（#RRGGBB）": "Logo colour code (#RRGGBB)", "プリントの大きさ・位置は目安です。": "Print size and position are approximate.", "ロゴの大きさ（写真の幅に対する%）": "Logo size (% of photo width)", "元に戻す（⌘Z / Ctrl+Z）": "Undo (⌘Z / Ctrl+Z)", "入稿用のプリント部分（背景透明）": "Print file (transparent background)", "映画のワンシーンを、Tシャツに。": "Turn a film scene into a T-shirt.", "未登録（プリントには入りません）": "Not registered (won’t be printed)", "この画像は読み込めませんでした": "This image couldn’t be loaded", "カラーコード（#RRGGBB）": "Colour code (#RRGGBB)", "首元からプリント上端までの距離": "Distance from collar to top of print", "パスワードを入力してください": "Please enter the password", "予告編を読み込めませんでした": "The trailer couldn’t be loaded", "再生位置（←→で1コマずつ）": "Playback position (← → to step frames)", "カートに追加しました": "Added to cart", "仕上がりイメージ（オモテ）": "Preview (front)", "首元を標準（8cm）に戻す": "Reset collar distance (8cm)", "プリントの不透明度（%）": "Print opacity (%)", "仕上がりイメージ（ウラ）": "Preview (back)", "保存をキャンセルしました": "Save cancelled", "大きさと位置（センター）": "Size & position (centred)", "（予告編）を読み込み中…": " (trailer) loading…", "コピーライトの色を指定": "Set copyright colour", "このシーンを切り取る": "Use this scene", "コピーライトの文字色": "Copyright colour", "パスワードが違います": "Incorrect password", "プリントの幅（cm）": "Print width (cm)", "背面ロゴの幅（cm）": "Back logo width (cm)", "Tシャツの拡大表示": "T-shirt close-up", "※全て税抜表示です": "* All prices exclude tax", "ウォッシュブラック": "Washed black", "作品ロゴ（オモテ）": "Title logo (front)", "作品ロゴ（ウラ）": "Title logo (back)", "注文内容を確認する": "Review order", "透明度（不透明度）": "Opacity", "（縦に収まる最大）": " (max that fits)", "おすすめから選ぶ": "Recommended", "ご注文内容の確認": "Review your order", "コンタクトシート": "Contact sheet", "リッチーとの1日": "Curfew", "最初からやり直す": "Start over", "Tシャツを作る": "Make a T-shirt", "もう一度ここで": "The Second Time Around", "もっと調整する": "More adjustments", "イメージを保存": "Save image", "イメージを見る": "On-body view", "シーンの選び方": "Choose a scene", "ロゴの上下位置": "Logo vertical position", "ロゴの色を指定": "Set logo colour", "好きな色を指定": "Custom colour", "戻って修正する": "Back to edit", "カートに追加する": "Add to cart", "画像を保存する": "Save images", "監督お気に入り": "Director’s pick", "調整を元に戻す": "Reset adjustments", "（作品に連動）": " (set by film)", "コピーライト：": "Copyright: ", "トリミング：": "Crop: ", "カスタマイズ": "Customise", "コピーライト": "Copyright", "コントラスト": "Contrast", "シーンを選ぶ": "Pick a scene", "保存しました": "Saved", "入稿用を保存": "Save print file", "写真に重ねる": "Over the photo", "動画から選ぶ": "Pick from video", "拡大して見る": "Zoom in", "着用イメージ": "On-body view", "背面プリント": "Back print", "1つ増やす": "Add one", "1つ減らす": "Remove one", "ウォッシュ": "Washed", "オリジナル": "Original", "ストレンジ": "Strange", "パスワード": "Password", "プレビュー": "Preview", "ボディの色": "Body colour", "入稿用：": "Print file: ", "文字色：": "Text colour: ", "濃色Tは白": "white on dark tees", "白Tは黒": "black on white tees", "背中の中央": "Mid back", "首の後ろ": "Back of neck", "表示する面": "Side shown", "（予告編）": " (trailer)", "+1コマ": "+1 frame", "−1コマ": "−1 frame", "+1秒": "+1s", "−1秒": "−1s", "おすすめ": "Recommended", "はじめる": "Start", "やり直す": "Redo", "元に戻す": "Undo", "アイテム": "Item", "サンプル": "Sample", "シネスコ": "Scope", "シーンを<br>切り取る": "Pick a<br>scene", "シーンを": "Pick a ", "切り取る": "scene", "ステップ": "Steps", "センター": "Centre", "トップへ": "Home", "フォト": "Photo ", "ブラック": "Black", "ホワイト": "White", "プリント": "Print", "モノクロ": "Mono", "ロゴの色": "Logo colour", "作品ロゴ": "Title logo", "写真の上": "Above photo", "写真の下": "Below photo", "幅 約": "Width approx. ", "注文する": "Order", "首元から": "From collar ", "（税抜）": " (excl. tax)", "の数値": " value", "オモテ": "Front", "カラー": "Colour", "サイズ": "Size", "シーン": "Scene", "ボディ": "Body", "ロンT": "Long sleeve", "仕上げ": "Finish", "半袖T": "Short sleeve", "大きさ": "Size", "明るさ": "Brightness", "標準（": "Standard (", "重ねる": "Over", "閉じる": "Close", "なし": "None", "ウラ": "Back", "上下": "Up/down", "中央": "Centre", "位置：": "Position: ", "位置": "Position", "作品": "Film", "停止": "Pause", "入る": "", "再生": "Play", "単価": "Unit price", "右下": "bottom right", "合計": "Total", "彩度": "Saturation", "戻る": "Back", "拡大": "Zoom", "揃え": "Align", "数量": "Qty", "次へ": "Next", "比率": "Ratio", "濃さ": "Strength ", "画角": "Framing", "税抜": "excl. tax", "税込": "incl. tax", "※価格はすべて税込です": "* All prices include tax", "（税込）": " (incl. tax)", "デザインはご注文と一緒に保存されます。": "Your design is saved with your order.", "カートを見る": "View cart", "続けてデザインする": "Keep designing", "ショップ": "Shop", "カート": "Cart", "カートに追加しています…": "Adding to cart…", "ただいま準備中です。もうしばらくお待ちください。": "Coming soon. Please check back shortly.", "カートに追加できませんでした（": "Couldn’t add to cart (", "）。時間をおいてもう一度お試しください。": "). Please try again in a moment.", "縮小": "Zoom out", "肩幅": "Shoulder", "色味：": "Tone: ", "色味": "Tone", "袖丈": "Sleeve", "身丈": "Length", "身幅": "Width", "間隔": "Gap", "シーン：": "Scene: ", "cm（標準": "cm (std ", "cm）。": "cm).", "右": "Right", "左": "Left", "幅": "Width ", "横": "Horizontal", "縦": "Vertical", "色": "Colour", "白": "White", "黒": "Black", "・": " · ", "（": " (", "）": ")", "＋": "+", "、": ", ", "。": ". "},K=Object.keys(D).sort((a,b)=>b.length-a.length),JP=/[　-ヿ一-鿿！-｠]/;
+ const tr=t=>{if(!JP.test(t))return t;const lead=t.match(/^\s*/)[0],tail=t.match(/\s*$/)[0],core=t.trim();if(D[core]!=null)return lead+D[core]+tail;let o=t;for(const k of K){if(o.indexOf(k)>=0)o=o.split(k).join(D[k]);if(!JP.test(o))break}return o.replace(/\s{2,}/g,' ')};
+ const ATTR=['aria-label','title','alt','placeholder'];let LANG='ja';try{LANG=localStorage.getItem('stlang')==='en'?'en':'ja'}catch(e){}
+ const skip=n=>{const p=n.parentNode;return !p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||(p.closest&&p.closest('.langsw'))};
+ function walk(root){if(LANG!=='en')return;
+  if(root.nodeType===3){if(!skip(root)&&JP.test(root.nodeValue)){const v=tr(root.nodeValue);if(v!==root.nodeValue){root.__ja=root.nodeValue;root.nodeValue=v}}return}
+  if(root.nodeType!==1)return;
+  const els=[root,...root.querySelectorAll('*')];for(const el of els){for(const a of ATTR){const v=el.getAttribute&&el.getAttribute(a);if(v&&JP.test(v)){(el.__jaA||(el.__jaA={}))[a]=v;el.setAttribute(a,tr(v))}}}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const list=[];while(n=w.nextNode())list.push(n);
+  for(const t of list){if(!skip(t)&&JP.test(t.nodeValue)){const v=tr(t.nodeValue);if(v!==t.nodeValue){t.__ja=t.nodeValue;t.nodeValue=v}}}}
+ function restore(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.__ja!=null){n.nodeValue=n.__ja;delete n.__ja}
+  document.querySelectorAll('*').forEach(el=>{if(el.__jaA){for(const a in el.__jaA)el.setAttribute(a,el.__jaA[a]);delete el.__jaA}})}
+ new MutationObserver(ms=>{if(LANG!=='en')return;for(const m of ms){if(m.type==='characterData')walk(m.target);else if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&JP.test(v)){(m.target.__jaA||(m.target.__jaA={}))[m.attributeName]=v;m.target.setAttribute(m.attributeName,tr(v))}}else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+ {const br=document.createElement('button');br.className='sbrand';br.setAttribute('aria-label','Scene T Studio');br.innerHTML='<b>Scene T Studio</b><small>presented by <img src="'+STTA('brand/samansa.svg')+'" alt="SAMANSA"></small>';br.onclick=()=>{if(window.fvBack)window.fvBack()};document.body.appendChild(br)}
+ const sw=document.createElement('div');sw.className='langsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Language');sw.innerHTML='<button data-lang="ja">JP</button><button data-lang="en">EN</button>';document.body.appendChild(sw);
+ function set(l){LANG=l;try{localStorage.setItem('stlang',l)}catch(e){}document.documentElement.lang=l;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  document.documentElement.lang=l;if(l==='en')walk(document.body);else restore();try{window.fvRelabel&&window.fvRelabel()}catch(e){}try{if(typeof render==='function')render()}catch(e){}}
+ sw.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)set(b.dataset.lang)});
+ set(LANG);
+})();

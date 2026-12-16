@@ -1,0 +1,214 @@
+{%- comment -%}
+  Scene T Studio（映画のワンシーンでTシャツを作る特設ページ）
+  正本: takakubom/scene-t-studio の preview/index.html。build_shopify.py で生成している。
+  ・画像・予告編はテーマ素材 stt-*.（tees / picks / fvpics / brand / trailers）
+  ・価格とカートは、下の「注文用の商品」（48バリエーション：ボディ×サイズ×ロゴ）から取る
+  ・「カートに追加する」で入稿データ（背景透明PNG）と完成イメージを注文の明細に添付する
+{%- endcomment -%}
+{%- assign p = section.settings.product -%}
+<script>
+window.STT={
+  base:{{ 'stt-app.js' | asset_url | split: 'stt-app.js' | first | json }},
+  root:{{ routes.root_url | append: '/' | replace: '//', '/' | json }},
+  variants:{ {%- if p -%}{%- for v in p.variants -%}{{ v.option1 | append: '|' | append: v.option2 | append: '|' | append: v.option3 | json }}:{id:{{ v.id }},price:{{ v.price | divided_by: 100 }},ok:{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endif -%} }
+};
+</script>
+<div class="stt-root" {{ section.shopify_attributes }}>
+<video id="pagebg" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video><div class="veil"></div>
+<section class="fv" id="fv" aria-label="Scene T Studio">
+  <div class="fv-stage" id="fvstage"><canvas id="fvgl"></canvas></div>
+  <div class="fv-shade"></div>
+  <div class="fv-brand"><h1 class="fv-logo" aria-label="Scene T Studio"><span class="ly-frost" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-over" aria-hidden="true">Scene T Studio</span><span class="ly-line" aria-hidden="true">Scene T Studio</span></h1><p class="fv-by">presented by<img src="{{ 'stt-brand-samansa.svg' | asset_url }}" alt="SAMANSA"></p></div>
+  <button class="fv-down" id="fvdown" aria-label="はじめる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="fv-panel">
+    <h2 class="fv-msg">映画のワンシーンを、Tシャツに。</h2>
+    <p class="fv-lead">好きな映画のシーンを切り取って、デザインやカラーをカスタマイズ。</p>
+    <ol class="fv-steps">
+      <li><span>01</span><b>シーンを選ぶ</b></li>
+      <li><span>02</span><b>カスタマイズ</b></li>
+      <li><span>03</span><b>注文する</b></li>
+    </ol>
+    <button class="fv-cta" id="fvgo">Tシャツを作る<svg class="arw" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+</section>
+<div class="shell">
+
+<main>
+  <section class="view" aria-label="プレビュー">
+    <div class="stage" id="stage">
+      <img id="base" alt="">
+      <canvas id="print" aria-label="プリント（ドラッグで画角を動かせます）"></canvas>
+      <canvas id="bprint" aria-label="背面プリント" hidden></canvas>
+      <div id="ghost" hidden>シーンを<br>切り取る</div>
+    </div>
+    <div class="hbtns"><button id="undo" aria-label="元に戻す" title="元に戻す（⌘Z / Ctrl+Z）" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3M3 6.5h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="redo" aria-label="やり直す" title="やり直す（⇧⌘Z / Ctrl+Y）" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5l3 3-3 3M13 6.5H6.5a4 4 0 0 0 0 8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="reset" id="tosample" title="作品・ボディ・大きさなどを最初の状態に戻します"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>最初からやり直す</button></div>
+    <div class="sidesw" id="sidesw" role="group" aria-label="表示する面"><button data-side="front">オモテ</button><button data-side="back">ウラ</button></div>
+    <button class="imgbtn" id="imgbtn" hidden>イメージを見る</button>
+    <button class="zoombtn" id="zoombtn" aria-label="拡大して見る" title="拡大して見る"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14M5 7h4M7 5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </section>
+
+  <aside class="wiz">
+    <nav class="stepnav" id="stepnav" aria-label="ステップ">
+      <button data-go="0"><b>STEP 1</b>ボディ</button>
+      <button data-go="1"><b>STEP 2</b>作品</button>
+      <button data-go="2"><b>STEP 3</b>サイズ</button>
+      <button data-go="3"><b>STEP 4</b>色味</button>
+      <button data-go="4"><b>STEP 5</b>仕上げ</button>
+    </nav>
+    <div class="panes">
+    <section class="pane" data-p="0">
+      <div class="grp">アイテム</div>
+      <div class="opts two" id="items"></div>
+      <div class="grp">ボディの色</div>
+      <div class="opts" id="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <div class="grp">サイズ</div>
+      <div class="opts" id="tsizes" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      <table class="sztab" id="sztab"></table>
+      <p class="note" style="margin:14px 0 0">※価格はすべて税込です</p>
+    </section>
+    <section class="pane" data-p="1">
+      <div class="grp" style="margin-top:0">作品</div>
+      <div class="works" id="work" role="radiogroup" aria-label="作品"></div>
+      <p class="note" style="margin:8px 0 4px">コピーライト：<b id="crline" style="font-weight:500;color:var(--ink)"></b></p>
+      <div class="grp">シーンの選び方</div>
+      <div class="opts two" id="modes" style="margin-bottom:12px"></div>
+      <div id="pickwrap"><div class="picks" id="picks"></div><p class="note" style="margin:6px 0 0">おすすめのシーンです。ほかの場面にしたいときは「動画から選ぶ」へ</p></div>
+      <div id="videowrap">
+      <p class="note" id="fname" aria-live="polite" style="margin:0 0 6px"></p>
+      <div id="vwrap" hidden>
+        <div class="player"><video id="vid" muted playsinline preload="auto"></video></div>
+        <input type="range" id="scrub" min="0" max="100" value="0" aria-label="再生位置（←→で1コマずつ）">
+        <div class="tc"><span id="tc">00:00:00</span><span id="dur"></span></div>
+        <div class="st5">
+          <button class="opt chip" data-f="-24">−1秒</button>
+          <button class="opt chip" data-f="-1">−1コマ</button>
+          <button class="opt chip" id="play">再生</button>
+          <button class="opt chip" data-f="1">+1コマ</button>
+          <button class="opt chip" data-f="24">+1秒</button>
+        </div>
+        <button class="btn dark wide" id="grab" style="width:100%">このシーンを切り取る</button>
+        <div class="sheet" id="sheet" aria-label="コンタクトシート"></div>
+      </div>
+      </div>
+    </section>
+    <section class="pane" data-p="2">
+      <div class="grp">比率</div>
+      <div class="opts" id="ratios"></div>
+      <div class="sub">画角</div>
+      <div class="row"><span>拡大</span><input type="range" id="zoom" min="100" max="300" step="1"><output id="zoomv"></output></div>
+      <div class="row"><span>横</span><input type="range" id="px" min="0" max="100" step="1"><output id="pxv"></output></div>
+      <div class="row"><span>縦</span><input type="range" id="py" min="0" max="100" step="1"><output id="pyv"></output></div>
+      <div class="sub">大きさと位置（センター）</div>
+      <div class="row"><span>幅</span><input type="range" id="size" min="15" max="35" step="0.5" aria-label="プリントの幅（cm）"><output id="sizev"></output></div>
+      <div class="row"><span>首元から</span><input type="range" id="neck" min="3" max="15" step="0.5" aria-label="首元からプリント上端までの距離"><output id="neckv"></output></div>
+      <p class="note" style="margin-top:2px"><span id="sizenote"></span> <button class="link" id="neckdef" style="min-height:0;padding:0">首元を標準（8cm）に戻す</button></p>
+    </section>
+    <section class="pane" data-p="3">
+      <div class="grp">色</div>
+      <div class="opts two" id="fins"></div>
+      <div class="sub">透明度（不透明度）</div>
+      <div class="row"><span>濃さ</span><input type="range" id="op" min="70" max="100" step="1" aria-label="プリントの不透明度（%）"><output id="opv"></output></div>
+      <p class="note" style="margin-top:2px">標準は85%。下げるほどボディの色が透けます</p>
+      <details class="more adj" id="adjbox" open><summary>もっと調整する</summary>
+        <div class="row"><span>明るさ</span><input type="range" id="br" min="-50" max="50" step="1" aria-label="明るさ"><output id="brv"></output></div>
+        <div class="row"><span>コントラスト</span><input type="range" id="ct" min="-50" max="50" step="1" aria-label="コントラスト"><output id="ctv"></output></div>
+        <div class="row"><span>彩度</span><input type="range" id="sat" min="-50" max="50" step="1" aria-label="彩度"><output id="satv"></output></div>
+        <button class="link" id="adjreset" style="min-height:0;padding:4px 0 0">調整を元に戻す</button>
+      </details>
+      <span class="opts" id="capc" hidden></span>
+      <div class="pickc" style="margin-top:18px"><label for="capcolor">コピーライトの文字色</label><span class="cfield"><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></span></div>
+      <button id="export" hidden></button>
+      <p class="note" id="msg" aria-live="polite"></p>
+    </section>
+    <section class="pane" data-p="4">
+      <div class="grp" style="margin-top:0">作品ロゴ</div>
+      <div class="opts" id="logoside" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+      <p class="note" style="margin-top:8px">作品のタイトルロゴを、オモテかウラにプリントできます</p>
+      <div id="frontw">
+        <div class="sub">位置</div><div class="opts" id="logos" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <div class="sub">揃え</div><div class="opts" id="logoals" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <div class="row"><span id="logoYl">間隔</span><input type="range" id="logoY" min="0" max="100" step="1" aria-label="ロゴの上下位置"><output id="logoYv"></output></div>
+        <div class="row"><span>大きさ</span><input type="range" id="logoW" min="15" max="100" step="1" aria-label="ロゴの大きさ（写真の幅に対する%）"><output id="logoWv"></output></div>
+      </div>
+      <div id="backw">
+        <div class="sub">位置</div><div class="opts two" id="backposs"></div>
+        <div class="row" style="margin-top:16px"><span>首元から</span><input type="range" id="backY" min="1" max="30" step="0.5" aria-label="背面ロゴの上下位置（首元からの距離 cm）"><output id="backYv"></output></div>
+        <div class="row"><span>大きさ</span><input type="range" id="backW" min="5" max="35" step="0.5" aria-label="背面ロゴの幅（cm）"><output id="backWv"></output></div>
+      </div>
+      <div id="logocolw2"><div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+        <div class="pickc"><label for="logocolor">好きな色を指定</label><span class="cfield"><input type="color" class="swatch" id="logocolor" aria-label="ロゴの色を指定"><input class="in hex" id="logohex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="ロゴのカラーコード（#RRGGBB）"></span></div></div>
+    </section>
+    </div>
+    <div class="wiznav">
+      <div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>
+      <button class="btn" id="prev">戻る</button>
+      <button class="btn dark" id="next">次へ</button>
+    </div>
+  </aside>
+</main>
+
+</div>
+
+<dialog id="zdlg" class="zdlg"><div class="zbox">
+  <div class="zwrap" id="zwrap"><img id="zimg" alt="Tシャツの拡大表示"></div>
+  <div class="zbar"><button class="btn" id="zout" aria-label="縮小">−</button><output id="zlv">100%</output><button class="btn" id="zin" aria-label="拡大">＋</button><span class="zhint">ダブルクリック（ダブルタップ）でも拡大</span><button class="btn" id="zclose">閉じる</button></div>
+</div></dialog>
+<dialog id="mdlg" class="mdlg"><div class="dlg">
+  <img id="mimg" alt="着用イメージ">
+  <p class="note" id="mnote"></p>
+  <div class="btns"><button class="btn wide" id="mclose">閉じる</button></div>
+</div></dialog>
+
+<dialog id="dlg" class="odlg"><div class="dlg">
+  <div id="ordform">
+  <div class="ohead"><h2>ご注文内容の確認</h2><button class="oclose" id="close" aria-label="戻って修正する">戻って修正する</button></div>
+  <div class="ogrid">
+    <div class="oimgs" id="oimgs">
+      <figure><img id="outimg" alt="仕上がりイメージ（オモテ）"><figcaption>オモテ</figcaption></figure>
+      <figure id="outbackf" hidden><img id="outback" alt="仕上がりイメージ（ウラ）"><figcaption>ウラ</figcaption></figure>
+      <div class="othumbs" id="othumbs" hidden><button data-of="front" aria-pressed="true"><img id="othf" alt=""><span>オモテ</span></button><button data-of="back" aria-pressed="false"><img id="othb" alt=""><span>ウラ</span></button></div>
+    </div>
+    <div class="oside">
+      <dl class="osum" id="osum"></dl>
+      <div class="ofoot">
+        <div class="qty"><span>数量</span><button class="btn" id="qm" aria-label="1つ減らす">−</button><output id="qv">1</output><button class="btn" id="qp" aria-label="1つ増やす">＋</button></div>
+        <div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>
+        <button class="btn dark wide" id="order">カートに追加する</button>
+        <p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>
+        <details class="more"><summary>画像を保存する</summary>
+          <div class="pr"><img id="outprint" alt="入稿用のプリント部分（背景透明）" style="background:none"></div>
+          <p class="note" id="prinfo"></p>
+          <div class="btns"><button class="btn" id="dl">イメージを保存</button><button class="btn" id="dlp">入稿用を保存</button></div>
+        </details>
+        <p class="note" id="saveMsg" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div id="orddone" hidden>
+    <div class="odone">
+      <img id="doneimg" alt="">
+      <h2>カートに追加しました</h2>
+      <p class="note">デザインはご注文と一緒に保存されます。</p>
+      <div class="btns2"><a class="btn dark wide" href="{{ routes.cart_url }}" id="gocart">カートを見る</a><button class="btn wide" id="doneclose">続けてデザインする</button></div>
+    </div>
+  </div>
+</div></dialog>
+
+<nav class="sttnav" aria-label="ショップ">
+  <a href="{{ routes.root_url }}" title="SAMANSA Shop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">ショップ</span></a>
+  <a href="{{ routes.cart_url }}" title="カート"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h1.6l1.6 7.2h6.9L13.6 5H4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="13" r="1" fill="currentColor"/><circle cx="11.4" cy="13" r="1" fill="currentColor"/></svg><span class="lbl">カート</span><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
+</nav>
+
+</div>
+<script src="{{ 'stt-app.js' | asset_url }}" defer></script>
+{% schema %}
+{
+  "name": "Scene T Studio",
+  "tag": "div",
+  "settings": [
+    { "type": "product", "id": "product", "label": "注文用の商品", "info": "ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" }
+  ],
+  "presets": []
+}
+{% endschema %}
