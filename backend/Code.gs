@@ -29,6 +29,7 @@ function onOpen() {
     .addItem('自動処理をオンにする（5分ごと）', 'installTrigger')
     .addSeparator()
     .addItem('テスト用の注文を1件入れる', 'addTestOrder')
+    .addItem('テスト注文で作業指示書を確認する（メールなし）', 'previewWorkSheet')
     .addSeparator()
     .addItem('シートを初期設定する（新しいシートで1回だけ）', 'setupSheets')
     .addItem('見た目を整える', 'applyDesign')
@@ -307,7 +308,11 @@ function htmlPdf_(html, name) {
 
 /* ------------------------------------------------------------------ 通知 */
 
+// テスト確認用：true の間は通知メールを送らない
+let SKIP_NOTIFY_ = false;
+
 function notify_(cfg, order, stt, qty, sheetPdf, folder, invoicePdf) {
+  if (SKIP_NOTIFY_) return;
   const to = String(cfg['通知メール'] || '').trim();
   if (!to) return;
   const body = [
@@ -535,6 +540,15 @@ function addTestOrder() {
     'テスト注文（あとで消す）', 'Scene T Studio オーダーTシャツ', '半袖T・ブラック / L / なし', 'STT-SS-BK-L-N', 1, 4400, 600, 5000,
     STT_TAG + ', 受注生産', custom]);
   toast_('テスト用の注文 ' + no + ' を入れました。「いま処理する」で処理できます');
+}
+
+/** テスト注文を1件入れて、すぐ処理する（受注管理に1行・フォルダ・作業指示書・納品書ができる）。通知メールは送らない */
+function previewWorkSheet() {
+  SKIP_NOTIFY_ = true;
+  addTestOrder();
+  SpreadsheetApp.flush();
+  processPendingOrders();
+  toast_('テスト注文で作業指示書を作りました（メールは送っていません）。受注管理のいちばん下の行です');
 }
 
 /* ------------------------------------------------------------------ 共通 */
