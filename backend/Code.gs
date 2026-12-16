@@ -31,6 +31,7 @@ function onOpen() {
     .addItem('テスト用の注文を1件入れる', 'addTestOrder')
     .addSeparator()
     .addItem('シートを初期設定する（新しいシートで1回だけ）', 'setupSheets')
+    .addItem('見た目を整える', 'applyDesign')
     .addToUi();
 }
 
@@ -137,10 +138,11 @@ function processOrder_(book, cfg, no, g) {
   const memo = [order.note, stt.length < order.lines.length ? 'ほかの商品と同時注文' : ''].filter(Boolean).join(' / ');
   const m = book.getSheetByName(TAB.manage);
   m.appendRow([no, order.date, order.name, qty, summary, order.shipBy, '未着手',
-    link_(sheetPdf.getUrl()), link_(folder.getUrl()), link_(invoicePdf.getUrl()), '', memo]);
+    link_(sheetPdf.getUrl(), 'PDF'), link_(folder.getUrl(), 'フォルダ'), link_(invoicePdf.getUrl(), 'PDF'), '', memo]);
   const r = m.getLastRow();
-  m.getRange(r, 2).setNumberFormat('yyyy/mm/dd hh:mm');
-  m.getRange(r, 6).setNumberFormat('yyyy/mm/dd(ddd)');
+  m.getRange(r, 2).setNumberFormat('m/d H:mm');
+  m.getRange(r, 6).setNumberFormat('m/d(ddd)');
+  m.getRange(r, 7).setDataValidation(statusRule_());
 
   notify_(cfg, order, stt, qty, sheetPdf, folder, invoicePdf);
   return true;
@@ -185,53 +187,94 @@ function processCancellations_(book) {
 
 /* ------------------------------------------------------------------ PDF */
 
+/** 作業指示書：1枚＝1ページ。上から順に「ボディを用意 → オモテ → ウラ → チェック」。参考情報は最後に小さく */
 function workSheetHtml_(order, stt, cfg) {
   const showPrice = String(cfg['価格を作業指示書に載せる'] || '') === 'はい';
+  const img = (l, k) => l.files && l.files[k]
+    ? 'data:' + l.files[k].blob.getContentType() + ';base64,' + Utilities.base64Encode(l.files[k].blob.getBytes()) : '';
+  const fname = (l, k) => l.files && l.files[k] ? esc_(l.files[k].blob.getName()) : '';
+  const noPrice = s => String(s || '').replace(/（\+?¥[\d,]+）/g, '').trim();
   const pages = stt.map((l, i) => {
-    const rows = SHOW_KEYS.filter(k => l.props[k]).map(k => tr_(k, l.props[k])).join('');
-    const extra = Object.keys(l.props)
-      .filter(k => k.charAt(0) !== '_' && SHOW_KEYS.indexOf(k) < 0)
-      .map(k => tr_(k, l.props[k])).join('');
-    const img = k => l.files && l.files[k]
-      ? '<figure><img src="data:' + l.files[k].blob.getContentType() + ';base64,' + Utilities.base64Encode(l.files[k].blob.getBytes()) + '"><figcaption>' + (k.indexOf('オモテ') >= 0 ? 'オモテ' : 'ウラ') + '</figcaption></figure>'
-      : '';
-    const files = ['_入稿データ（オモテ）', '_入稿データ（ウラ）']
-      .filter(k => l.files && l.files[k]).map(k => esc_(l.files[k].blob.getName())).join('<br>');
+    // バリエーション「半袖T・ホワイト / M / オモテ」
+    const v = l.variant.split(/\s*\/\s*/);
+    const bc = (v[0] || '').split('・');
+    const body = bc[0] || '', color = bc[1] || '', size = v[1] || '';
+    // プリント「センター・幅 約28cm・首元から8cm・4:3」
+    const pr = String(l.props['プリント'] || '');
+    const w = (pr.match(/幅\s*約?\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const neck = (pr.match(/首元から\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const pos = pr.split('・')[0] || 'センター';
+    const ratio = pr.split('・').slice(-1)[0] || '';
+    const logoF = noPrice(l.props['作品ロゴ（オモテ）'] || (l.props['作品ロゴ'] && l.props['作品ロゴ'] !== 'なし' ? l.props['作品ロゴ'] : ''));
+    const logoB = noPrice(l.props['作品ロゴ（ウラ）']);
+    const bNeck = (logoB.match(/首元から\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const bW = (logoB.match(/幅\s*([\d.]+)\s*cm/) || [])[1] || '';
+    const bCol = logoB.split('・').slice(-1)[0] || '';
+    const mockF = img(l, '_完成イメージ（オモテ）'), printF = img(l, '_入稿データ（オモテ）');
+    const mockB = img(l, '_完成イメージ（ウラ）'), printB = img(l, '_入稿データ（ウラ）');
+    const tile = (k, val, big) => '<td class="tile' + (big ? ' big' : '') + '"><span>' + k + '</span><b>' + esc_(val || '—') + '</b></td>';
+    const num = (k, val, unit) => '<div class="num"><span>' + k + '</span><b>' + esc_(val || '—') + '<small>' + unit + '</small></b></div>';
+    const ref = [['作品', l.props['作品']], ['シーン', l.props['シーン']], ['色味', l.props['色味']], ['コピーライト', l.props['コピーライト']],
+      ['デザインID', l.props['_デザインID']], ['SKU', l.sku], ['お客様', order.name + ' 様'], ['受注', fmt_(order.date, 'yyyy/MM/dd HH:mm')]]
+      .concat(showPrice ? [['単価', yen_(l.price) + '（税込）']] : [])
+      .filter(r => r[1]);
+    let refHtml = '';
+    for (let j = 0; j < ref.length; j += 2) {
+      const c = r => r ? '<th>' + r[0] + '</th><td>' + esc_(r[1]) + '</td>' : '<th></th><td></td>';
+      refHtml += '<tr>' + c(ref[j]) + c(ref[j + 1]) + '</tr>';
+    }
     return '<section class="page">' +
-      '<header><div><p class="shop">' + esc_(cfg['店名'] || '') + '</p><h1>作業指示書</h1></div>' +
-      '<div class="no">' + esc_(order.no) + (stt.length > 1 ? '<span>' + (i + 1) + ' / ' + stt.length + '</span>' : '') + '</div></header>' +
-      '<table class="meta">' +
-        tr_('受注日時', fmt_(order.date, 'yyyy/MM/dd HH:mm')) +
-        tr_('出荷予定', fmt_(order.shipBy, 'yyyy/MM/dd（E）')) +
-        tr_('お客様名', order.name + ' 様') +
-      '</table>' +
-      '<div class="body"><div class="imgs">' + img('_完成イメージ（オモテ）') + img('_完成イメージ（ウラ）') + '</div>' +
-      '<div class="spec"><table>' +
-        tr_('ボディ・サイズ・ロゴ', l.variant) +
-        tr_('数量', l.qty + ' 枚') +
-        (showPrice ? tr_('単価', yen_(l.price) + '（税込）') : '') +
-        rows + extra +
-        tr_('デザインID', l.props['_デザインID'] || '') +
-        tr_('SKU', l.sku) +
-        tr_('入稿データ', files || '（なし）') +
-      '</table>' +
-      (order.note ? '<p class="note">注文メモ：' + esc_(order.note) + '</p>' : '') +
-      '<div class="checks"><span>□ プリント</span><span>□ 検品</span><span>□ 梱包</span><span>□ 発送</span></div>' +
-      '</div></div></section>';
+      '<header><div><p class="shop">' + esc_(cfg['店名'] || '') + '　作業指示書</p><p class="no">' + esc_(order.no) +
+        (stt.length > 1 ? '<span>' + (i + 1) + ' / ' + stt.length + ' 枚目</span>' : '') + '</p></div>' +
+        '<div class="due"><span>出荷予定</span><b>' + fmt_(order.shipBy, 'M/d（E）') + '</b></div></header>' +
+
+      '<h2><i>1</i>ボディを用意する</h2>' +
+      '<table class="tiles"><tr>' + tile('アイテム', body, true) + tile('カラー', color, true) + tile('サイズ', size, true) + tile('数量', l.qty + ' 枚', true) + '</tr></table>' +
+
+      '<h2><i>2</i>オモテにプリントする</h2>' +
+      '<table class="side"><tr><td class="pic">' + (mockF ? '<img src="' + mockF + '">' : '<div class="none">画像なし</div>') + '<p>仕上がり</p></td>' +
+      '<td class="spec">' +
+        '<div class="nums">' + num('プリント幅', w, 'cm') + num('首元から', neck, 'cm') + '</div>' +
+        '<p class="line">位置：<b>' + esc_(pos) + '</b>　比率：' + esc_(ratio) + '</p>' +
+        (logoF ? '<p class="line">作品ロゴ：' + esc_(logoF) + '<br><small>ロゴとコピーライトは入稿データに入っています</small></p>' : '<p class="line">作品ロゴ：なし<br><small>コピーライトは入稿データに入っています</small></p>') +
+        '<div class="file">' + (printF ? '<img src="' + printF + '">' : '') + '<p><span>入稿データ</span>' + (fname(l, '_入稿データ（オモテ）') || '（なし）') + '</p></div>' +
+      '</td></tr></table>' +
+
+      '<h2><i>3</i>ウラにプリントする</h2>' +
+      (logoB
+        ? '<table class="side"><tr><td class="pic small">' + (mockB ? '<img src="' + mockB + '">' : '') + '<p>仕上がり</p></td><td class="spec">' +
+            '<div class="nums">' + num('ロゴ幅', bW, 'cm') + num('首元から', bNeck, 'cm') + '</div>' +
+            '<p class="line">作品ロゴ・色：' + esc_(bCol) + '</p>' +
+            '<div class="file">' + (printB ? '<img src="' + printB + '">' : '') + '<p><span>入稿データ</span>' + (fname(l, '_入稿データ（ウラ）') || '（なし）') + '</p></div>' +
+          '</td></tr></table>'
+        : '<p class="nothing">ウラのプリントはありません</p>') +
+
+      (order.note ? '<p class="memo"><b>注文メモ</b>　' + esc_(order.note) + '</p>' : '') +
+
+      '<h2><i>4</i>チェック</h2>' +
+      '<table class="checks"><tr><td>□ プリント</td><td>□ 検品</td><td>□ 梱包</td><td>□ 発送</td><td class="who">担当</td></tr></table>' +
+
+      '<table class="ref">' + refHtml + '</table>' +
+      '</section>';
   }).join('');
   return '<html><head><meta charset="utf-8"><style>' +
-    'body{font-family:"Noto Sans JP",sans-serif;color:#111;margin:0}' +
-    '.page{padding:28px 34px;page-break-after:always}.page:last-child{page-break-after:auto}' +
-    'header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px}' +
-    'h1{font-size:22px;margin:0}.shop{font-size:10px;color:#666;margin:0 0 4px}' +
-    '.no{font-size:26px;font-weight:700}.no span{font-size:12px;font-weight:400;margin-left:10px;color:#666}' +
-    'table{border-collapse:collapse;width:100%;font-size:11px}th,td{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left;vertical-align:top}' +
-    'th{width:120px;color:#555;font-weight:500;white-space:nowrap}' +
-    '.meta{margin:10px 0 14px}.meta th{width:70px}' +
-    '.body{display:flex;gap:18px}.imgs{width:52%}.spec{width:48%}' +
-    'figure{margin:0 0 10px;text-align:center}figure img{width:100%;max-height:300px;object-fit:contain;border:1px solid #eee}' +
-    'figcaption{font-size:10px;color:#666}.note{font-size:11px;margin:10px 0 0;padding:6px 8px;background:#f5f3ef}' +
-    '.checks{margin-top:14px;display:flex;gap:16px;font-size:12px}' +
+    'body{font-family:"Noto Sans JP","Hiragino Sans",sans-serif;color:#111;margin:0;font-size:11px}' +
+    '.page{padding:14px 26px;page-break-after:always}.page:last-child{page-break-after:auto}' +
+    'header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #111;padding-bottom:10px}' +
+    '.shop{font-size:10px;color:#666;margin:0 0 2px}.no{font-size:30px;font-weight:700;margin:0;letter-spacing:.02em}.no span{font-size:13px;font-weight:500;margin-left:12px;color:#444}' +
+    '.due{background:#111;color:#fff;padding:8px 16px;text-align:center;border-radius:6px}.due span{display:block;font-size:10px;opacity:.75}.due b{font-size:22px}' +
+    'h2{font-size:14px;margin:12px 0 6px;display:flex;align-items:center;gap:8px}h2 i{font-style:normal;display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#111;color:#fff;font-size:12px}' +
+    'table{border-collapse:collapse;width:100%}' +
+    '.tiles td{border:2px solid #111;padding:6px 10px;width:25%}.tile span{display:block;font-size:10px;color:#666}.tile b{font-size:22px}' +
+    '.side td{vertical-align:top}.pic{width:46%;padding-right:16px;text-align:center}.pic img{width:100%;max-height:230px;object-fit:contain;border:1px solid #ddd;border-radius:4px}.pic.small img{max-height:130px}.pic p{margin:4px 0 0;font-size:10px;color:#666}' +
+    '.none{height:160px;line-height:160px;border:1px dashed #bbb;color:#999}' +
+    '.nums{display:flex;gap:10px}.num{flex:1;border:2px solid #111;border-radius:6px;padding:6px 10px}.num span{display:block;font-size:10px;color:#666}.num b{font-size:26px}.num small{font-size:13px;margin-left:2px}' +
+    '.line{margin:8px 0 0;font-size:12px;line-height:1.6}.line small{color:#666;font-size:10px}' +
+    '.file{margin-top:8px;display:flex;gap:10px;align-items:center;background:#f4f2ee;border-radius:6px;padding:8px}.file img{width:60px;height:60px;object-fit:contain;background:#fff}.file p{margin:0;font-size:11px;word-break:break-all}.file span{display:block;font-size:10px;color:#666}' +
+    '.nothing{margin:0;padding:10px 12px;background:#f4f2ee;border-radius:6px;font-size:12px;color:#444}' +
+    '.memo{margin:10px 0 0;padding:10px 12px;border:2px solid #c2410c;border-radius:6px;font-size:12px}.memo b{color:#c2410c}' +
+    '.checks td{border:1px solid #111;padding:9px 10px;font-size:14px;width:18%}.checks .who{width:28%;font-size:11px;color:#666;vertical-align:top}' +
+    '.ref{margin-top:10px;font-size:10px;color:#555}.ref th{text-align:left;font-weight:500;width:62px;padding:3px 0;color:#888;border-top:1px solid #eee}.ref td{padding:3px 0;border-top:1px solid #eee}' +
     '</style></head><body>' + pages + '</body></html>';
 }
 
@@ -299,6 +342,101 @@ function notify_(cfg, order, stt, qty, sheetPdf, folder, invoicePdf) {
     body: body,
     attachments: [sheetPdf.getBlob()]
   });
+}
+
+/* ------------------------------------------------------------------ 見た目 */
+
+const STATUS = [
+  ['未着手', '#eeeeee', '#555555'],
+  ['プリント中', '#fff1c2', '#7a5b00'],
+  ['プリント済', '#dce8fd', '#1a4fb3'],
+  ['発送済', '#dcf1e3', '#1e7a3c'],
+  ['キャンセル', '#fbe0de', '#b3261e']
+];
+function statusRule_() {
+  return SpreadsheetApp.newDataValidation().requireValueInList(STATUS.map(s => s[0]), true).setAllowInvalid(false).build();
+}
+
+/** 4つのタブの見た目を整える（何度実行してもよい） */
+function applyDesign() {
+  const book = book_();
+  const FONT = 'Noto Sans JP', INK = '#1f1f1f', LINE = '#e6e3dd', SUB = '#7a7a7a';
+  const solid = SpreadsheetApp.BorderStyle.SOLID;
+  const base = (sh, cols) => {
+    if (sh.getMaxColumns() > cols) sh.deleteColumns(cols + 1, sh.getMaxColumns() - cols);
+    const rows = sh.getMaxRows();
+    sh.getRange(1, 1, rows, cols).setFontFamily(FONT).setFontSize(10).setFontColor(INK).setVerticalAlignment('middle');
+    sh.getRange(1, 1, 1, cols).setBackground(INK).setFontColor('#ffffff').setFontWeight('bold').setBorder(false, false, false, false, false, false);
+    sh.setRowHeight(1, 36);
+    sh.setFrozenRows(1);
+    return rows;
+  };
+
+  // 受注管理
+  const m = book.getSheetByName(TAB.manage);
+  const mr = base(m, 12);
+  m.setHiddenGridlines(true);
+  m.setRowHeights(2, mr - 1, 44);
+  [92, 92, 120, 46, 230, 92, 104, 70, 76, 70, 84, 166].forEach((w, i) => m.setColumnWidth(i + 1, w));
+  const al = ['left', 'center', 'left', 'center', 'left', 'center', 'center', 'center', 'center', 'center', 'center', 'left'];
+  al.forEach((a, i) => m.getRange(1, i + 1, mr, 1).setHorizontalAlignment(a));
+  m.getRange(2, 1, mr - 1, 1).setFontWeight('bold');
+  m.getRange(2, 5, mr - 1, 1).setWrap(true);
+  m.getRange(2, 12, mr - 1, 1).setWrap(true).setFontSize(9).setFontColor(SUB);
+  m.getRange(2, 8, mr - 1, 3).setFontColor('#1a73e8').setFontLine('none');
+  m.getRange(2, 2, mr - 1, 1).setNumberFormat('m/d H:mm');
+  m.getRange(2, 6, mr - 1, 1).setNumberFormat('m/d(ddd)');
+  m.getRange(2, 11, mr - 1, 1).setNumberFormat('m/d');
+  m.getRange(2, 1, mr - 1, 12).setBorder(false, false, true, false, false, true, LINE, solid);
+  // 工程のプルダウンは注文がある行だけ
+  m.getRange(2, 7, mr - 1, 1).clearDataValidations();
+  const last = m.getLastRow();
+  if (last >= 2) m.getRange(2, 7, last - 1, 1).setDataValidation(statusRule_());
+  m.getRange(2, 11, mr - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(true).build());
+  const g = m.getRange(2, 7, mr - 1, 1);
+  const rowsAF = m.getRange(2, 1, mr - 1, 6), rowsHL = m.getRange(2, 8, mr - 1, 5);
+  const rules = STATUS.map(s => SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(s[0])
+    .setBackground(s[1]).setFontColor(s[2]).setBold(true).setRanges([g]).build());
+  rules.push(
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$G2="キャンセル"').setFontColor('#aaaaaa').setStrikethrough(true).setRanges([rowsAF, rowsHL]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=$G2="発送済"').setFontColor('#9a9a9a').setRanges([rowsAF, rowsHL]).build(),
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND($F2<>"",$F2<=TODAY()+1,$G2<>"発送済",$G2<>"キャンセル")').setFontColor('#c2410c').setBold(true).setRanges([m.getRange(2, 6, mr - 1, 1)]).build()
+  );
+  m.setConditionalFormatRules(rules);
+  m.setTabColor(INK);
+
+  // 受注明細（Flow が書き込む元データ）
+  const l = book.getSheetByName(TAB.lines);
+  const lr = base(l, 21);
+  l.setRowHeights(2, lr - 1, 28);
+  l.getRange(2, 1, lr - 1, 21).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  [80, 130, 110, 110, 170, 110, 80, 220, 90, 140, 200, 170, 130, 46, 70, 60, 70, 160, 360, 110, 120].forEach((w, i) => l.setColumnWidth(i + 1, w));
+  l.getRange(1, 20, lr, 2).setBackground(null);
+  l.getRange(1, 20, 1, 2).setBackground('#4a4a4a');
+  l.setTabColor('#9a9a9a');
+
+  // 設定
+  const st = book.getSheetByName(TAB.settings);
+  const sr = base(st, 3);
+  st.setHiddenGridlines(true);
+  st.setRowHeights(2, sr - 1, 34);
+  [200, 360, 500].forEach((w, i) => st.setColumnWidth(i + 1, w));
+  const used = Math.max(st.getLastRow(), 2);
+  st.getRange(2, 1, used - 1, 1).setFontWeight('bold');
+  st.getRange(2, 3, used - 1, 1).setWrap(true).setFontSize(9).setFontColor(SUB);
+  st.getRange(2, 1, used - 1, 3).setBorder(false, false, true, false, false, true, LINE, solid);
+  st.setTabColor('#c9a227');
+
+  // キャンセル記録
+  const c = book.getSheetByName(TAB.cancel);
+  const cr = base(c, 5);
+  c.setHiddenGridlines(true);
+  c.setRowHeights(2, cr - 1, 34);
+  [100, 140, 160, 150, 140].forEach((w, i) => c.setColumnWidth(i + 1, w));
+  c.getRange(2, 1, cr - 1, 5).setBorder(false, false, true, false, false, true, LINE, solid);
+  c.setTabColor('#b3261e');
+
+  toast_('見た目を整えました');
 }
 
 /* ------------------------------------------------------------------ 初期設定 */
@@ -388,6 +526,7 @@ function setupSheets() {
   const c = tab(TAB.cancel, 3);
   if (c.fresh) head(c.sh, ['注文番号', 'キャンセル日時', '理由', '注文ID', '反映'], [140, 140, 140, 140, 140]);
 
+  applyDesign();
   book.setActiveSheet(book.getSheetByName(TAB.manage));
   toast_('シートを用意しました。次に「自動処理をオンにする」を選んでください');
 }
@@ -400,9 +539,10 @@ function addTestOrder() {
   const no = '#TEST-' + fmt_(new Date(), 'MMddHHmm');
   const old = new Date(Date.now() - 60 * 60000);
   const sample = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-picks-curfew-6.jpg';
+  const mock = 'https://cdn.shopify.com/s/files/1/0987/6868/3372/files/stt-tees-short-white.png';
   const custom = ['作品: リッチーとの1日', 'シーン: おすすめ', 'プリント: センター・幅 約28cm・首元から8cm・4:3',
     '色味: カラー・濃さ85%', '作品ロゴ: なし', 'コピーライト: ©2012 FUZZY LOGIC PICTURES',
-    '_入稿データ（オモテ）: ' + sample, '_完成イメージ（オモテ）: ' + sample, '_デザインID: STT-TEST'].join(' || ');
+    '_入稿データ（オモテ）: ' + sample, '_完成イメージ（オモテ）: ' + mock, '_デザインID: STT-TEST'].join(' || ');
   sh.appendRow([no, old, 'test', 'テスト 太郎', 'test@example.com', '', '150-0002', '東京都渋谷区（テスト）', '通常配送',
     'テスト注文（あとで消す）', 'Scene T Studio オーダーTシャツ', '半袖T・ホワイト / M / なし', 'STT-SS-WH-M-N', 1, 4400, 600, 5000,
     STT_TAG + ', 受注生産', custom]);
@@ -485,7 +625,7 @@ function num_(v) {
   return isNaN(n) ? 0 : n;
 }
 
-function link_(url) { return '=HYPERLINK("' + url + '","開く")'; }
+function link_(url, label) { return '=HYPERLINK("' + url + '","' + (label || '開く') + '")'; }
 function fmt_(d, p) { return Utilities.formatDate(d, 'Asia/Tokyo', p).replace(/（(Sun|Mon|Tue|Wed|Thu|Fri|Sat)）/, (m, e) => '（' + { Sun: '日', Mon: '月', Tue: '火', Wed: '水', Thu: '木', Fri: '金', Sat: '土' }[e] + '）'); }
 function yen_(n) { return '¥' + Math.round(n).toLocaleString('ja-JP'); }
 function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
