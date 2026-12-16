@@ -408,6 +408,15 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (min-width:3400px) and (min-height:1800px){:root{--z:1.7}}
 /* phones: "start over" shows as an icon only, so it never runs under the FRONT/BACK switch */
 @media (max-width:600px){#tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#tosample svg{width:14px;height:14px}}
+/* step tabs read "1.ボディ" on one line */
+.stepnav button,.shell .stepnav button{min-height:0;padding:9px 0 2px;font-size:12px;line-height:1.3}
+.stepnav button b,.shell .stepnav button b{display:inline;font:inherit;letter-spacing:0;margin-right:1px}
+@media (max-width:900px){.shell .stepnav button{font-size:11.5px;padding-top:8px}}
+@media (max-width:380px){.shell .stepnav button{font-size:11px}}
+/* the option area scrolls up/down only: no sideways nudge (the check marks stick out a few px) */
+.panes{overflow-x:hidden;overscroll-behavior-x:none}
+@media (max-width:900px){.shell .panes{padding-left:4px;padding-right:8px}}
+html,body{overscroll-behavior-x:none}
 /* price + back + next on a single row (all screen sizes) */
 .shell .wiznav{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.3fr);align-items:center;column-gap:8px}
 .shell .wiznav .pricebar{grid-column:auto;margin:0 6px 0 0;gap:4px;white-space:nowrap}
