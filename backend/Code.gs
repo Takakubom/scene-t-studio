@@ -135,7 +135,9 @@ function processOrder_(book, cfg, no, g) {
     htmlPdf_(invoiceHtml_(order, cfg), no + '_納品書.pdf'));
 
   const qty = stt.reduce((s, l) => s + l.qty, 0);
-  const summary = stt.map(l => l.variant + ' ×' + l.qty + '（' + (l.props['作品'] || '') + '）').join('\n');
+  // 「半袖T・ホワイト / M / なし」→「半袖T・ホワイト / M」、ロゴありは「ロゴ：オモテ」のように何のことか分かる形に
+  const shortVariant = v => v.split(/\s*\/\s*/).map((x, j) => j === 2 ? (x === 'なし' ? '' : 'ロゴ：' + x) : x).filter(Boolean).join(' / ');
+  const summary = stt.map(l => shortVariant(l.variant) + ' ×' + l.qty + '（' + (l.props['作品'] || '') + '）').join('\n');
   const memo = [order.note, stt.length < order.lines.length ? 'ほかの商品と同時注文' : ''].filter(Boolean).join(' / ');
   const m = book.getSheetByName(TAB.manage);
   m.appendRow([no, order.date, order.name, qty, summary, order.shipBy, '未着手',
@@ -366,7 +368,7 @@ function applyDesign() {
   const al = ['left', 'center', 'left', 'center', 'left', 'center', 'center', 'center', 'center', 'center', 'center', 'left'];
   al.forEach((a, i) => m.getRange(1, i + 1, mr, 1).setHorizontalAlignment(a));
   m.getRange(2, 1, mr - 1, 1).setFontWeight('bold');
-  m.getRange(2, 5, mr - 1, 1).setWrap(true);
+  m.getRange(2, 5, mr - 1, 1).setWrap(true).setFontSize(9);
   m.getRange(2, 12, mr - 1, 1).setWrap(true).setFontSize(9).setFontColor(SUB);
   m.getRange(2, 8, mr - 1, 3).setFontColor('#1a73e8').setFontLine('none');
   m.getRange(2, 2, mr - 1, 1).setNumberFormat('m/d H:mm');
