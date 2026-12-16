@@ -125,7 +125,7 @@ window.STT={
 <div class="stt-root" {{ section.shopify_attributes }}>
 '''+mk+r'''
 </div>
-<script src="{{ 'stt-app.js' | asset_url }}" defer></script>
+<script src="{{ 'stt-app.js' | file_url }}" defer></script>
 {% schema %}
 {
   "name": "Scene T Studio",
@@ -159,7 +159,7 @@ layout=r'''{%- comment -%}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  {{ 'stt-app.css' | asset_url | stylesheet_tag }}
+  {{ 'stt-app.css' | file_url | stylesheet_tag }}
 </head>
 <body>
   {{ content_for_layout }}
