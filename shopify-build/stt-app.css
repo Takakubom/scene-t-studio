@@ -415,8 +415,8 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 /* no check-mark badge on the selected option (the white outline already shows it) */
 .opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:none!important;display:none!important}
 /* phones: a slightly taller T-shirt box */
-@media (max-width:900px){.shell .stage{width:min(100%,48dvh)}}
-@media (max-width:900px) and (max-height:700px){.shell .stage{width:min(100%,41dvh)}}
+@media (max-width:900px){.shell .stage{width:min(100%,45dvh)}}
+@media (max-width:900px) and (max-height:700px){.shell .stage{width:min(100%,38.5dvh)}}
 /* phones: the film behind the studio is brighter and clearer (lighter veil, lighter tint, light blur) */
 @media (max-width:900px){.veil{background:rgba(0,0,0,.26)}.shell{background:rgba(10,10,10,.33);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}}
 /* step tabs read "1.ボディ" on one line */
@@ -429,7 +429,7 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (max-width:900px){.shell .panes{padding-left:4px;padding-right:8px}}
 html,body{overscroll-behavior-x:none}
 /* price + back + next on a single row (all screen sizes) */
-.shell .wiznav{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.3fr);align-items:center;column-gap:8px}
+.shell .wiznav{grid-template-columns:auto minmax(0,.62fr) minmax(0,1.45fr);align-items:center;column-gap:8px}
 .shell .wiznav .pricebar{grid-column:auto;margin:0 6px 0 0;gap:4px;white-space:nowrap}
 .shell .wiznav .pricebar{display:grid;grid-template-columns:auto auto;align-items:baseline;row-gap:0}
 .shell .wiznav .pricebar b{line-height:1.05}
