@@ -17,7 +17,7 @@ css+='''
 .sttnav{position:fixed;top:18px;right:18px;z-index:80;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);transform:scale(.85);transform-origin:top right}
 .sttnav a{display:flex;align-items:center;gap:6px;color:#e8e6e2;text-decoration:none;font:600 12px/1 "Noto Sans JP",Inter,sans-serif;padding:7px 12px;border-radius:999px}
 .sttnav a:hover{background:rgba(255,255,255,.1)}
-.sttnav svg{width:14px;height:14px}
+.sttnav svg{width:14px;height:14px}.sttnav svg.cart{width:18px;height:18px}
 .sttnav .cc{min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
 .sttnav .cc:empty{display:none}
 @media (max-width:900px){.sttnav{top:12px;right:12px;transform:scale(.88)}.sttnav .lbl{display:none}.sttnav a{padding:6px 9px}}
@@ -39,7 +39,7 @@ mk=one(mk,'<p class="note" style="margin:8px 0 0;text-align:center">※価格は
 mk+='''
 <nav class="sttnav" aria-label="ショップ">
   <a href="{{ routes.root_url }}" title="SAMANSA Shop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">ショップ</span></a>
-  <a href="{{ routes.cart_url }}" title="カート"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h1.6l1.6 7.2h6.9L13.6 5H4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="13" r="1" fill="currentColor"/><circle cx="11.4" cy="13" r="1" fill="currentColor"/></svg><span class="lbl">カート</span><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
+  <a href="{{ routes.cart_url }}" title="カート"><svg class="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="lbl">カート</span><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
 </nav>
 '''
 # ---- JP only: no JP/EN switch on the shop (always Japanese)
