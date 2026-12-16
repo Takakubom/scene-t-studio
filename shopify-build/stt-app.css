@@ -415,8 +415,8 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 /* no check-mark badge on the selected option (the white outline already shows it) */
 .opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:none!important;display:none!important}
 /* phones: a slightly taller T-shirt box */
-@media (max-width:900px){.shell .stage{width:min(100%,50.6dvh)}}
-@media (max-width:900px) and (max-height:700px){.shell .stage{width:min(100%,42.9dvh)}}
+@media (max-width:900px){.shell .stage{width:min(100%,48dvh)}}
+@media (max-width:900px) and (max-height:700px){.shell .stage{width:min(100%,41dvh)}}
 /* phones: the film behind the studio is brighter and clearer (lighter veil, lighter tint, light blur) */
 @media (max-width:900px){.veil{background:rgba(0,0,0,.26)}.shell{background:rgba(10,10,10,.33);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}}
 /* step tabs read "1.ボディ" on one line */
