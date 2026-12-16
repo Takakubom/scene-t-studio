@@ -408,6 +408,9 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (min-width:3400px) and (min-height:1800px){:root{--z:1.7}}
 /* phones: "start over" shows as an icon only, so it never runs under the FRONT/BACK switch */
 @media (max-width:600px){#tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#tosample svg{width:14px;height:14px}}
+/* phones: a slightly taller T-shirt box */
+@media (max-width:900px){.shell .stage{width:min(100%,46dvh)}}
+@media (max-width:900px) and (max-height:700px){.shell .stage{width:min(100%,39dvh)}}
 /* phones: the film behind the studio is brighter and clearer (lighter veil, lighter tint, light blur) */
 @media (max-width:900px){.veil{background:rgba(0,0,0,.18)}.shell{background:rgba(10,10,10,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}}
 /* step tabs read "1.ボディ" on one line */
@@ -422,7 +425,8 @@ html,body{overscroll-behavior-x:none}
 /* price + back + next on a single row (all screen sizes) */
 .shell .wiznav{grid-template-columns:auto minmax(0,.8fr) minmax(0,1.3fr);align-items:center;column-gap:8px}
 .shell .wiznav .pricebar{grid-column:auto;margin:0 6px 0 0;gap:4px;white-space:nowrap}
-.shell .wiznav .pricebar>span{display:none}
+.shell .wiznav .pricebar{display:grid;grid-template-columns:auto auto;align-items:baseline;row-gap:3px}
+.shell .wiznav .pricebar>span{grid-column:1/-1;font-size:9px;line-height:1;letter-spacing:.04em;color:var(--mute)}
 .shell .wiznav .pricebar b{margin-left:0;font-size:19px}
 .shell .wiznav .pricebar small{font-size:10px}
 .shell .wiznav .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
