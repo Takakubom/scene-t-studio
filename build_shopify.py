@@ -116,8 +116,7 @@ window.STT={
   "tag": "div",
   "settings": [
     { "type": "product", "id": "product", "label": "注文用の商品", "info": "ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" }
-  ],
-  "presets": []
+  ]
 }
 {% endschema %}
 '''
