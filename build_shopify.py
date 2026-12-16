@@ -13,13 +13,14 @@ js=body[body.index('\n<script>\n{')+len('\n<script>\n'):body.rindex('</script>')
 # ---- CSS additions
 css+='''
 /* ---- Shopify: shop / cart links (top right, left of the JP/EN switch) ---- */
-.sttnav{position:fixed;top:18px;right:118px;z-index:80;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);transform:scale(.85);transform-origin:top right}
+.langsw{display:none!important}
+.sttnav{position:fixed;top:18px;right:18px;z-index:80;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);transform:scale(.85);transform-origin:top right}
 .sttnav a{display:flex;align-items:center;gap:6px;color:#e8e6e2;text-decoration:none;font:600 12px/1 "Noto Sans JP",Inter,sans-serif;padding:7px 12px;border-radius:999px}
 .sttnav a:hover{background:rgba(255,255,255,.1)}
 .sttnav svg{width:14px;height:14px}
 .sttnav .cc{min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
 .sttnav .cc:empty{display:none}
-@media (max-width:900px){.sttnav{top:12px;right:92px;transform:scale(.88)}.sttnav .lbl{display:none}.sttnav a{padding:6px 9px}}
+@media (max-width:900px){.sttnav{top:12px;right:12px;transform:scale(.88)}.sttnav .lbl{display:none}.sttnav a{padding:6px 9px}}
 .shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
 .odlg .shipnote{margin:-6px 0 12px}
 .policy{font-size:11px!important;line-height:1.6;text-align:center;margin:6px 0 0!important}
@@ -41,6 +42,8 @@ mk+='''
   <a href="{{ routes.cart_url }}" title="カート"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h1.6l1.6 7.2h6.9L13.6 5H4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="13" r="1" fill="currentColor"/><circle cx="11.4" cy="13" r="1" fill="currentColor"/></svg><span class="lbl">カート</span><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
 </nav>
 '''
+# ---- JP only: no JP/EN switch on the shop (always Japanese)
+js_lang_fix=True
 # ---- JS: assets
 js='const STTA=p=>((window.STT&&STT.base)||"")+"stt-"+p.replace(/\\//g,"-");\n'+js
 js=re.sub(r"'(tees/[^'?]+)(\?v=\d+)?'",r"STTA('\1')",js)
@@ -131,6 +134,7 @@ sttCount();""")
 js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax", "※価格はすべて税込です": "* All prices include tax", "ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。": "Each item is printed to order, so we can’t accept returns, exchanges or cancellations for change of mind (defective items excepted).", "（税込）": " (incl. tax)", "デザインはご注文と一緒に保存されます。": "Your design is saved with your order.", "カートを見る": "View cart", "続けてデザインする": "Keep designing", "ショップ": "Shop", "カート": "Cart", "カートに追加しています…": "Adding to cart…", "ただいま準備中です。もうしばらくお待ちください。": "Coming soon. Please check back shortly.", "カートに追加できませんでした（": "Couldn’t add to cart (", "）。時間をおいてもう一度お試しください。": "). Please try again in a moment."')
 # langsw: hide the shop nav labels from translation? (translated via dictionary)
 open(f'{OUT}/stt-app.css','w').write(css)
+js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
 open(f'{OUT}/stt-app.js','w').write(js)
 section=r'''{%- comment -%}
   Scene T Studio（映画のワンシーンでTシャツを作る特設ページ）
