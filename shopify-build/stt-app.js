@@ -415,9 +415,20 @@ function setZoom(i,cx=.5,cy=.5){const w=$('#zwrap'),im=$('#zimg');
   zi=clamp(i,0,ZL.length-1);im.style.width=Math.floor(Math.min(w.clientWidth,w.clientHeight)*ZL[zi])+'px';$('#zlv').textContent=Math.round(ZL[zi]*100)+'%';
   $('#zout').disabled=zi===0;$('#zin').disabled=zi===ZL.length-1;
   w.scrollLeft=ox*w.scrollWidth-w.clientWidth*cx;w.scrollTop=oy*w.scrollHeight-w.clientHeight*cy}
-async function openZoom(){await document.fonts.ready;const c=await mockCanvas(4);$('#zimg').src=c.toDataURL('image/jpeg',.92);
+async function openZoom(){if($('#zdlg').open)return;await document.fonts.ready;const c=await mockCanvas(4);$('#zimg').src=c.toDataURL('image/jpeg',.92);
   $('#zdlg').style.background=mockBg();$('#zdlg').showModal();zi=0;setZoom(0)}
 $('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
+/* phones: hold the T-shirt box and pull it down to open the large view (same as the magnifier button) */
+(()=>{const v=document.querySelector('.view'),st=$('#stage');if(!v||!st)return;
+ const mq=matchMedia('(max-width:900px)');let s=null;
+ const reset=()=>{st.style.transition='transform .25s cubic-bezier(.2,.7,.2,1)';st.style.transform='';setTimeout(()=>{st.style.transition=''},260)};
+ v.addEventListener('touchstart',e=>{s=null;if(!mq.matches||e.touches.length!==1||e.target.closest('#print,button,.sidesw,.hbtns'))return;const t=e.touches[0];s={x:t.clientX,y:t.clientY,on:false,d:0}},{passive:true});
+ v.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(!s.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){s=null;return}if(dy>8&&dy>Math.abs(dx))s.on=true;else return}
+  e.preventDefault();s.d=Math.max(0,dy);st.style.transition='';st.style.transform='translateY('+Math.min(s.d*.45,70)+'px) scale('+(1+Math.min(s.d,160)/1600)+')'},{passive:false});
+ v.addEventListener('touchend',()=>{if(!s)return;const go=s.on&&s.d>70;s=null;reset();if(go)openZoom()});
+ v.addEventListener('touchcancel',()=>{s=null;reset()});
+})();
 $('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);
 $('#zimg').addEventListener('dblclick',e=>{const w=$('#zwrap').getBoundingClientRect();setZoom(zi===0?2:0,(e.clientX-w.left)/w.width,(e.clientY-w.top)/w.height)});
 $('#zclose').onclick=()=>$('#zdlg').close();
