@@ -21,6 +21,7 @@ css+='''
 .sttnav .cc{position:absolute;top:-2px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
 .sttnav .cc:empty{display:none}
 @media (max-width:900px){.sttnav{top:14px;right:14px}}
+.sidesw button{font-family:Inter,"Noto Sans JP",sans-serif;letter-spacing:.08em;font-size:11px;font-weight:600}
 .shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
 .odlg .shipnote{margin:-6px 0 12px}
 .policy{font-size:11px!important;line-height:1.6;text-align:center;margin:6px 0 0!important}
@@ -36,6 +37,7 @@ mk=one(mk,'<div class="pricebar"><span>合計</span><b id="pricev"></b><small>�
 mk=one(mk,'<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>','<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>\n        <p class="shipnote" id="shipv2"></p>')
 mk=one(mk,'※全て税抜表示です','※価格はすべて税込です',2)
 mk=one(mk,'<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>','<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>\n        <p class="note policy">ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。</p>')
+mk=one(mk,'<button data-side="front">オモテ</button><button data-side="back">ウラ</button>','<button data-side="front">FRONT</button><button data-side="back">BACK</button>')
 mk+='''
 <nav class="sttnav" aria-label="カート">
   <a href="{{ routes.cart_url }}" title="カート" aria-label="カート"><svg class="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
@@ -134,6 +136,7 @@ js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax",
 # langsw: hide the shop nav labels from translation? (translated via dictionary)
 open(f'{OUT}/stt-app.css','w').write(css)
 js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
+js=one(js,"$('#zdlg').showModal();","$('#zdlg').style.background=mockBg();$('#zdlg').showModal();")
 open(f'{OUT}/stt-app.js','w').write(js)
 section=r'''{%- comment -%}
   Scene T Studio（映画のワンシーンでTシャツを作る特設ページ）

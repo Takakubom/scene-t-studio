@@ -414,7 +414,7 @@ function setZoom(i,cx=.5,cy=.5){const w=$('#zwrap'),im=$('#zimg');
   $('#zout').disabled=zi===0;$('#zin').disabled=zi===ZL.length-1;
   w.scrollLeft=ox*w.scrollWidth-w.clientWidth*cx;w.scrollTop=oy*w.scrollHeight-w.clientHeight*cy}
 async function openZoom(){await document.fonts.ready;const c=await mockCanvas(4);$('#zimg').src=c.toDataURL('image/jpeg',.92);
-  $('#zdlg').showModal();zi=0;setZoom(0)}
+  $('#zdlg').style.background=mockBg();$('#zdlg').showModal();zi=0;setZoom(0)}
 $('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
 $('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);
 $('#zimg').addEventListener('dblclick',e=>{const w=$('#zwrap').getBoundingClientRect();setZoom(zi===0?2:0,(e.clientX-w.left)/w.width,(e.clientY-w.top)/w.height)});
