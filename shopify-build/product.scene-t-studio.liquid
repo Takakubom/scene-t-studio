@@ -1,0 +1,20 @@
+{%- comment -%}
+  Scene T Studio の注文用商品（scene-t-studio-order-tee）専用。
+  デザインなしでカートに入れられないよう、商品ページは Scene T Studio へ転送する。
+{%- endcomment -%}
+{%- layout none -%}
+{%- assign stt_dest = pages['scene-t-studio'].url | default: routes.root_url -%}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0;url={{ stt_dest }}">
+  <link rel="canonical" href="{{ shop.url }}{{ stt_dest }}">
+  <title>Scene T Studio — {{ shop.name }}</title>
+  <script>location.replace({{ stt_dest | json }});</script>
+</head>
+<body>
+  <p><a href="{{ stt_dest }}">Scene T Studio でデザインする</a></p>
+</body>
+</html>

@@ -22,10 +22,11 @@ css+='''
 @media (max-width:900px){.sttnav{top:12px;right:92px;transform:scale(.88)}.sttnav .lbl{display:none}.sttnav a{padding:6px 9px}}
 .shipnote{grid-column:1/-1;margin:-4px 0 6px;text-align:right;font-size:11px;line-height:1.5;color:var(--mute)}.shipnote b{display:block;font-weight:600;color:var(--ink);font-size:12px}
 .odlg .shipnote{margin:-6px 0 12px}
+.policy{font-size:11px!important;line-height:1.6;text-align:center;margin:6px 0 0!important}
 .odone .btns2{display:grid;gap:10px;margin-top:18px}.odone .btns2 .btn{margin:0;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 '''
 # ---- markup
-mk=one(mk,'src="brand/samansa.svg"','src="{{ \'stt-brand-samansa.svg\' | asset_url }}"')
+mk=one(mk,'src="brand/samansa.svg"','src="{{ \'stt-brand-samansa.svg\' | file_url }}"')
 mk=one(mk,'''      <p class="note">デモのため、実際のカートや決済には反映されません。</p>
       <button class="btn dark wide" id="doneclose">閉じる</button>''','''      <p class="note">デザインはご注文と一緒に保存されます。</p>
       <div class="btns2"><a class="btn dark wide" href="{{ routes.cart_url }}" id="gocart">カートを見る</a><button class="btn wide" id="doneclose">続けてデザインする</button></div>''')
@@ -33,6 +34,7 @@ mk=one(mk,'<small>税抜</small>','<small>税込</small>',2)
 mk=one(mk,'<div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>','<div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>\n      <p class="shipnote" id="shipv"></p>')
 mk=one(mk,'<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>','<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>\n        <p class="shipnote" id="shipv2"></p>')
 mk=one(mk,'※全て税抜表示です','※価格はすべて税込です',2)
+mk=one(mk,'<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>','<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>\n        <p class="note policy">ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。</p>')
 mk+='''
 <nav class="sttnav" aria-label="ショップ">
   <a href="{{ routes.root_url }}" title="SAMANSA Shop"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">ショップ</span></a>
@@ -100,7 +102,7 @@ $('#order').onclick=async()=>{
   finally{b.disabled=false;b.textContent=t0}};
 sttCount();""")
 # ---- i18n entries
-js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax", "※価格はすべて税込です": "* All prices include tax", "（税込）": " (incl. tax)", "デザインはご注文と一緒に保存されます。": "Your design is saved with your order.", "カートを見る": "View cart", "続けてデザインする": "Keep designing", "ショップ": "Shop", "カート": "Cart", "カートに追加しています…": "Adding to cart…", "ただいま準備中です。もうしばらくお待ちください。": "Coming soon. Please check back shortly.", "カートに追加できませんでした（": "Couldn’t add to cart (", "）。時間をおいてもう一度お試しください。": "). Please try again in a moment."')
+js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax", "※価格はすべて税込です": "* All prices include tax", "ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。": "Each item is printed to order, so we can’t accept returns, exchanges or cancellations for change of mind (defective items excepted).", "（税込）": " (incl. tax)", "デザインはご注文と一緒に保存されます。": "Your design is saved with your order.", "カートを見る": "View cart", "続けてデザインする": "Keep designing", "ショップ": "Shop", "カート": "Cart", "カートに追加しています…": "Adding to cart…", "ただいま準備中です。もうしばらくお待ちください。": "Coming soon. Please check back shortly.", "カートに追加できませんでした（": "Couldn’t add to cart (", "）。時間をおいてもう一度お試しください。": "). Please try again in a moment."')
 # langsw: hide the shop nav labels from translation? (translated via dictionary)
 open(f'{OUT}/stt-app.css','w').write(css)
 open(f'{OUT}/stt-app.js','w').write(js)
@@ -114,7 +116,7 @@ section=r'''{%- comment -%}
 {%- assign p = section.settings.product -%}
 <script>
 window.STT={
-  base:{{ 'stt-app.js' | asset_url | split: 'stt-app.js' | first | json }},
+  base:{{ 'stt-brand-samansa.svg' | file_url | split: 'stt-brand-samansa.svg' | first | json }},
   root:{{ routes.root_url | append: '/' | replace: '//', '/' | json }},
   ship:{days:{{ section.settings.ship_days | default: 0 }},cutoff:{{ section.settings.ship_cutoff | default: 12 }}},
   variants:{ {%- if p -%}{%- for v in p.variants -%}{{ v.option1 | append: '|' | append: v.option2 | append: '|' | append: v.option3 | json }}:{id:{{ v.id }},price:{{ v.price | divided_by: 100 }},ok:{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endif -%} }

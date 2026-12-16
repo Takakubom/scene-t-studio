@@ -8,7 +8,7 @@
 {%- assign p = section.settings.product -%}
 <script>
 window.STT={
-  base:{{ 'stt-app.js' | asset_url | split: 'stt-app.js' | first | json }},
+  base:{{ 'stt-brand-samansa.svg' | file_url | split: 'stt-brand-samansa.svg' | first | json }},
   root:{{ routes.root_url | append: '/' | replace: '//', '/' | json }},
   ship:{days:{{ section.settings.ship_days | default: 0 }},cutoff:{{ section.settings.ship_cutoff | default: 12 }}},
   variants:{ {%- if p -%}{%- for v in p.variants -%}{{ v.option1 | append: '|' | append: v.option2 | append: '|' | append: v.option3 | json }}:{id:{{ v.id }},price:{{ v.price | divided_by: 100 }},ok:{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endif -%} }
@@ -19,7 +19,7 @@ window.STT={
 <section class="fv" id="fv" aria-label="Scene T Studio">
   <div class="fv-stage" id="fvstage"><canvas id="fvgl"></canvas></div>
   <div class="fv-shade"></div>
-  <div class="fv-brand"><h1 class="fv-logo" aria-label="Scene T Studio"><span class="ly-frost" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-over" aria-hidden="true">Scene T Studio</span><span class="ly-line" aria-hidden="true">Scene T Studio</span></h1><p class="fv-by">presented by<img src="{{ 'stt-brand-samansa.svg' | asset_url }}" alt="SAMANSA"></p></div>
+  <div class="fv-brand"><h1 class="fv-logo" aria-label="Scene T Studio"><span class="ly-frost" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-soft" aria-hidden="true">Scene T Studio</span><span class="ly-over" aria-hidden="true">Scene T Studio</span><span class="ly-line" aria-hidden="true">Scene T Studio</span></h1><p class="fv-by">presented by<img src="{{ 'stt-brand-samansa.svg' | file_url }}" alt="SAMANSA"></p></div>
   <button class="fv-down" id="fvdown" aria-label="はじめる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div class="fv-panel">
     <h2 class="fv-msg">映画のワンシーンを、Tシャツに。</h2>
@@ -178,6 +178,7 @@ window.STT={
         <p class="shipnote" id="shipv2"></p>
         <button class="btn dark wide" id="order">カートに追加する</button>
         <p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>
+        <p class="note policy">ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。</p>
         <details class="more"><summary>画像を保存する</summary>
           <div class="pr"><img id="outprint" alt="入稿用のプリント部分（背景透明）" style="background:none"></div>
           <p class="note" id="prinfo"></p>

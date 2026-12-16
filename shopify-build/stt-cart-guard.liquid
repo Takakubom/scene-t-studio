@@ -1,0 +1,35 @@
+{%- comment -%}
+  Scene T Studio：デザイン（_デザインID）のない注文用Tシャツをカートから外す。
+  商品ページを経由せずにカートへ入った場合の保険。
+{%- endcomment -%}
+{%- liquid
+  assign stt_bad = ''
+  for item in cart.items
+    if item.product.handle == 'scene-t-studio-order-tee'
+      if item.properties['_デザインID'] == blank
+        assign stt_bad = stt_bad | append: item.key | append: ','
+      endif
+    endif
+  endfor
+-%}
+{%- if stt_bad != blank -%}
+  <p class="stt-cart-guard" role="status" style="margin:0 0 16px;padding:12px 14px;border-radius:8px;background:#f4f2ee;font-size:13px;line-height:1.6">
+    デザインが登録されていない Scene T Studio の商品をカートから外しています。<a href="{{ pages['scene-t-studio'].url | default: routes.root_url }}">Scene T Studio</a> でデザインしてからカートに追加してください。
+  </p>
+  <script>
+    (function () {
+      var keys = {{ stt_bad | split: ',' | json }};
+      var url = {{ routes.cart_change_url | append: '.js' | json }};
+      var flag = 'stt-cart-guard';
+      try { if (sessionStorage.getItem(flag) === '{{ stt_bad }}') return; sessionStorage.setItem(flag, '{{ stt_bad }}'); } catch (e) {}
+      var chain = Promise.resolve();
+      keys.forEach(function (k) {
+        if (!k) return;
+        chain = chain.then(function () {
+          return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ id: k, quantity: 0 }) });
+        });
+      });
+      chain.then(function () { location.reload(); });
+    })();
+  </script>
+{%- endif -%}
