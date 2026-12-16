@@ -210,14 +210,14 @@ function workSheetHtml_(order, stt, cfg) {
     const row = (k, val) => '<tr><th>' + k + '</th><td colspan="3">' + val + '</td></tr>';
     const info =
       '<tr><th>注文番号</th><td><b>' + esc_(order.no) + '</b>' + (stt.length > 1 ? '（' + (i + 1) + ' / ' + stt.length + ' 枚目）' : '') + '</td>' +
-      '<th>出荷予定</th><td><b>' + fmt_(order.shipBy, 'yyyy/MM/dd（E）') + '</b></td></tr>' +
-      row('ボディ', '<b>' + esc_(bc[0] || '') + '・' + esc_(bc[1] || '') + '・' + esc_(v[1] || '') + 'サイズ</b>　×' + l.qty + '枚') +
-      row('作品', esc_(l.props['作品'] || '') + (l.props['コピーライト'] ? '　<span class="g">' + esc_(l.props['コピーライト']) + '</span>' : '')) +
+      '<th>出荷予定</th><td><b class="r">' + fmt_(order.shipBy, 'yyyy/MM/dd（E）') + '</b></td></tr>' +
+      row('ボディ', '<b>' + esc_(bc[0] || '') + '・' + esc_(bc[1] || '') + '・' + esc_(v[1] || '') + 'サイズ　×' + l.qty + '枚</b>') +
+      row('作品', '<b>' + esc_(l.props['作品'] || '') + '</b>' + (l.props['コピーライト'] ? '　<span class="g">' + esc_(l.props['コピーライト']) + '</span>' : '')) +
       row('色味', esc_(l.props['色味'] || '')) +
       row('入稿データ', [fp && 'オモテ：' + esc_(fp.getName()), bp && 'ウラ：' + esc_(bp.getName())].filter(Boolean).join('<br>') || '—') +
       row('お客様', esc_(order.name) + ' 様　<span class="g">受注 ' + fmt_(order.date, 'yyyy/MM/dd HH:mm') + '　' + esc_(l.props['_デザインID'] || '') + '</span>') +
       (showPrice ? row('単価', yen_(l.price) + '（税込）') : '') +
-      (order.note ? row('注文メモ', '<b class="r">' + esc_(order.note) + '</b>') : '');
+      (order.note ? row('注文メモ', esc_(order.note)) : '');
     const front = '<td><p class="side">オモテ</p>' + (imgF ? '<img src="' + imgF + '">' : '<div class="none"></div>') +
       '<p class="red">①オモテ<br>サイズ：W' + esc_(fw) + 'cm・' + esc_(pos) + '<br>首元から：↓' + esc_(fn) + 'cm' +
       (logoF ? '<br>作品ロゴ：' + esc_(logoF) : '') + '</p></td>';
