@@ -40,6 +40,7 @@ const FINS=[{id:'color',name:'カラー'},{id:'mono',name:'モノクロ'}];
    (picks = seconds of the 4 recommended stills, bundled as picks/<id>-<n>.jpg; null = a still supplied by SAMANSA, not from the trailer): c = copyright line (fixed per work; '' = not registered yet → nothing printed), col = text colour, v = bundled trailer */
 const WORKS=[
   {id:'curfew',t:'リッチーとの1日',o:'Curfew',c:'©2012 FUZZY LOGIC PICTURES',v:STTA('trailers/curfew.mp4'),picks:[null,null,null,null,null,null]},
+  {id:'strange',t:'ストレンジ',o:'Strange',c:"© Short film 'STRANGE' production committee  ©Yuruco Tsuyuki / LEED Publishing Co.,Ltd",v:STTA('trailers/strange.mp4'),picks:[null,null,null,null,null,null],lock:true},
   {id:'sandwitch',t:'もう一度ここで',o:'The Second Time Around',c:'© Jack Howard',v:STTA('trailers/sandwitch.mp4'),picks:[null,null,null,null,null,null]},
   {id:'stilldark',t:'still dark',c:'©2019 Yusuke Takahashi',v:STTA('trailers/stilldark.mp4'),picks:[null,null,null,null,null,null]}
 ];
@@ -75,7 +76,9 @@ const hist={list:[],i:-1,busy:false,t:0,
     if(typeof setBg==='function')setBg();render();this.busy=false;this.ui()},
   ui(){const u=document.getElementById('undo'),r=document.getElementById('redo');if(!u)return;u.disabled=this.i<=0;r.disabled=this.i>=this.list.length-1}
 };
-const ratio=()=>RATIOS.find(r=>r.id===P.ratio);
+/* rights holder's terms for some works (lock:true): the whole frame at its own ratio (no crop, zoom or shift), full colour only (no finish or colour adjustments); print width and position stay free */
+const LOCK=()=>{const w=work();return !!(w&&w.lock)};
+const ratio=()=>{if(LOCK()){const sc=scenes[sel];return {id:'nat',name:'元の比率（全体）',r:sc?sc.cv.width/sc.cv.height:1600/844}}return RATIOS.find(r=>r.id===P.ratio)};
 /* stage px: the torso is ~283px wide (身幅52cm・Mサイズ換算). Collar seam at centre front sits at y130;
    the print's top is P.neck cm below it (standard 8cm) and its bottom stays above y492 (≈4cm over the hem) */
 /* garment specs (cm): 身丈・身幅・肩幅・袖丈 per item & size — United Athle 5300 (short) / 4511 (long) */
@@ -125,6 +128,7 @@ function bars(cv){
   return {x:l,y:t,w:r-l+1,h:b-t+1};
 }
 function cropRect(sc){
+  if(LOCK()){const f={x:0,y:0,w:sc.cv.width,h:sc.cv.height};return {...f,a:f}}
   const R=ratio().r,a=sc.rect;
   let w0,h0;if(a.w/a.h>R){h0=a.h;w0=h0*R}else{w0=a.w;h0=w0/R}
   const w=w0*100/P.zoom,h=h0*100/P.zoom;
@@ -215,7 +219,20 @@ const vp=(b,l)=>{const v=STTV[b+'|M|'+l];return v?v.price:NaN};
 const PRICE=(()=>{const d={base:4400,black:550,long:1100,back:1650,backBlack:2200,logo:1100},b=vp('半袖T・ホワイト','なし');if(!(b>0))return d;
   const r={base:b,black:vp('半袖T・ブラック','なし')-b,long:vp('ロンT・ホワイト','なし')-b,logo:vp('半袖T・ホワイト','オモテ')-b,back:vp('半袖T・ホワイト','ウラ')-b,backBlack:vp('半袖T・ブラック','ウラ')-vp('半袖T・ブラック','なし')};
   for(const k in r)if(!(r[k]>=0))r[k]=d[k];return r})(),backFee=()=>P.color==='black'?PRICE.backBlack:PRICE.back,unitPrice=()=>{const v=curVar();return v?v.price:_up()},_up=()=>PRICE.base+(P.color==='black'?PRICE.black:0)+(P.item==='long'?PRICE.long:0)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?backFee():0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
+function applyLock(){
+  const on=LOCK();
+  if(on){P.zoom=100;P.px=P.py=50;P.fin='color';P.br=P.ct=P.sat=0;P.op=DEF.op}
+  const row=id=>{const e=document.getElementById(id);return e&&e.closest('.row')};
+  const hide=[$('#ratios'),$('#ratios')&&$('#ratios').previousElementSibling,row('zoom'),row('zoom')&&row('zoom').previousElementSibling,row('px'),row('py'),
+    $('#fins'),$('#fins')&&$('#fins').previousElementSibling,row('op'),row('op')&&row('op').previousElementSibling,row('op')&&row('op').nextElementSibling,$('#adjbox')];
+  hide.forEach(e=>{if(e)e.hidden=on});
+  const note=(pane,txt)=>{let n=document.querySelector(`.pane[data-p="${pane}"] .locknote`);
+    if(!n){n=document.createElement('p');n.className='note locknote';n.textContent=txt;document.querySelector(`.pane[data-p="${pane}"]`).prepend(n)}n.hidden=!on};
+  note(2,'この作品は、場面の全体をそのままプリントします（切り取り・拡大・位置のずらしはできません）。プリントの幅と位置は調整できます。');
+  note(3,'この作品は、フルカラーのみです（モノクロや色の調整はできません）。');
+}
 function render(){
+  applyLock();
   setCM();
   /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
   if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
@@ -324,7 +341,7 @@ function loadPick(i){
 
 /* drag the print to reframe */
 let drag=null;const pr=$('#print');
-pr.addEventListener('pointerdown',e=>{if(sel<0)return;drag={x:e.clientX,y:e.clientY,px:P.px,py:P.py};pr.setPointerCapture(e.pointerId)});
+pr.addEventListener('pointerdown',e=>{if(sel<0||LOCK())return;drag={x:e.clientX,y:e.clientY,px:P.px,py:P.py};pr.setPointerCapture(e.pointerId)});
 pr.addEventListener('pointermove',e=>{if(!drag)return;const c=cropRect(scenes[sel]),k=c.w/pr.getBoundingClientRect().width;
   if(c.a.w-c.w>1)P.px=Math.round(clamp(drag.px-(e.clientX-drag.x)*k/(c.a.w-c.w)*100,0,100));
   if(c.a.h-c.h>1)P.py=Math.round(clamp(drag.py-(e.clientY-drag.y)*k/(c.a.h-c.h)*100,0,100));draw()});

@@ -72,9 +72,7 @@ js=one(js,'src:`picks/${w.id}-${i+1}.jpg?v=11`','src:STTA(`picks/${w.id}-${i+1}.
 js=one(js,'src:`fvpics/${w.id}-${i}.jpg`','src:STTA(`fvpics/${w.id}-${i}.jpg`)')
 js=one(js,'<img src="brand/samansa.svg" alt="SAMANSA">',"<img src=\"'+STTA('brand/samansa.svg')+'\" alt=\"SAMANSA\">")
 assert 'tees/' not in re.sub(r"STTA\('tees/[^']+'\)",'',js).replace('tees/short-*','') or True
-# ---- JS: works (no Strange)
-js=re.sub(r"\n  \{id:'strange'[^\n]*\n","\n",js)
-assert "id:'strange'" not in js
+# ---- JS: works (Strange is back, with the rights holder's terms: lock:true)
 # ---- JS: prices from the Shopify product (tax included)
 a="const PRICE={base:4000,black:500,long:1000,back:1500,backBlack:2000,logo:1000},"
 js=one(js,a,"""const STTV=(window.STT&&STT.variants)||{};

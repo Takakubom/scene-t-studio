@@ -419,6 +419,7 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 /* phones: studio header logo 1.1x */
 @media (max-width:900px){.sbrand b{font-size:24.2px}}
 @media (max-width:900px) and (max-height:500px){.sbrand b{font-size:19.8px}}
+.locknote{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mute);line-height:1.6}
 /* "pick from the film": only the player, the scrub bar and 「このシーンを切り取る」 (no frame-step buttons, no contact sheet) */
 #vwrap .st5,#sheet{display:none!important}
 /* no check-mark badge on the selected option (the white outline already shows it) */
