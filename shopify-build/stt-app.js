@@ -40,7 +40,7 @@ const FINS=[{id:'color',name:'カラー'},{id:'mono',name:'モノクロ'}];
    (picks = seconds of the 4 recommended stills, bundled as picks/<id>-<n>.jpg; null = a still supplied by SAMANSA, not from the trailer): c = copyright line (fixed per work; '' = not registered yet → nothing printed), col = text colour, v = bundled trailer */
 const WORKS=[
   {id:'curfew',t:'リッチーとの1日',o:'Curfew',c:'©2012 FUZZY LOGIC PICTURES',v:STTA('trailers/curfew.mp4'),picks:[null,null,null,null,null,null]},
-  {id:'strange',t:'ストレンジ',o:'Strange',c:"© Short film 'STRANGE' production committee  ©Yuruco Tsuyuki / LEED Publishing Co.,Ltd",v:STTA('trailers/strange.mp4'),picks:[null,null,null,null,null,null],lock:true},
+  {id:'strange',t:'ストレンジ',o:'Strange',c:'©ショートフィルム『ストレンジ』製作委員会　©つゆきゆるこ／リイド社',v:STTA('trailers/strange.mp4'),picks:[null,null,null,null,null,null],lock:true},
   {id:'sandwitch',t:'もう一度ここで',o:'The Second Time Around',c:'© Jack Howard',v:STTA('trailers/sandwitch.mp4'),picks:[null,null,null,null,null,null]},
   {id:'stilldark',t:'still dark',c:'©2019 Yusuke Takahashi',v:STTA('trailers/stilldark.mp4'),picks:[null,null,null,null,null,null]}
 ];
