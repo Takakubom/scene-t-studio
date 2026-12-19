@@ -1,12 +1,12 @@
 {%- comment -%}
-  Scene T Studio：デザイン（_デザインID）のない注文用Tシャツをカートから外す。
+  Scene T Studio：デザイン（_デザインID）か入稿データ（_入稿データ（オモテ））のない注文用Tシャツをカートから外す。
   商品ページを経由せずにカートへ入った場合の保険。
 {%- endcomment -%}
 {%- liquid
   assign stt_bad = ''
   for item in cart.items
     if item.product.tags contains 'scene-t-studio'
-      if item.properties['_デザインID'] == blank
+      if item.properties['_デザインID'] == blank or item.properties['_入稿データ（オモテ）'] == blank
         assign stt_bad = stt_bad | append: item.key | append: ','
         assign stt_url = item.product.url
       endif
