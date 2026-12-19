@@ -139,7 +139,9 @@ function processOrder_(book, cfg, no, g) {
   // 「半袖T・ホワイト / M / なし」→「半袖T・ホワイト / M」、ロゴありは「ロゴ：オモテ」のように何のことか分かる形に
   const shortVariant = v => v.split(/\s*\/\s*/).map((x, j) => j === 2 ? (x === 'なし' ? '' : 'ロゴ：' + x) : x).filter(Boolean).join(' / ');
   const summary = stt.map(l => shortVariant(l.variant) + ' ×' + l.qty + '（' + (l.props['作品'] || '') + '）').join('\n');
-  const memo = [order.note, stt.length < order.lines.length ? 'ほかの商品と同時注文' : ''].filter(Boolean).join(' / ');
+  const warns = [];
+  stt.forEach((l, i) => checks_(l).forEach(w => warns.push((stt.length > 1 ? (i + 1) + '枚目：' : '') + w)));
+  const memo = [warns.length ? '要確認：' + warns.join('／') : '', order.note, stt.length < order.lines.length ? 'ほかの商品と同時注文' : ''].filter(Boolean).join(' / ');
   const m = book.getSheetByName(TAB.manage);
   m.appendRow([no, order.date, order.name, qty, summary, order.shipBy, '未着手',
     link_(sheetPdf.getUrl(), 'PDF'), link_(folder.getUrl(), 'フォルダ'), link_(invoicePdf.getUrl(), 'PDF'), '', memo]);
@@ -147,6 +149,7 @@ function processOrder_(book, cfg, no, g) {
   m.getRange(r, 2).setNumberFormat('m/d H:mm');
   m.getRange(r, 6).setNumberFormat('m/d(ddd)');
   m.getRange(r, 7).setDataValidation(statusRule_());
+  if (warns.length) m.getRange(r, 12).setFontColor('#c62828').setFontWeight('bold');
 
   notify_(cfg, order, stt, qty, sheetPdf, folder, invoicePdf);
   return true;
@@ -211,6 +214,10 @@ function workSheetHtml_(order, stt, cfg) {
     const imgF = src(file(l, '_指示図（オモテ）') || file(l, '_完成イメージ（オモテ）'));
     const imgB = src(file(l, '_指示図（ウラ）') || file(l, '_完成イメージ（ウラ）'));
     const row = (k, val) => '<tr><th>' + k + '</th><td colspan="3">' + val + '</td></tr>';
+    const warns = checks_(l);
+    const rule = String(l.props['作品'] || '') === 'ストレンジ'
+      ? '<p class="rule">ストレンジ：写真は切らずに場面の全体を、フルカラー（モノクロ・色の調整なし）で使う決まりです。入稿データが場面の全体・元の色のままか確認してからプリントしてください。</p>' : '';
+    const alert = warns.length ? '<div class="alert"><b>要確認</b>　' + warns.map(esc_).join('<br>') + '<br>プリントする前に、注文内容と入稿データを確認してください。</div>' : '';
     const info =
       '<tr><th>注文番号</th><td><b>' + esc_(order.no) + '</b>' + (stt.length > 1 ? '（' + (i + 1) + ' / ' + stt.length + ' 枚目）' : '') + '</td>' +
       '<th>出荷予定</th><td><b class="r">' + fmt_(order.shipBy, 'yyyy/MM/dd（E）') + '</b></td></tr>' +
@@ -230,7 +237,7 @@ function workSheetHtml_(order, stt, cfg) {
       : '<div class="none">プリントなし</div>') + '</td>';
     return '<section class="page">' +
       '<table class="top"><tr><td><h1>作業指示書</h1></td><td class="shop">' + esc_(cfg['店名'] || '') + '</td></tr></table>' +
-      '<table class="info">' + info + '</table>' +
+      alert + '<table class="info">' + info + '</table>' + rule +
       '<p class="bar">完成イメージ（お客様がサイトで見た画面）</p>' +
       '<div class="box"><table class="faces"><tr>' + front + back + '</tr></table>' +
       '<p class="foot">※位置は首元（襟付け根の中央）からデザインの上端まで。左右の指定がなければ中央合わせ。イメージと数値が違う場合は数値を優先。全サイズ同位置・同寸。</p></div>' +
@@ -251,7 +258,27 @@ function workSheetHtml_(order, stt, cfg) {
     '.red{text-align:left;color:#c62828;font-weight:700;margin:8px 0 0 18px;line-height:1.7;font-size:11.5px}' +
     '.foot{margin:14px 0 0;font-size:8.5px;color:#555}' +
     '.checks{margin:12px 0 0;font-size:11.5px}' +
+    '.alert{margin:10px 0 0;border:2px solid #c62828;color:#c62828;padding:8px 12px;font-size:11.5px;line-height:1.6}' +
+    '.rule{margin:8px 0 0;border-left:4px solid #c62828;padding:4px 10px;color:#c62828;font-weight:700;font-size:10.5px;line-height:1.6}' +
     '</style></head><body>' + pages + '</body></html>';
+}
+
+/**
+ * スタジオを通らない注文や、料金とデザインが合わない注文を見つける（細工された注文の保険）。
+ * 返すのは「要確認」の理由の一覧。問題がなければ空。
+ */
+function checks_(l) {
+  const w = [];
+  const p = l.props || {};
+  if (!p['_デザインID'] || !p['_入稿データ（オモテ）']) w.push('入稿データがありません（スタジオを通っていない注文の可能性）');
+  const vl = (String(l.variant || '').split(/\s*\/\s*/)[2] || '').trim();
+  const hasBack = !!p['_入稿データ（ウラ）'];
+  const lf = String(p['作品ロゴ（オモテ）'] || p['作品ロゴ'] || '').trim();
+  const hasFrontLogo = !!lf && lf !== 'なし' && !/^ウラ/.test(lf);
+  if (hasBack && vl !== 'ウラ') w.push('ウラのプリントがあるのに、商品は「' + (vl || 'なし') + '」（料金が合いません）');
+  if (!hasBack && vl === 'ウラ') w.push('商品はウラありなのに、ウラの入稿データがありません');
+  if (hasFrontLogo && !hasBack && vl !== 'オモテ') w.push('オモテに作品ロゴがあるのに、商品は「' + (vl || 'なし') + '」（料金が合いません）');
+  return w;
 }
 
 /** 入稿データ（PNG）の縦横比から高さ(cm)を出す。PNG 以外は空 */
