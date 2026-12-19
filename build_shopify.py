@@ -266,6 +266,11 @@ layout=r'''{%- comment -%}
   {%- endif -%}
   <title>Scene T Studio | {{ shop.name }}</title>
   <meta name="description" content="{{ page_description | default: '映画のワンシーンを、Tシャツに。SAMANSAの作品から好きなシーンを選んで、自分だけの一枚を作れます。' | escape }}">
+  {%- comment -%}
+    リンクプレビュー（OGP）画像: ページのメタフィールド「プレビュー画像（SNS・LINE）」(custom.share_image) → なければ管理画面「ファイル」の stt-ogp.jpg
+  {%- endcomment -%}
+  {%- assign stt_share_url = 'stt-ogp.jpg' | file_url -%}
+  {% render 'meta-tags', share_image: page.metafields.custom.share_image.value, share_image_url: stt_share_url %}
   {{ content_for_header }}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
