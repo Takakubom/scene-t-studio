@@ -124,7 +124,7 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .sheet em{font-style:normal;font-size:10px;color:#bbb;padding:1px 0 2px;font-variant-numeric:tabular-nums}
 .sheet .wait{width:84px;aspect-ratio:16/9;background:var(--card);flex:none}
 .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.picks{gap:8px!important}
+.picks{gap:10px!important}
 /* director's favourite: a small see-through pill on the bottom-left so the still stays visible */
 .pkbadge{position:absolute;left:8px;bottom:8px;z-index:1;display:flex;align-items:center;gap:4px;padding:4px 8px 4px 6px;border-radius:999px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:500 10px/1 "Noto Sans JP",Inter,sans-serif;letter-spacing:.04em}
 .pkbadge svg{width:11px;height:11px;color:#c5f200;flex:none}.pk{padding:3px;display:block}.pk img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
@@ -906,7 +906,7 @@ function render(){
    $('#capc').innerHTML=pre.map(([v,n,d])=>`<button class="opt chip" data-cc="${v}" ${pressed(cur===v)}><i class="dot" style="background:${d||v};display:inline-block;vertical-align:-3px;margin-right:8px"></i>${n}</button>`).join('');}
   $('#capcolor').value=P.capColor||B.ink;if(document.activeElement!==$('#caphex'))$('#caphex').value=(P.capColor||B.ink).toUpperCase();
   {if(P.mode==='video'&&!VIDOK())P.mode='pick';const w=work(),hv=!!(w&&w.v),pk=hv&&P.mode==='pick',cur=scenes[sel]?.key;
-   $('#modes').hidden=!VIDOK();{const g=$('#modes').previousElementSibling;if(g&&g.classList.contains('grp'))g.hidden=!VIDOK()}$('#pknote2').hidden=!VIDOK();$('#pickwrap').hidden=!pk;$('#videowrap').hidden=pk;
+   $('#modes').hidden=!VIDOK();{const g=$('#modes').previousElementSibling;if(g&&g.classList.contains('grp')){g.hidden=false;const s=VIDOK()?'シーンの選び方':'シーンを選ぶ';if(g.dataset.k!==s){g.dataset.k=s;g.textContent=s}}}$('#pknote2').hidden=!VIDOK();$('#pickwrap').hidden=!pk;$('#videowrap').hidden=pk;
    $('#modes').innerHTML=`<button class="opt" data-m="pick" ${pressed(P.mode==='pick')}>おすすめから選ぶ</button><button class="opt" data-m="video" ${pressed(P.mode==='video')}>動画から選ぶ</button>`;
    $('#picks').innerHTML=pk?w.picks.map((t,i)=>`<button class="opt pk" data-k="${i}" ${pressed(cur===w.id+'-'+i)} title="${esc(w.t)}${t==null?'':' '+tc(t)}">${i===0&&w.id==='stilldark'?'<span class="pkbadge"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2.2 10.1 2.2 6.1A3 3 0 0 1 8 4.6a3 3 0 0 1 5.8 1.5c0 4-5.8 7.5-5.8 7.5z" fill="currentColor"/></svg>監督お気に入り</span>':''}<img src="picks/${w.id}-${i+1}.jpg?v=11" alt="${esc(w.t)}${t==null?'':' '+tc(t)}"></button>`).join(''):''}
   document.querySelectorAll('#work .wk').forEach(b=>b.setAttribute('aria-checked',b.dataset.w===P.work));$('#crline').textContent=credit()||'未登録（プリントには入りません）';

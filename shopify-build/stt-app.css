@@ -112,7 +112,7 @@ output.hit{animation:snapHit .35s ease-out;display:inline-block}
 .sheet em{font-style:normal;font-size:10px;color:#bbb;padding:1px 0 2px;font-variant-numeric:tabular-nums}
 .sheet .wait{width:84px;aspect-ratio:16/9;background:var(--card);flex:none}
 .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.picks{gap:8px!important}
+.picks{gap:10px!important}
 /* director's favourite: a small see-through pill on the bottom-left so the still stays visible */
 .pkbadge{position:absolute;left:8px;bottom:8px;z-index:1;display:flex;align-items:center;gap:4px;padding:4px 8px 4px 6px;border-radius:999px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:500 10px/1 "Noto Sans JP",Inter,sans-serif;letter-spacing:.04em}
 .pkbadge svg{width:11px;height:11px;color:#c5f200;flex:none}.pk{padding:3px;display:block}.pk img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
