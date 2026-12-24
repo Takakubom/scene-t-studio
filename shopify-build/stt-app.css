@@ -459,10 +459,13 @@ html,body{overscroll-behavior-x:none}
 #shipv{display:none!important}
 /* studio screen: the corner logo is the title only (no "presented by SAMANSA") */
 .sbrand small{display:none!important}
-#items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+/* アイテムと色は1行に1つのリスト：名前は左、追加料金は右（3列だと詰まるため） */
+#items,#cols{grid-template-columns:1fr!important;gap:6px!important}
 .crkrow .crkbtn{flex:0 0 auto;min-width:76px;min-height:30px;padding:4px 16px;font-size:12px;border-radius:999px;margin-left:auto}
-#items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
-#items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
+#items .optrow,#cols .optrow{flex-wrap:nowrap!important;justify-content:flex-start;gap:12px;min-height:46px;padding:0 16px;text-align:left}
+#items .optrow .ptag,#cols .optrow .ptag{flex:none;margin:0 0 0 auto!important;font-size:12px}
+#items .optrow svg{width:20px;height:20px}
+#cols .optrow .dot{flex:none}
 .fadenote{margin:8px 0 0}
 /* top screen: logo + a start button right under it (no bottom card) */
 .fv-brand{height:100%}
