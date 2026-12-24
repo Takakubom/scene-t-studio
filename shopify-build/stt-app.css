@@ -505,6 +505,8 @@ html,body{overscroll-behavior-x:none}
 
 /* ---- header: logo centred, menu (hamburger) on the left, cart on the right ---- */
 .sbrand{left:50%!important;transform:translateX(-50%)!important;align-items:center}
+/* PC: the centered logo gets its own band above the panel so they never overlap (2026-12-24) */
+@media (min-width:901px){.shell{height:calc((100vh - 116px)/var(--z))!important;margin:calc(76px/var(--z)) auto calc(40px/var(--z))!important;width:min(calc((100vw - 64px)/var(--z)),calc(((100vh - 116px)/var(--z) - 64px)*.92 + 492px))!important}}
 @media (min-width:901px){.sbrand{transform:translateX(-50%) scale(.9)!important;transform-origin:top center}}
 .sttmenu{position:fixed;top:20px;left:22px;z-index:80;width:32px;height:32px;padding:0;border:0;background:none;color:#f2f0ec;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 .sttmenu span{display:block;width:20px;height:1.5px;border-radius:2px;background:currentColor}
