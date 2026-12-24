@@ -74,12 +74,12 @@ js=one(js,'<img src="brand/samansa.svg" alt="SAMANSA">',"<img src=\"'+STTA('bran
 assert 'tees/' not in re.sub(r"STTA\('tees/[^']+'\)",'',js).replace('tees/short-*','') or True
 # ---- JS: works (Strange is back, with the rights holder's terms: lock:true)
 # ---- JS: prices from the Shopify product (tax included)
-a="const PRICE={base:4000,black:500,long:1000,back:1500,backBlack:2000,logo:1000},"
+a="const PRICE={base:4000,black:500,long:1000,back:1500,backBlack:2000,logo:1000,sweat:2000,fade:1000},"
 js=one(js,a,"""const STTV=(window.STT&&STT.variants)||{};
-const bodyKey=()=>(P.item==='long'?'ロンT':'半袖T')+'・'+(P.color==='black'?'ブラック':'ホワイト'),logoKey=()=>P.logo!=='none'?'オモテ':P.back!=='none'?'ウラ':'なし',curVar=()=>STTV[bodyKey()+'|'+P.tsize+'|'+logoKey()];
+const bodyKey=()=>it().name+'・'+BODY[P.color].name,logoKey=()=>P.logo!=='none'?'オモテ':P.back!=='none'?'ウラ':'なし',curVar=()=>STTV[bodyKey()+'|'+P.tsize+'|'+logoKey()];
 const vp=(b,l)=>{const v=STTV[b+'|M|'+l];return v?v.price:NaN};
-const PRICE=(()=>{const d={base:4400,black:550,long:1100,back:1650,backBlack:2200,logo:1100},b=vp('半袖T・ホワイト','なし');if(!(b>0))return d;
-  const r={base:b,black:vp('半袖T・ブラック','なし')-b,long:vp('ロンT・ホワイト','なし')-b,logo:vp('半袖T・ホワイト','オモテ')-b,back:vp('半袖T・ホワイト','ウラ')-b,backBlack:vp('半袖T・ブラック','ウラ')-vp('半袖T・ブラック','なし')};
+const PRICE=(()=>{const d={base:4400,black:550,long:1100,back:1650,backBlack:2200,logo:1100,sweat:2200,fade:1100},b=vp('半袖T・ホワイト','なし');if(!(b>0))return d;
+  const r={base:b,black:vp('半袖T・ブラック','なし')-b,long:vp('ロンT・ホワイト','なし')-b,logo:vp('半袖T・ホワイト','オモテ')-b,back:vp('半袖T・ホワイト','ウラ')-b,backBlack:vp('半袖T・ブラック','ウラ')-vp('半袖T・ブラック','なし'),sweat:vp('スウェット・ホワイト','なし')-b,fade:vp('半袖T・フェードブラック','なし')-b};
   for(const k in r)if(!(r[k]>=0))r[k]=d[k];return r})(),""")
 js=one(js,"unitPrice=()=>PRICE.base+","unitPrice=()=>{const v=curVar();return v?v.price:_up()},_up=()=>PRICE.base+")
 js=one(js,"['単価',yen(unitPrice())+'（税抜）']","['単価',yen(unitPrice())+'（税込）']")

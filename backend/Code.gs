@@ -217,6 +217,10 @@ function workSheetHtml_(order, stt, cfg) {
     const warns = checks_(l);
     const rule = String(l.props['作品'] || '') === 'ストレンジ'
       ? '<p class="rule">ストレンジ：写真は切らずに場面の全体を、フルカラー（モノクロ・色の調整なし）で使う決まりです。入稿データが場面の全体・元の色のままか確認してからプリントしてください。</p>' : '';
+    // フェードブラックは製品洗い加工のボディ（United Athle 4230 半袖／4231 ロンT／5267 スウェット）。メーカーはインクジェットを推奨していない
+    const FADE = { '半袖T': '4230-01', 'ロンT': '4231-01', 'スウェット': '5267-01' };
+    const fadeRule = /フェード/.test(l.variant || '')
+      ? '<p class="rule">フェードブラック（製品洗い・United Athle ' + (FADE[bc[0]] || '4230／4231／5267') + '・カラー0959）：インクジェットは色ムラや洗濯でのはがれが出やすいボディです。前処理をしっかり行い、仕上がりを確認してから出荷してください。</p>' : '';
     const alert = warns.length ? '<div class="alert"><b>要確認</b>　' + warns.map(esc_).join('<br>') + '<br>プリントする前に、注文内容と入稿データを確認してください。</div>' : '';
     const info =
       '<tr><th>注文番号</th><td><b>' + esc_(order.no) + '</b>' + (stt.length > 1 ? '（' + (i + 1) + ' / ' + stt.length + ' 枚目）' : '') + '</td>' +
@@ -237,7 +241,7 @@ function workSheetHtml_(order, stt, cfg) {
       : '<div class="none">プリントなし</div>') + '</td>';
     return '<section class="page">' +
       '<table class="top"><tr><td><h1>作業指示書</h1></td><td class="shop">' + esc_(cfg['店名'] || '') + '</td></tr></table>' +
-      alert + '<table class="info">' + info + '</table>' + rule +
+      alert + '<table class="info">' + info + '</table>' + rule + fadeRule +
       '<p class="bar">完成イメージ（お客様がサイトで見た画面）</p>' +
       '<div class="box"><table class="faces"><tr>' + front + back + '</tr></table>' +
       '<p class="foot">※位置は首元（襟付け根の中央）からデザインの上端まで。左右の指定がなければ中央合わせ。イメージと数値が違う場合は数値を優先。全サイズ同位置・同寸。</p></div>' +

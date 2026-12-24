@@ -452,6 +452,10 @@ html,body{overscroll-behavior-x:none}
 #shipv{display:none!important}
 /* studio screen: the corner logo is the title only (no "presented by SAMANSA") */
 .sbrand small{display:none!important}
+#items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
+#items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
+.fadenote{margin:8px 0 0}
 /* top screen: logo + a start button right under it (no bottom card) */
 .fv-brand{height:100%}
 /* same look as the SAMANSA Shop home-page pill button (.nfv-pill, 「商品を見る」/「コレクションを見る」) */
