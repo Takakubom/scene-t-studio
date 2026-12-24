@@ -409,9 +409,12 @@ function openWork(id,play){const w0=WORKS.find(x=>x.id===id);if(!w0)return;const
   $('#wtitle').textContent=w.t;$('#worig').textContent=w.o||'';$('#worig').hidden=!w.o;
   $('#wmeta').textContent=[I.d&&'監督：'+I.d,[I.c,I.y,I.m].filter(Boolean).join('・')].filter(Boolean).join('　');
   $('#waward').textContent=I.a||'';$('#waward').hidden=!I.a;$('#wsyn').textContent=I.s||'あらすじは準備中です';$('#wcr').textContent=w.c||'';
+  /* SAMANSA への導線：作品ページの URL が入っていればそこへ、なければ SAMANSA のトップへ（どこから来たか分かるよう utm を付ける） */
+  {const u=new URL(I.u||'https://samansa.com/');u.searchParams.set('utm_source','scene_t_studio');u.searchParams.set('utm_medium','referral');u.searchParams.set('utm_campaign','scene_t_studio');u.searchParams.set('utm_content',id);$('#wsam').href=u.toString()}
   $('#wuse').textContent=id===P.work?'この作品で作っています':'この作品でつくる';$('#wuse').disabled=id===P.work;$('#wuse').dataset.w=id;
   if(w.v){if(v.dataset.src!==w.v){v.dataset.src=w.v;v.poster=typeof STTA==='function'?STTA(`picks/${id}-1.jpg`):`picks/${id}-1.jpg?v=11`;v.src=w.v}v.parentElement.hidden=false;v.currentTime=0}else{v.removeAttribute('src');v.parentElement.hidden=true}
   d.showModal();d.scrollTop=0;if(play&&w.v){v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}}
+$('#wvid').addEventListener('loadedmetadata',e=>{const v=e.target;if(v.videoWidth&&v.videoHeight)v.style.setProperty('--war',(v.videoWidth/(v.videoHeight-4)).toFixed(4))});
 const closeWork=()=>{const v=$('#wvid');v.pause();$('#wdlg').close()};
 $('#work').addEventListener('click',e=>{const p=e.target.closest('[data-wplay]'),i=e.target.closest('[data-winfo]');if(p)openWork(p.dataset.wplay,true);else if(i)openWork(i.dataset.winfo,false)});
 $('#wclose').onclick=closeWork;$('#wdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeWork()});$('#wdlg').addEventListener('close',()=>$('#wvid').pause());

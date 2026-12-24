@@ -505,7 +505,8 @@ html,body{overscroll-behavior-x:none}
 .wdlg[open]{animation:zin .26s cubic-bezier(.2,.7,.2,1)}
 .wbox{position:relative}
 .wclose{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}.wclose svg{width:14px;height:14px}
-.wvid{background:#000;display:flex;justify-content:center}.wvid video{width:100%;aspect-ratio:16/9;max-height:44dvh;display:block;object-fit:contain;background:#000}
+/* 予告編は動画そのものの縦横比で表示（黒帯なし） */
+.wvid{background:#000;display:flex;justify-content:center}.wvid video{width:100%;aspect-ratio:var(--war,2.39);max-height:44dvh;display:block;object-fit:cover;background:#000}
 .winfo{padding:18px 22px 22px}
 .winfo h2{margin:0;font-size:20px;font-weight:600;line-height:1.3}
 .worig{margin:2px 0 0;font:13px/1.4 Inter,sans-serif;color:#9a978f}
@@ -519,6 +520,9 @@ html,body{overscroll-behavior-x:none}
 /* 「明るさ・コントラスト・彩度」と「黒白抜き・ノイズ・フチ」の間に軽い区切り */
 .adj .adjsep{height:1px;background:rgba(255,255,255,.09);margin:14px 0 8px}
 .adj .row{grid-template-columns:8.6em minmax(0,1fr) 4.4em!important}
+.wsam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#f0ede8;text-decoration:none;font-size:14px;transition:background .15s}
+.wsam:hover{background:rgba(255,255,255,.08)}.wsam svg{width:13px;height:13px;opacity:.8}
+.wsamnote{margin:8px 0 0;font-size:11px;color:#8a877f;text-align:center}
 /* 作品名はやや小さく（2026-12-24） */
 @media (max-width:900px){.wk b{font-size:14px}}
 /* アイテムと色のボタンを縦に大きく（2026-12-24） */
@@ -709,6 +713,8 @@ html,body{overscroll-behavior-x:none}
     <p class="wsyn" id="wsyn"></p>
     <p class="wcr" id="wcr"></p>
     <button class="btn dark wide" id="wuse">この作品でつくる</button>
+    <a class="wsam" id="wsam" href="https://samansa.com/" target="_blank" rel="noopener"><span>SAMANSAで本編を観る</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
+    <p class="wsamnote">ショート映画配信サービス SAMANSA で配信中</p>
   </div>
 </div></dialog>
 <dialog id="mdlg" class="mdlg"><div class="dlg">
@@ -1147,9 +1153,12 @@ function openWork(id,play){const w0=WORKS.find(x=>x.id===id);if(!w0)return;const
   $('#wtitle').textContent=w.t;$('#worig').textContent=w.o||'';$('#worig').hidden=!w.o;
   $('#wmeta').textContent=[I.d&&'監督：'+I.d,[I.c,I.y,I.m].filter(Boolean).join('・')].filter(Boolean).join('　');
   $('#waward').textContent=I.a||'';$('#waward').hidden=!I.a;$('#wsyn').textContent=I.s||'あらすじは準備中です';$('#wcr').textContent=w.c||'';
+  /* SAMANSA への導線：作品ページの URL が入っていればそこへ、なければ SAMANSA のトップへ（どこから来たか分かるよう utm を付ける） */
+  {const u=new URL(I.u||'https://samansa.com/');u.searchParams.set('utm_source','scene_t_studio');u.searchParams.set('utm_medium','referral');u.searchParams.set('utm_campaign','scene_t_studio');u.searchParams.set('utm_content',id);$('#wsam').href=u.toString()}
   $('#wuse').textContent=id===P.work?'この作品で作っています':'この作品でつくる';$('#wuse').disabled=id===P.work;$('#wuse').dataset.w=id;
   if(w.v){if(v.dataset.src!==w.v){v.dataset.src=w.v;v.poster=typeof STTA==='function'?STTA(`picks/${id}-1.jpg`):`picks/${id}-1.jpg?v=11`;v.src=w.v}v.parentElement.hidden=false;v.currentTime=0}else{v.removeAttribute('src');v.parentElement.hidden=true}
   d.showModal();d.scrollTop=0;if(play&&w.v){v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}}
+$('#wvid').addEventListener('loadedmetadata',e=>{const v=e.target;if(v.videoWidth&&v.videoHeight)v.style.setProperty('--war',(v.videoWidth/(v.videoHeight-4)).toFixed(4))});
 const closeWork=()=>{const v=$('#wvid');v.pause();$('#wdlg').close()};
 $('#work').addEventListener('click',e=>{const p=e.target.closest('[data-wplay]'),i=e.target.closest('[data-winfo]');if(p)openWork(p.dataset.wplay,true);else if(i)openWork(i.dataset.winfo,false)});
 $('#wclose').onclick=closeWork;$('#wdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeWork()});$('#wdlg').addEventListener('close',()=>$('#wvid').pause());
