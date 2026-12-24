@@ -34,6 +34,7 @@ mk=one(mk,'''      <p class="note">デモのため、実際のカートや決済
       <button class="btn dark wide" id="doneclose">閉じる</button>''','''      <p class="note">デザインはご注文と一緒に保存されます。</p>
       <div class="btns2"><a class="btn dark wide" href="{{ routes.cart_url }}" id="gocart">カートを見る</a><button class="btn wide" id="doneclose">続けてデザインする</button></div>''')
 mk=one(mk,'<small>税抜</small>','<small>税込</small>',2)
+mk=one(mk,'<button class="oclose" id="close" aria-label="戻って修正する">戻って修正する</button>','<button class="oclose" id="close" aria-label="閉じる"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>')
 mk=one(mk,'<div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>','<div class="pricebar"><span>合計</span><b id="pricev"></b><small>税込</small></div>\n      <p class="shipnote" id="shipv"></p>')
 mk=one(mk,'<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>','<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>\n        <p class="shipnote" id="shipv2"></p>')
 mk=one(mk,'※全て税抜表示です','※価格はすべて税込です',2)
@@ -166,7 +167,7 @@ css+="""
 .odlg .ohead{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
 .odlg .ohead h2{font-size:16px;margin:0}
 .odlg .oclose{font-size:0!important;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:0;color:#f0ede8}
-.odlg .oclose::before{content:"";width:12px;height:12px;background:linear-gradient(45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,currentColor 45%,currentColor 55%,transparent 55%)}
+.odlg .oclose{flex:none;padding:0!important;line-height:0}.odlg .oclose svg{width:14px;height:14px;display:block}
 .odlg .ogrid{display:grid!important;grid-template-columns:92px minmax(0,1fr)!important;gap:0 16px!important;align-items:center!important}
 .odlg .oside{display:contents}
 .odlg .oimgs{position:static!important;grid-column:1;grid-row:1}
