@@ -45,24 +45,14 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
 
   <aside class="wiz">
     <nav class="stepnav" id="stepnav" aria-label="ステップ">
-      <button data-go="0"><b>1.</b>ボディ</button>
-      <button data-go="1"><b>2.</b>作品</button>
+      <button data-go="0"><b>1.</b>作品</button>
+      <button data-go="1"><b>2.</b>ボディ</button>
       <button data-go="2"><b>3.</b>位置</button>
       <button data-go="3"><b>4.</b>色味</button>
       <button data-go="4"><b>5.</b>仕上げ</button>
     </nav>
     <div class="panes">
     <section class="pane" data-p="0">
-      <div class="grp">アイテム</div>
-      <div class="opts two" id="items"></div>
-      <div class="grp">ボディの色</div>
-      <div class="opts" id="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
-      <div class="grp">サイズ</div>
-      <div class="opts" id="tsizes" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-      <table class="sztab" id="sztab"></table>
-      <p class="note" style="margin:14px 0 0">※価格はすべて税込です</p>
-    </section>
-    <section class="pane" data-p="1">
       <div class="grp" style="margin-top:0">作品</div>
       <div class="works" id="work" role="radiogroup" aria-label="作品"></div>
       <p class="note" style="margin:8px 0 4px">コピーライト：<b id="crline" style="font-weight:500;color:var(--ink)"></b></p>
@@ -87,6 +77,16 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
       </div>
       </div>
     </section>
+    <section class="pane" data-p="1">
+      <div class="grp">アイテム</div>
+      <div class="opts two" id="items"></div>
+      <div class="grp">ボディの色</div>
+      <div class="opts" id="cols" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <div class="grp">サイズ</div>
+      <div class="opts" id="tsizes" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
+      <table class="sztab" id="sztab"></table>
+      <p class="note" style="margin:14px 0 0">※価格はすべて税込です</p>
+    </section>
     <section class="pane" data-p="2">
       <div class="grp">比率</div>
       <div class="opts" id="ratios"></div>
@@ -94,18 +94,23 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
       <div class="row"><span>拡大</span><input type="range" id="zoom" min="100" max="300" step="1"><output id="zoomv"></output></div>
       <div class="row"><span>横</span><input type="range" id="px" min="0" max="100" step="1"><output id="pxv"></output></div>
       <div class="row"><span>縦</span><input type="range" id="py" min="0" max="100" step="1"><output id="pyv"></output></div>
-      <div class="sub">大きさと位置（センター）</div>
+      <div class="sub">大きさ</div>
+      <div class="opts" id="psizes" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+      <div class="sub">細かく調整（センター）</div>
       <div class="row"><span>幅</span><input type="range" id="size" min="15" max="35" step="0.5" aria-label="プリントの幅（cm）"><output id="sizev"></output></div>
       <div class="row"><span>首元から</span><input type="range" id="neck" min="3" max="15" step="0.5" aria-label="首元からプリント上端までの距離"><output id="neckv"></output></div>
       <p class="note" style="margin-top:2px"><span id="sizenote"></span> <button class="link" id="neckdef" style="min-height:0;padding:0">首元を標準（8cm）に戻す</button></p>
     </section>
     <section class="pane" data-p="3">
+      <div class="grp">仕上がりのテイスト</div>
+      <div class="opts" id="looks"></div>
+      <p class="note" id="looknote" style="margin:6px 0 0">押すだけで、まとめて調整されます</p>
       <div class="grp">色</div>
       <div class="opts two" id="fins"></div>
       <div class="sub">透明度（不透明度）</div>
       <div class="row"><span>濃さ</span><input type="range" id="op" min="70" max="100" step="1" aria-label="プリントの不透明度（%）"><output id="opv"></output></div>
       <p class="note" style="margin-top:2px">標準は85%。下げるほどボディの色が透けます</p>
-      <details class="more adj" id="adjbox" open><summary>もっと調整する</summary>
+      <details class="more adj" id="adjbox"><summary>もっと調整する</summary>
         <div class="row"><span>明るさ</span><input type="range" id="br" min="-50" max="50" step="1" aria-label="明るさ"><output id="brv"></output></div>
         <div class="row"><span>コントラスト</span><input type="range" id="ct" min="-50" max="50" step="1" aria-label="コントラスト"><output id="ctv"></output></div>
         <div class="row"><span>彩度</span><input type="range" id="sat" min="-50" max="50" step="1" aria-label="彩度"><output id="satv"></output></div>
