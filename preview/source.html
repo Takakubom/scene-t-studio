@@ -1325,7 +1325,7 @@ let stepI=0;const NSTEP=5;
 function go(i){stepI=clamp(i,0,NSTEP-1);if(stepI<4&&VIEW!=='front'){VIEW='front';render()}
   document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.p===stepI));
   document.querySelectorAll('#stepnav [data-go]').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('done',k<stepI);if(k===stepI)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-  if(stepI===2)setTimeout(hintMaybe,350);else if(document.querySelector('.phint.on'))hintDone();
+  /* 操作ヒント（指で動かす・2本指で拡大）は不要とのことで出さない（2026-12-24） */
   if(window.sttIn)try{const R=JSON.parse(localStorage.getItem('stt-scene'));if(R&&R.step!==stepI){R.step=stepI;localStorage.setItem('stt-scene',JSON.stringify(R))}}catch(_){}
   $('#prev').textContent='戻る';$('#prev').disabled=stepI===0&&!window.fvBack;$('#next').textContent=stepI<NSTEP-1?'次へ':'注文内容を確認する';$('.panes').scrollTop=0}
 $('#stepnav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
