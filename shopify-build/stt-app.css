@@ -431,6 +431,11 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .vplay.on span{opacity:0;transform:scale(.9)}.vplay.on .i-play{display:none}.vplay.on .i-pause{display:block}
 @media (hover:hover){.vplay.on:hover span{opacity:1;transform:none}}
 .vplay:focus-visible span{outline:2px solid #fff;outline-offset:2px}
+/* 映像の上には何も出さない（タップで再生・停止だけ）。ボタンはシークバーの左 */
+.vplay span{display:none}
+.vbar{display:flex;align-items:center;gap:10px;margin-top:8px}.vbar #scrub{flex:1;min-width:0;margin:0}
+.vpbtn{flex:none;width:36px;height:36px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;color:#fff}
+.vbar+.tc{padding-left:46px;margin-top:2px}.vpbtn span{display:contents}.vpbtn svg{width:15px;height:15px;fill:currentColor}.vpbtn .i-pause{display:none}.vpbtn.on .i-play{display:none}.vpbtn.on .i-pause{display:block}
 /* no check-mark badge on the selected option (the white outline already shows it) */
 .opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:none!important;display:none!important}
 /* phones: a slightly taller T-shirt box */

@@ -476,7 +476,11 @@ $('#play').onclick=()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()};
 /* 予告編は画面をタップ（クリック）で再生・一時停止。真ん中に再生マーク、再生中は触れたときだけ一時停止マークを出す */
 {const pl=vid.closest('.player');if(pl&&!pl.querySelector('.vplay')){pl.insertAdjacentHTML('beforeend','<button class="vplay" type="button" aria-label="予告編を再生"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></span></button>');
   const b=pl.querySelector('.vplay'),sync=()=>{b.classList.toggle('on',!vid.paused);b.setAttribute('aria-label',vid.paused?'予告編を再生':'予告編を一時停止')};
-  b.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync);vid.addEventListener('pause',sync);sync()}}
+  b.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync);vid.addEventListener('pause',sync);sync();
+  /* 再生ボタンは映像の外、シークバーの左に置く（映像の上だと止めた場面が見えない） */
+  const sb=document.createElement('div');sb.className='vbar';scrub.before(sb);const pb=b.cloneNode(true);pb.className='vpbtn';sb.append(pb,scrub);
+  const sync2=()=>{pb.classList.toggle('on',!vid.paused);pb.setAttribute('aria-label',vid.paused?'予告編を再生':'予告編を一時停止')};
+  pb.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync2);vid.addEventListener('pause',sync2);sync2()}}
 $('#grab').onclick=()=>{if(!vid.videoWidth)return;vid.pause();const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);addScene(c,vid.currentTime,fileName||'シーン')};
 
 /* ---------- export ---------- */

@@ -443,6 +443,11 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .vplay.on span{opacity:0;transform:scale(.9)}.vplay.on .i-play{display:none}.vplay.on .i-pause{display:block}
 @media (hover:hover){.vplay.on:hover span{opacity:1;transform:none}}
 .vplay:focus-visible span{outline:2px solid #fff;outline-offset:2px}
+/* 映像の上には何も出さない（タップで再生・停止だけ）。ボタンはシークバーの左 */
+.vplay span{display:none}
+.vbar{display:flex;align-items:center;gap:10px;margin-top:8px}.vbar #scrub{flex:1;min-width:0;margin:0}
+.vpbtn{flex:none;width:36px;height:36px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;color:#fff}
+.vbar+.tc{padding-left:46px;margin-top:2px}.vpbtn span{display:contents}.vpbtn svg{width:15px;height:15px;fill:currentColor}.vpbtn .i-pause{display:none}.vpbtn.on .i-play{display:none}.vpbtn.on .i-pause{display:block}
 /* no check-mark badge on the selected option (the white outline already shows it) */
 .opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:none!important;display:none!important}
 /* phones: a slightly taller T-shirt box */
@@ -1175,7 +1180,11 @@ $('#play').onclick=()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()};
 /* 予告編は画面をタップ（クリック）で再生・一時停止。真ん中に再生マーク、再生中は触れたときだけ一時停止マークを出す */
 {const pl=vid.closest('.player');if(pl&&!pl.querySelector('.vplay')){pl.insertAdjacentHTML('beforeend','<button class="vplay" type="button" aria-label="予告編を再生"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></span></button>');
   const b=pl.querySelector('.vplay'),sync=()=>{b.classList.toggle('on',!vid.paused);b.setAttribute('aria-label',vid.paused?'予告編を再生':'予告編を一時停止')};
-  b.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync);vid.addEventListener('pause',sync);sync()}}
+  b.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync);vid.addEventListener('pause',sync);sync();
+  /* 再生ボタンは映像の外、シークバーの左に置く（映像の上だと止めた場面が見えない） */
+  const sb=document.createElement('div');sb.className='vbar';scrub.before(sb);const pb=b.cloneNode(true);pb.className='vpbtn';sb.append(pb,scrub);
+  const sync2=()=>{pb.classList.toggle('on',!vid.paused);pb.setAttribute('aria-label',vid.paused?'予告編を再生':'予告編を一時停止')};
+  pb.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync2);vid.addEventListener('pause',sync2);sync2()}}
 $('#grab').onclick=()=>{if(!vid.videoWidth)return;vid.pause();const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);addScene(c,vid.currentTime,fileName||'シーン')};
 
 /* ---------- export ---------- */
