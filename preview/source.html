@@ -817,7 +817,7 @@ function cropRect(sc){
    ノイズ：フィルムの粒子。プリント幅を900マスに割った決まった模様なので、画面と入稿データで同じ粒になる */
 function finish(g,x,y,w,h){
   if(!(P.kb||P.kw||P.gr||P.fe||P.cr))return;
-  const im=g.getImageData(x,y,w,h),d=im.data,S=28,tb=P.kb*1.7,tw=255-P.kw*1.7,amp=P.gr*.7,cell=Math.max(w/900,1e-6);
+  const im=g.getImageData(x,y,w,h),d=im.data,S=28,tb=P.kb*1.7,tw=255-P.kw*1.7,amp=P.gr*.35,cell=Math.max(w/900,1e-6);
   /* フチをなじませる：四辺から内側へ、短い辺の最大35%の幅でなめらかに透明にする（四隅は丸く抜ける） */
   const F=P.fe/100*Math.min(w,h)*.35,ss=v=>v>=1?1:v<=0?0:v*v*(3-2*v);
   /* ひび割れ：古着のプリントのような縦のひび。プリント幅を900単位として、縦の細い線を列ごとにばらばらの位置・長さ・揺れで入れる（横のひびは入れない）。
