@@ -282,7 +282,7 @@ function applyLock(){
   const on=LOCK();
   if(on){P.zoom=100;P.px=P.py=50;P.fin='color';P.br=P.ct=P.sat=P.kb=P.kw=P.gr=P.fe=P.cr=0;P.op=DEF.op}
   const row=id=>{const e=document.getElementById(id);return e&&e.closest('.row')};
-  const hide=[$('#looks'),$('#looks')&&$('#looks').previousElementSibling,$('#looknote'),$('#ratios'),$('#ratios')&&$('#ratios').previousElementSibling,row('zoom'),row('zoom')&&row('zoom').previousElementSibling,row('px'),row('py'),
+  const hide=[$('#ratios'),$('#ratios')&&$('#ratios').previousElementSibling,row('zoom'),row('zoom')&&row('zoom').previousElementSibling,row('px'),row('py'),
     $('#fins'),$('#fins')&&$('#fins').previousElementSibling,row('op'),row('op')&&row('op').previousElementSibling,row('op')&&row('op').nextElementSibling,$('#adjbox')];
   hide.forEach(e=>{if(e)e.hidden=on});
   const note=(pane,txt)=>{let n=document.querySelector(`.pane[data-p="${pane}"] .locknote`);
@@ -320,7 +320,6 @@ function render(){
   $('#logoals').innerHTML=[['l','左'],['c','中央'],['r','右']].map(([k,n])=>`<button class="opt chip" data-la="${k}" ${pressed(k===P.logoAl)}>${n}</button>`).join('');if(P.logo!=='none'||P.back!=='none')logoImg();
   $('#backposs').innerHTML=[['neck','首の後ろ'],['center','背中の中央']].map(([k,n])=>`<button class="opt chip" data-bp="${k}" ${pressed(BACK_PRESET[k].w===P.backW&&BACK_PRESET[k].y===P.backY)}>${n}</button>`).join('');
   $('#psizes').innerHTML=PSIZES.map(s=>`<button class="opt chip" data-ps="${s.id}" ${pressed(P.size===s.cm)}>${s.name}<span class="ptag">${s.cm}cm</span></button>`).join('');
-  {const cur=lookNow();$('#looks').innerHTML=LOOKS.map(l=>`<button class="opt chip" data-look="${l.id}" ${pressed(l.id===cur)}>${l.name}</button>`).join('');$('#looknote').textContent=cur?'押すだけで、まとめて調整されます':'いまは「もっと調整する」で細かく変えた状態です'}
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
   {const pre=[['','標準（'+(P.color==='white'?'白Tは黒':'濃色Tは白')+'）',B.ink]],cur=P.capColor.toLowerCase();
    $('#capc').innerHTML=pre.map(([v,n,d])=>`<button class="opt chip" data-cc="${v}" ${pressed(cur===v)}><i class="dot" style="background:${d||v};display:inline-block;vertical-align:-3px;margin-right:8px"></i>${n}</button>`).join('');}
@@ -362,7 +361,7 @@ on('#tsizes','data-z',v=>{P.tsize=v;render()});
 on('#ratios','data-r',v=>{P.ratio=v;render()});
 on('#fins','data-fin',v=>{P.fin=v;render()});
 on('#psizes','data-ps',v=>{const s=PSIZES.find(x=>x.id===v);if(s){P.size=s.cm;render();showBadge(sizeTxt())}});
-on('#looks','data-look',v=>{const L=LOOKS.find(l=>l.id===v);if(L){Object.assign(P,L.v);render()}});
+/* 仕上がりのテイスト（プリセット）は不要とのことで外した（2026-12-24）。LOOKS は残してある */
 on('#logos','data-logo',v=>{P.logo=P.logoPos=v;VIEW='front';render()});
 on('#logoside','data-ls',v=>{if(v==='front'){P.logo=P.logoPos;P.back='none';VIEW='front'}else if(v==='back'){P.logo='none';P.back='logo';VIEW='back'}else{P.logo=P.back='none';VIEW='front'}render()});
 on('#logocols','data-lc',v=>{P.logoCol=v;render()});
