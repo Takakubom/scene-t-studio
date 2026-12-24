@@ -237,6 +237,13 @@ function sample(){
   gr=g.createRadialGradient(960,400,500,960,400,1150);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,1920,h);
   g.restore();return c;
 }
+/* 選んだシーンを、Tシャツの後ろ（グレーの所）に半透明で敷く */
+function sceneBg(){const v=document.querySelector('.view');if(!v)return;let bg=v.querySelector('.scenebg');
+  if(!bg){bg=document.createElement('div');bg.className='scenebg';bg.setAttribute('aria-hidden','true');v.prepend(bg)}
+  const sc=scenes[sel];if(!sc){bg.style.backgroundImage='';bg.classList.remove('on');return}
+  if(!sc._bg){const s=Math.min(1,900/Math.max(sc.cv.width,sc.cv.height)),c=document.createElement('canvas');c.width=Math.round(sc.cv.width*s);c.height=Math.round(sc.cv.height*s);c.getContext('2d').drawImage(sc.cv,0,0,c.width,c.height);sc._bg='url('+c.toDataURL('image/jpeg',.72)+')'}
+  if(bg.dataset.k!==String(sel)+(sc.key||'')+sc.cv.width){bg.dataset.k=String(sel)+(sc.key||'')+sc.cv.width;bg.style.backgroundImage=sc._bg}
+  bg.classList.add('on')}
 function addScene(cv,t,name,sample=false,key=''){
   const rect=bars(cv),th=document.createElement('canvas');th.width=240;th.height=150;
   const tg=th.getContext('2d'),r=rect.w/rect.h,R=240/150;let sw=rect.w,sh=rect.h;if(r>R)sw=sh*R;else sh=sw/R;
@@ -285,6 +292,7 @@ function render(){
   $('#base').alt=item();
   $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${itFee(k)?`<span class="ptag">+${yen(itFee(k))}</span>`:''}</button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
+  sceneBg();
   $('#cols').innerHTML=COLORS.map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
   {const c=document.getElementById('crbtn');if(c){c.setAttribute('aria-pressed',!!P.cr);c.textContent=P.cr?'オン':'オフ'}}
   {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';n.textContent='フェードブラックは製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';$('#cols').after(n)}n.hidden=P.color!=='fade'}

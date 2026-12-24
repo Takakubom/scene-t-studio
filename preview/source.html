@@ -413,11 +413,13 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
    touch tablets get a little larger for fingers; big desktop screens (iMac and up) scale up
    so the controls don't shrink next to a huge T-shirt. Phones (≤900px) use their own layout at 1. */
 :root{--z:.8}
-@media (min-width:901px) and (pointer:coarse){:root{--z:.9}}
-@media (min-width:1700px) and (min-height:1000px){:root{--z:.95}}
-@media (min-width:2100px) and (min-height:1150px){:root{--z:1.1}}
-@media (min-width:2700px) and (min-height:1450px){:root{--z:1.35}}
-@media (min-width:3400px) and (min-height:1800px){:root{--z:1.7}}
+/* PC：文字とボタンを見やすく（2026-12-24 拡大。.8→.94 など） */
+@media (min-width:901px){:root{--z:.94}}
+@media (min-width:901px) and (pointer:coarse){:root{--z:1}}
+@media (min-width:1700px) and (min-height:1000px){:root{--z:1.12}}
+@media (min-width:2100px) and (min-height:1150px){:root{--z:1.2}}
+@media (min-width:2700px) and (min-height:1450px){:root{--z:1.45}}
+@media (min-width:3400px) and (min-height:1800px){:root{--z:1.8}}
 /* phones: "start over" shows as an icon only, so it never runs under the FRONT/BACK switch */
 @media (max-width:600px){#tosample{font-size:0;gap:0;width:30px;height:30px;padding:0;justify-content:center}#tosample svg{width:14px;height:14px}}
 /* a little free space between the price and the buttons */
@@ -471,13 +473,10 @@ html,body{overscroll-behavior-x:none}
 #shipv{display:none!important}
 /* studio screen: the corner logo is the title only (no "presented by SAMANSA") */
 .sbrand small{display:none!important}
-/* アイテムと色は1行に1つのリスト：名前は左、追加料金は右（3列だと詰まるため） */
-#items,#cols{grid-template-columns:1fr!important;gap:6px!important}
-.crkrow .crkbtn{flex:0 0 auto;min-width:76px;min-height:30px;padding:4px 16px;font-size:12px;border-radius:999px;margin-left:auto}
-#items .optrow,#cols .optrow{flex-wrap:nowrap!important;justify-content:flex-start;gap:12px;min-height:46px;padding:0 16px;text-align:left}
-#items .optrow .ptag,#cols .optrow .ptag{flex:none;margin:0 0 0 auto!important;font-size:12px}
-#items .optrow svg{width:20px;height:20px}
-#cols .optrow .dot{flex:none}
+/* アイテムと色は横に3つ。名前の下に追加料金 */
+#items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
+#items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
 .fadenote{margin:8px 0 0}
 /* top screen: logo + a start button right under it (no bottom card) */
 .fv-brand{height:100%}
@@ -489,6 +488,27 @@ html,body{overscroll-behavior-x:none}
 .fv-start:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (max-width:700px){.fv-start{min-height:46px;padding:12px 24px;margin-top:24px}}
 @media (prefers-reduced-motion:reduce){.fv-start{transition:none}.fv-start:hover{transform:none}}
+/* PC：小さすぎた文字を一段上げる */
+@media (min-width:901px){
+  .shell .stepnav button{font-size:13px}
+  .shell .sub,.shell .grp{font-size:13px;color:#b8b4ae}
+  .shell .opt{font-size:14px}
+  .shell .ptag{font-size:12px}
+  .shell .sztab{font-size:13px}
+  .shell .note{font-size:12.5px;line-height:1.65}
+  .shell .row{font-size:14px}.shell .row output{font-size:13px}
+  .shell .adj .row{grid-template-columns:7.2em minmax(0,1fr) 4.6em}
+  .shell .wiznav .btn{font-size:14px;min-height:46px}
+  .shell .wiznav .pricebar b{font-size:22px}.shell .wiznav .pricebar>span{font-size:10px}.shell .wiznav .pricebar small{font-size:11px}
+  .shell .chk,.shell .link{font-size:13px}
+  .hbtns .reset{font-size:12px}.hbtns svg{width:16px;height:16px}
+  .imgbtn{font-size:12px}
+  .wk b{font-size:16px}.wk small{font-size:12px}
+}
+/* 選んだシーンの半透明背景（Tシャツの後ろ） */
+.view>.scenebg{position:absolute;inset:-24px;z-index:0;background:center/cover no-repeat;opacity:0;filter:blur(10px) saturate(.9);transition:opacity .35s;pointer-events:none}
+.view>.scenebg.on{opacity:.42}
+.view>.stage{z-index:1}
 </style>
 </head>
 <body>
@@ -911,6 +931,13 @@ function sample(){
   gr=g.createRadialGradient(960,400,500,960,400,1150);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,1920,h);
   g.restore();return c;
 }
+/* 選んだシーンを、Tシャツの後ろ（グレーの所）に半透明で敷く */
+function sceneBg(){const v=document.querySelector('.view');if(!v)return;let bg=v.querySelector('.scenebg');
+  if(!bg){bg=document.createElement('div');bg.className='scenebg';bg.setAttribute('aria-hidden','true');v.prepend(bg)}
+  const sc=scenes[sel];if(!sc){bg.style.backgroundImage='';bg.classList.remove('on');return}
+  if(!sc._bg){const s=Math.min(1,900/Math.max(sc.cv.width,sc.cv.height)),c=document.createElement('canvas');c.width=Math.round(sc.cv.width*s);c.height=Math.round(sc.cv.height*s);c.getContext('2d').drawImage(sc.cv,0,0,c.width,c.height);sc._bg='url('+c.toDataURL('image/jpeg',.72)+')'}
+  if(bg.dataset.k!==String(sel)+(sc.key||'')+sc.cv.width){bg.dataset.k=String(sel)+(sc.key||'')+sc.cv.width;bg.style.backgroundImage=sc._bg}
+  bg.classList.add('on')}
 function addScene(cv,t,name,sample=false,key=''){
   const rect=bars(cv),th=document.createElement('canvas');th.width=240;th.height=150;
   const tg=th.getContext('2d'),r=rect.w/rect.h,R=240/150;let sw=rect.w,sh=rect.h;if(r>R)sw=sh*R;else sh=sw/R;
@@ -947,6 +974,7 @@ function render(){
   $('#base').alt=item();
   $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${itFee(k)?`<span class="ptag">+${yen(itFee(k))}</span>`:''}</button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
+  sceneBg();
   $('#cols').innerHTML=COLORS.map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
   {const c=document.getElementById('crbtn');if(c){c.setAttribute('aria-pressed',!!P.cr);c.textContent=P.cr?'オン':'オフ'}}
   {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';n.textContent='フェードブラックは製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';$('#cols').after(n)}n.hidden=P.color!=='fade'}
