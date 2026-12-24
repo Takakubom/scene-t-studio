@@ -422,6 +422,13 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .locknote{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mute);line-height:1.6}
 /* "pick from the film": only the player, the scrub bar and 「このシーンを切り取る」 (no frame-step buttons, no contact sheet) */
 #vwrap .st5,#sheet{display:none!important}
+.player{position:relative}
+.vplay{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vplay span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(10,10,10,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .25s ease,transform .25s ease}
+.vplay svg{width:24px;height:24px;fill:#fff}.vplay .i-pause{display:none}
+.vplay.on span{opacity:0;transform:scale(.9)}.vplay.on .i-play{display:none}.vplay.on .i-pause{display:block}
+@media (hover:hover){.vplay.on:hover span{opacity:1;transform:none}}
+.vplay:focus-visible span{outline:2px solid #fff;outline-offset:2px}
 /* no check-mark badge on the selected option (the white outline already shows it) */
 .opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:none!important;display:none!important}
 /* phones: a slightly taller T-shirt box */
@@ -453,7 +460,7 @@ html,body{overscroll-behavior-x:none}
 /* studio screen: the corner logo is the title only (no "presented by SAMANSA") */
 .sbrand small{display:none!important}
 #items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.crts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 8px}.crts[hidden]{display:none}.crts .chip{min-height:30px;font-size:12px;padding:4px 0}
+.crkrow .crkbtn{flex:0 0 auto;min-width:76px;min-height:30px;padding:4px 16px;font-size:12px;border-radius:999px;margin-left:auto}
 #items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
 #items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
 .fadenote{margin:8px 0 0}
