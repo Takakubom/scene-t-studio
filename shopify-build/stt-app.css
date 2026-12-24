@@ -511,6 +511,8 @@ html,body{overscroll-behavior-x:none}
 .wsam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#f0ede8;text-decoration:none;font-size:14px;transition:background .15s}
 .wsam:hover{background:rgba(255,255,255,.08)}.wsam svg{width:13px;height:13px;opacity:.8}
 .wsamnote{margin:8px 0 0;font-size:11px;color:#8a877f;text-align:center}
+.wbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.wbtns #wuse,.wbtns .wsam{grid-column:auto;margin:0;width:100%;min-height:48px;font-size:14px;white-space:nowrap}
+@media (max-width:400px){.wbtns{gap:8px}.wbtns #wuse,.wbtns .wsam{font-size:13px;padding-left:4px;padding-right:4px}.wbtns .wsam{gap:4px}.wbtns .wsam svg{width:11px;height:11px}}
 /* 作品名はやや小さく（2026-12-24） */
 @media (max-width:900px){.wk b{font-size:14px}}
 /* アイテムと色のボタンを縦に大きく（2026-12-24） */
