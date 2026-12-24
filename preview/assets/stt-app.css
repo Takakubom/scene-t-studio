@@ -465,6 +465,9 @@ html,body{overscroll-behavior-x:none}
 #items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 #items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
 #items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
+/* アイテムと色のボタンを縦に大きく（2026-12-24） */
+.shell #items .optrow,.shell #cols .optrow{min-height:68px;padding-top:10px;padding-bottom:10px;row-gap:5px}
+@media (max-width:900px){.shell #items .optrow,.shell #cols .optrow{min-height:58px;padding-top:8px;padding-bottom:8px;row-gap:3px}}
 .fadenote{margin:8px 0 0}
 /* top screen: logo + a start button right under it (no bottom card) */
 .fv-brand{height:100%}
