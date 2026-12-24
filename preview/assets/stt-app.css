@@ -483,7 +483,7 @@ html,body{overscroll-behavior-x:none}
 .rtoast button{border:1px solid rgba(255,255,255,.22);background:none;color:inherit;font:inherit;font-size:12px;padding:7px 12px;border-radius:999px;cursor:pointer}
 @media (max-width:900px){.rtoast{bottom:96px;font-size:12px;gap:10px}}
 /* 作品リスト：右に ▶（予告編）と ＋（作品情報） */
-.wkr{position:relative}.wkr .wk{width:100%;padding-right:92px}
+.wkr{position:relative}.wkr .wk{width:100%;padding-right:54px}
 .wkact{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
 .wkb{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f0ede8;display:grid;place-items:center;cursor:pointer;transition:background .15s}
 .wkb:hover{background:rgba(255,255,255,.16)}.wkb svg{width:14px;height:14px}
