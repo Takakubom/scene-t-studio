@@ -167,7 +167,7 @@ window.STT={
     <div class="oside">
       <dl class="osum" id="osum"></dl>
       <div class="ofoot">
-        <div class="qty"><span>数量</span><button class="btn" id="qm" aria-label="1つ減らす">−</button><output id="qv">1</output><button class="btn" id="qp" aria-label="1つ増やす">＋</button></div>
+        <div class="qty"><span>数量</span><button class="btn" id="qm" aria-label="1つ減らす">−</button><output id="qv">1</output><button class="btn" id="qp" aria-label="1つ増やす">+</button></div>
         <div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>
         <p class="shipnote" id="shipv2"></p>
         <button class="btn dark wide" id="order">カートに追加する</button>
@@ -220,7 +220,7 @@ window.STT={
   "settings": [
     { "type": "product", "id": "product", "label": "注文用の商品", "info": "商品ページで使うときは空欄のまま（その商品を使う）。ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" },
     { "type": "header", "content": "出荷予定の表示" },
-    { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日を除いて数えます（祝日は考慮しません）" },
+    { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日・祝日・年末年始（12/29〜1/3）を除いて数えます" },
     { "type": "range", "id": "ship_cutoff", "label": "当日扱いにする締め時刻（時）", "min": 0, "max": 23, "step": 1, "default": 12 }
   ]
 }

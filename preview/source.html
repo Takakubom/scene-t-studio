@@ -673,7 +673,7 @@ html,body{overscroll-behavior-x:none}
     <div class="oside">
       <dl class="osum" id="osum"></dl>
       <div class="ofoot">
-        <div class="qty"><span>数量</span><button class="btn" id="qm" aria-label="1つ減らす">−</button><output id="qv">1</output><button class="btn" id="qp" aria-label="1つ増やす">＋</button></div>
+        <div class="qty"><span>数量</span><button class="btn" id="qm" aria-label="1つ減らす">−</button><output id="qv">1</output><button class="btn" id="qp" aria-label="1つ増やす">+</button></div>
         <div class="otot"><span>合計</span><b id="ototv"></b><small>税抜</small></div>
         <button class="btn dark wide" id="order">カートに追加する</button>
         <p class="note" style="margin:8px 0 0;text-align:center">※全て税抜表示です</p>
@@ -953,7 +953,7 @@ function addScene(cv,t,name,sample=false,key=''){
 
 /* ---------- render ---------- */
 const pressed=b=>`aria-pressed="${b}"`;
-const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
+const item=()=>`${it().name}・${BODY[P.color].name}`;
 const PRICE={base:4000,black:500,long:1000,back:1500,backBlack:2000,logo:1000,sweat:2000,fade:1000},colFee=c=>c==='black'?PRICE.black:c==='fade'?PRICE.fade:0,itFee=i=>i==='long'?PRICE.long:i==='sweat'?PRICE.sweat:0,backFee=()=>dark()?PRICE.backBlack:PRICE.back,unitPrice=()=>PRICE.base+colFee(P.color)+itFee(P.item)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?backFee():0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function applyLock(){
   const on=LOCK();

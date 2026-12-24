@@ -254,14 +254,16 @@ function addScene(cv,t,name,sample=false,key=''){
 
 /* ---------- render ---------- */
 const pressed=b=>`aria-pressed="${b}"`;
-const item=()=>`フォト${it().name}（${BODY[P.color].name}）`;
+const item=()=>`${it().name}・${BODY[P.color].name}`;
 const STTV=(window.STT&&STT.variants)||{};
-/* 出荷予定：締め時刻までの注文は当日から、過ぎたら翌日から数えて N 営業日後（土日を除く・祝日は考慮しない） */
+/* 出荷予定：締め時刻までの注文は当日から、過ぎたら翌日から数えて N 営業日後（土日・祝日・年末年始12/29〜1/3を除く） */
+const STT_HOL=new Set(['2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23']);
 function sttShip(){const S=(window.STT&&STT.ship)||{days:7,cutoff:12};if(!(S.days>0)){['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e)e.hidden=true});return}
   const now=new Date(Date.now()+9*36e5),d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));if(now.getUTCHours()>=S.cutoff)d.setUTCDate(d.getUTCDate()+1);
-  let n=S.days;while(n>0){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w!==0&&w!==6)n--}
+  const ymd=x=>x.toISOString().slice(0,10),md=x=>ymd(x).slice(5),off=x=>{const w=x.getUTCDay();return w===0||w===6||STT_HOL.has(ymd(x))||md(x)>='12-29'||md(x)<='01-03'};
+  let n=S.days;while(n>0){d.setUTCDate(d.getUTCDate()+1);if(!off(d))n--}
   const en=document.documentElement.lang==='en',W='日月火水木金土'[d.getUTCDay()],M=d.getUTCMonth()+1,D=d.getUTCDate();
-  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷`;
+  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷<span style="display:block">（土日祝・年末年始を除いて数えます）</span>`;
   ['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e&&e.innerHTML!==h)e.innerHTML=h})}
 const bodyKey=()=>it().name+'・'+BODY[P.color].name,logoKey=()=>P.logo!=='none'?'オモテ':P.back!=='none'?'ウラ':'なし',curVar=()=>STTV[bodyKey()+'|'+P.tsize+'|'+logoKey()];
 const vp=(b,l)=>{const v=STTV[b+'|M|'+l];return v?v.price:NaN};
@@ -336,6 +338,9 @@ function draw(){
   save();
 }
 let qty=1;
+/* 確認画面に出す行（お客様が見て分かる項目だけ） */
+const sttRows=()=>{const w=work(),sc=scenes[sel],r=[['作品',w?w.t:'—'],['シーン',sc?(sc.t==null?'おすすめ'+(sc.key?' '+(+sc.key.split('-').pop()+1):''):tc(sc.t)):'—'],['アイテム',item()],['サイズ',P.tsize],['プリント',sizeTxt().replace('（縦に収まる最大）','')]];
+  if(P.logo!=='none')r.push(['作品ロゴ','オモテ（+'+yen(PRICE.logo)+'）']);else if(P.back!=='none')r.push(['作品ロゴ','ウラ（+'+yen(backFee())+'）']);return r};
 const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税込）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['色味',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}${P.kb||P.kw?`・黒を抜く${P.kb}・白を抜く${P.kw}`:''}${P.gr?`・ノイズ${P.gr}`:''}${P.fe?`・フチをなじませる${P.fe}`:''}${P.cr?'・ひび割れ加工あり':''}`],[P.logo==='none'?'作品ロゴ':'作品ロゴ（オモテ）',P.logo==='none'?'なし':({above:'写真の上',below:'写真の下',over:'写真に重ねる'})[P.logo]+'・'+({l:'左',c:'中央',r:'右'})[P.logoAl]+'・幅'+P.logoW+'%・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オリジナル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(PRICE.logo)+'）'],...(P.back!=='none'?[['作品ロゴ（ウラ）','首元から'+P.backY+'cm・幅'+P.backW+'cm'+'・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オリジナル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(backFee())+'）']]:[]),['コピーライト',credit()||'なし']].filter(([k,v])=>!(k==='作品ロゴ'&&v==='なし'&&P.back!=='none'))};
 const summary=()=>{const sc=scenes[sel],s=slot();return [item(),`シーン：${sc?sc.name+(sc.t==null?'':' '+tc(sc.t)):'なし'}`,`位置：${s.name}・首元から${P.neck}cm・${sizeTxt()}`,`トリミング：${ratio().name}・拡大${P.zoom}%・横${P.px}・縦${P.py}`,`色味：${FINS.find(f=>f.id===P.fin).name}・不透明度${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}${P.kb||P.kw?`・黒を抜く${P.kb}・白を抜く${P.kw}`:''}${P.gr?`・ノイズ${P.gr}`:''}${P.fe?`・フチをなじませる${P.fe}`:''}${P.cr?'・ひび割れ加工あり':''}`,`コピーライト：${credit()?credit()+'（'+'右下'+'）':'なし'}`,`文字色：${ink().toUpperCase()}`].join('\n')};
 
@@ -533,7 +538,7 @@ $('#export').onclick=async()=>{
   if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png')}$('#othf').src=$('#outimg').src;$('#othb').src=$('#outback').src;$('#othumbs').hidden=P.back==='none';showFace('front');
   $('#prinfo').textContent=`入稿用：${pp.width}×${pp.height}px（背景透明・元映像の解像度のまま・不透明度${P.op}%）`;
   $('#saveMsg').textContent='';$('#dl').hidden=$('#dlp').hidden=false;
-  $('#osum').innerHTML=orderRows().filter(([k])=>['作品','アイテム','サイズ'].includes(k)).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
+  $('#osum').innerHTML=sttRows().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
   $('#ordform').hidden=false;$('#orddone').hidden=true;$('#dlg').showModal();
 };
 /* inside Claude the downloads capability saves the file; on the demo site a plain link download does it */

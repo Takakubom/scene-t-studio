@@ -85,12 +85,14 @@ js=one(js,"unitPrice=()=>PRICE.base+","unitPrice=()=>{const v=curVar();return v?
 js=one(js,"['単価',yen(unitPrice())+'（税抜）']","['単価',yen(unitPrice())+'（税込）']")
 js=one(js,"$('#pricev').textContent=yen(unitPrice());","$('#pricev').textContent=yen(unitPrice());sttShip();")
 js=one(js,"const STTV=(window.STT&&STT.variants)||{};",r'''const STTV=(window.STT&&STT.variants)||{};
-/* 出荷予定：締め時刻までの注文は当日から、過ぎたら翌日から数えて N 営業日後（土日を除く・祝日は考慮しない） */
+/* 出荷予定：締め時刻までの注文は当日から、過ぎたら翌日から数えて N 営業日後（土日・祝日・年末年始12/29〜1/3を除く） */
+const STT_HOL=new Set(['2026-01-01','2026-01-12','2026-02-11','2026-02-23','2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06','2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23','2026-10-12','2026-11-03','2026-11-23','2027-01-01','2027-01-11','2027-02-11','2027-02-23','2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05','2027-07-19','2027-08-11','2027-09-20','2027-09-23','2027-10-11','2027-11-03','2027-11-23']);
 function sttShip(){const S=(window.STT&&STT.ship)||{days:7,cutoff:12};if(!(S.days>0)){['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e)e.hidden=true});return}
   const now=new Date(Date.now()+9*36e5),d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));if(now.getUTCHours()>=S.cutoff)d.setUTCDate(d.getUTCDate()+1);
-  let n=S.days;while(n>0){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w!==0&&w!==6)n--}
+  const ymd=x=>x.toISOString().slice(0,10),md=x=>ymd(x).slice(5),off=x=>{const w=x.getUTCDay();return w===0||w===6||STT_HOL.has(ymd(x))||md(x)>='12-29'||md(x)<='01-03'};
+  let n=S.days;while(n>0){d.setUTCDate(d.getUTCDate()+1);if(!off(d))n--}
   const en=document.documentElement.lang==='en',W='日月火水木金土'[d.getUTCDay()],M=d.getUTCMonth()+1,D=d.getUTCDate();
-  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷`;
+  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷<span style="display:block">（土日祝・年末年始を除いて数えます）</span>`;
   ['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e&&e.innerHTML!==h)e.innerHTML=h})}''')
 # ---- JS: export also renders the back print, keeps blobs for the cart
 a="  out={mock:await blob(c),print:await blob(pp)};"
@@ -151,7 +153,11 @@ sttCount();""")
 js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax", "※価格はすべて税込です": "* All prices include tax", "ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。": "Each item is printed to order, so we can’t accept returns, exchanges or cancellations for change of mind (defective items excepted).", "（税込）": " (incl. tax)", "デザインはご注文と一緒に保存されます。": "Your design is saved with your order.", "カートを見る": "View cart", "続けてデザインする": "Keep designing", "ショップ": "Shop", "カート": "Cart", "カートに追加しています…": "Adding to cart…", "ただいま準備中です。もうしばらくお待ちください。": "Coming soon. Please check back shortly.", "カートに追加できませんでした（": "Couldn’t add to cart (", "）。時間をおいてもう一度お試しください。": "). Please try again in a moment."')
 # langsw: hide the shop nav labels from translation? (translated via dictionary)
 # ---- order review: a simple modal (small image, 作品/アイテム/サイズ, quantity, total, button, note)
-js=one(js,"$('#osum').innerHTML=orderRows().map(","$('#osum').innerHTML=orderRows().filter(([k])=>['作品','アイテム','サイズ'].includes(k)).map(")
+js=one(js,"$('#osum').innerHTML=orderRows().map(","$('#osum').innerHTML=sttRows().map(")
+js=one(js,"const orderRows=()=>",r"""/* 確認画面に出す行（お客様が見て分かる項目だけ） */
+const sttRows=()=>{const w=work(),sc=scenes[sel],r=[['作品',w?w.t:'—'],['シーン',sc?(sc.t==null?'おすすめ'+(sc.key?' '+(+sc.key.split('-').pop()+1):''):tc(sc.t)):'—'],['アイテム',item()],['サイズ',P.tsize],['プリント',sizeTxt().replace('（縦に収まる最大）','')]];
+  if(P.logo!=='none')r.push(['作品ロゴ','オモテ（+'+yen(PRICE.logo)+'）']);else if(P.back!=='none')r.push(['作品ロゴ','ウラ（+'+yen(backFee())+'）']);return r};
+const orderRows=()=>""")
 css+="""
 /* ---- order review = simple modal ---- */
 .odlg,.shell .odlg{width:min(92vw,420px)!important;height:fit-content!important;max-height:88dvh!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.1)!important;margin:auto!important;overflow:auto}
@@ -173,6 +179,11 @@ css+="""
 .odlg .qty .btn{width:34px!important;min-height:34px!important;border-radius:50%!important}
 .odlg .otot{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px!important}.odlg .otot span{margin-right:auto;color:#9a978f;font-size:13px}.odlg .otot b{font-size:24px!important}
 .odlg .shipnote{margin:0 0 14px;text-align:right;font-size:11px}
+/* 確認画面の手直し（2026-12-24） */
+.odlg .ogrid{grid-template-columns:116px minmax(0,1fr)!important;align-items:start!important}
+.odlg .oimgs img{width:116px!important;height:116px!important;object-fit:contain!important;background:#2a2928}
+.odlg .osum dt,.odlg .osum dd{padding:4px 0!important}
+.odlg .qty .btn{font:400 18px/1 Inter,system-ui,sans-serif!important;display:grid;place-items:center;padding:0!important}
 .odlg #order{border-radius:999px!important;min-height:50px}
 .odlg .ofoot>.note:not(.policy):not(#saveMsg),.odlg .more{display:none!important}
 .odlg .policy{font-size:10.5px;line-height:1.6;margin:10px 0 0;text-align:center;color:#9a978f}
@@ -246,7 +257,7 @@ window.STT={
   "settings": [
     { "type": "product", "id": "product", "label": "注文用の商品", "info": "商品ページで使うときは空欄のまま（その商品を使う）。ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" },
     { "type": "header", "content": "出荷予定の表示" },
-    { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日を除いて数えます（祝日は考慮しません）" },
+    { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日・祝日・年末年始（12/29〜1/3）を除いて数えます" },
     { "type": "range", "id": "ship_cutoff", "label": "当日扱いにする締め時刻（時）", "min": 0, "max": 23, "step": 1, "default": 12 }
   ]
 }

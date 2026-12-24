@@ -539,6 +539,11 @@ html,body{overscroll-behavior-x:none}
 .odlg .qty .btn{width:34px!important;min-height:34px!important;border-radius:50%!important}
 .odlg .otot{display:flex;align-items:baseline;gap:6px;margin:12px 0 2px!important}.odlg .otot span{margin-right:auto;color:#9a978f;font-size:13px}.odlg .otot b{font-size:24px!important}
 .odlg .shipnote{margin:0 0 14px;text-align:right;font-size:11px}
+/* 確認画面の手直し（2026-12-24） */
+.odlg .ogrid{grid-template-columns:116px minmax(0,1fr)!important;align-items:start!important}
+.odlg .oimgs img{width:116px!important;height:116px!important;object-fit:contain!important;background:#2a2928}
+.odlg .osum dt,.odlg .osum dd{padding:4px 0!important}
+.odlg .qty .btn{font:400 18px/1 Inter,system-ui,sans-serif!important;display:grid;place-items:center;padding:0!important}
 .odlg #order{border-radius:999px!important;min-height:50px}
 .odlg .ofoot>.note:not(.policy):not(#saveMsg),.odlg .more{display:none!important}
 .odlg .policy{font-size:10.5px;line-height:1.6;margin:10px 0 0;text-align:center;color:#9a978f}
