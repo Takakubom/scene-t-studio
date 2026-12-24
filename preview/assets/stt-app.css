@@ -482,6 +482,28 @@ html,body{overscroll-behavior-x:none}
 .rtoast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .rtoast button{border:1px solid rgba(255,255,255,.22);background:none;color:inherit;font:inherit;font-size:12px;padding:7px 12px;border-radius:999px;cursor:pointer}
 @media (max-width:900px){.rtoast{bottom:96px;font-size:12px;gap:10px}}
+/* 作品リスト：右に ▶（予告編）と ＋（作品情報） */
+.wkr{position:relative}.wkr .wk{width:100%;padding-right:92px}
+.wkact{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+.wkb{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#f0ede8;display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.wkb:hover{background:rgba(255,255,255,.16)}.wkb svg{width:14px;height:14px}
+/* 作品情報モーダル */
+.wdlg{width:min(94vw,560px);max-width:none;max-height:90dvh;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:rgba(18,17,16,.96);color:#f0ede8;color-scheme:dark;overflow:auto;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.wdlg::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.wdlg[open]{animation:zin .26s cubic-bezier(.2,.7,.2,1)}
+.wbox{position:relative}
+.wclose{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}.wclose svg{width:14px;height:14px}
+.wvid{background:#000;display:flex;justify-content:center}.wvid video{width:100%;aspect-ratio:16/9;max-height:44dvh;display:block;object-fit:contain;background:#000}
+.winfo{padding:18px 22px 22px}
+.winfo h2{margin:0;font-size:20px;font-weight:600;line-height:1.3}
+.worig{margin:2px 0 0;font:13px/1.4 Inter,sans-serif;color:#9a978f}
+.wmeta{margin:10px 0 0;font-size:12.5px;color:#b8b4ae}
+.waward{display:inline-block;margin:10px 0 0;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:#e9e3d6}
+.wsyn{margin:14px 0 0;font-size:14px;line-height:1.85}
+.wcr{margin:12px 0 0;font-size:11px;color:#8a877f}
+#wuse{width:100%;margin-top:18px;min-height:48px;border-radius:999px;background:#f0ede8;color:#111;border:0;font-size:14px}
+#wuse:disabled{background:rgba(255,255,255,.1);color:#b8b4ae;cursor:default}
+@media (max-width:760px){.wdlg{width:100vw;max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0}.winfo{padding:16px 18px 22px}}
 /* 作品名はやや小さく（2026-12-24） */
 @media (max-width:900px){.wk b{font-size:14px}}
 /* アイテムと色のボタンを縦に大きく（2026-12-24） */

@@ -154,6 +154,17 @@ window.STT={
   <div class="zwrap" id="zwrap"><img id="zimg" alt="Tシャツの拡大表示"></div>
   <div class="zbar"><button class="btn" id="zout" aria-label="縮小">−</button><output id="zlv">100%</output><button class="btn" id="zin" aria-label="拡大">＋</button><span class="zhint">ダブルクリック（ダブルタップ）でも拡大</span><button class="btn" id="zclose">閉じる</button></div>
 </div></dialog>
+<dialog id="wdlg" class="wdlg" aria-labelledby="wtitle"><div class="wbox">
+  <button class="wclose" id="wclose" aria-label="閉じる"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
+  <div class="wvid"><video id="wvid" playsinline controls preload="metadata"></video></div>
+  <div class="winfo">
+    <h2 id="wtitle"></h2><p class="worig" id="worig"></p>
+    <p class="wmeta" id="wmeta"></p><p class="waward" id="waward"></p>
+    <p class="wsyn" id="wsyn"></p>
+    <p class="wcr" id="wcr"></p>
+    <button class="btn dark wide" id="wuse">この作品でつくる</button>
+  </div>
+</div></dialog>
 <dialog id="mdlg" class="mdlg"><div class="dlg">
   <img id="mimg" alt="着用イメージ">
   <p class="note" id="mnote"></p>

@@ -56,7 +56,7 @@ const WORKS=[
   {id:'curfew',t:'リッチーとの1日',o:'Curfew',c:'©2012 FUZZY LOGIC PICTURES',v:STTA('trailers/curfew.mp4')+'?v=2',picks:[null,null,null,null,null,null]},
   {id:'strange',t:'ストレンジ',o:'Strange',c:'©ショートフィルム『ストレンジ』製作委員会　©つゆきゆるこ／リイド社',v:STTA('trailers/strange.mp4'),picks:[null,null,null,null,null,null],lock:true,pickOnly:true},
   {id:'sandwitch',t:'もう一度ここで',o:'The Second Time Around',c:'© Jack Howard',v:STTA('trailers/sandwitch.mp4'),picks:[null,null,null,null,null,null]},
-  {id:'stilldark',t:'still dark',c:'©2019 Yusuke Takahashi',v:STTA('trailers/stilldark.mp4'),picks:[null,null,null,null,null,null]}
+  {id:'stilldark',t:'still dark',o:'still dark',c:'©2019 Yusuke Takahashi',v:STTA('trailers/stilldark.mp4'),picks:[null,null,null,null,null,null]}
 ];
 const work=()=>WORKS.find(w=>w.id===P.work);
 const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,cr:0,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
@@ -399,7 +399,24 @@ function syncNums(){for(const k of Object.keys(NUMK)){const o=$('#'+k+'v');if(!o
   const sp=numSpec(k),inp=w.firstChild;inp.min=sp.min;inp.max=sp.max;inp.step=sp.step;if(document.activeElement!==inp)inp.value=sp.get();w.lastChild.textContent=sp.unit}}
 window.__numsReady=true;syncNums();
 {const n=$('#pickwrap .note');if(n&&!$('#pknote2'))n.innerHTML='おすすめのシーンです。<span id="pknote2">ほかの場面にしたいときは「動画から選ぶ」へ</span>'}
-$('#work').innerHTML=WORKS.map(w=>`<button class="opt wk" role="radio" data-w="${w.id}"><img src="${STTA(`picks/${w.id}-1.jpg`)}" alt=""><span><b>${esc(w.t)}</b>${w.o&&w.o!==w.t?`<small>${esc(w.o)}</small>`:''}</span></button>`).join('');
+$('#work').innerHTML=WORKS.map(w=>`<div class="wkr"><button class="opt wk" role="radio" data-w="${w.id}"><img src="${STTA(`picks/${w.id}-1.jpg`)}" alt=""><span><b>${esc(w.t)}</b>${w.o?`<small>${esc(w.o)}</small>`:''}</span></button><div class="wkact">${w.v?`<button type="button" class="wkb" data-wplay="${w.id}" aria-label="${esc(w.t)}の予告編を再生"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg></button>`:''}<button type="button" class="wkb" data-winfo="${w.id}" aria-label="${esc(w.t)}の作品情報"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button></div></div>`).join('');
+/* 作品情報モーダル：▶は予告編をすぐ再生、＋はあらすじから */
+const WINFO={
+  curfew:{d:'ショーン・クリステンセン',y:'2012',c:'アメリカ',m:'19分',a:'第85回アカデミー賞 短編実写映画賞',s:'人生を終わらせようとしていたその夜、リッチーのもとに疎遠だった姉から「数時間だけ娘を見ていてほしい」と電話が入る。計画を中断して、姪のソフィアと過ごすことになったリッチー。彼を警戒する少女との一夜が、少しずつ二人を変えていく。'},
+  strange:{d:'落合賢',y:'',c:'日本',m:'15分',a:'原作：つゆきゆるこ',s:'東京郊外に暮らす内気な高校生は、ある晩、公園で泣いている女装姿の青年・クマと出会う。ぎこちなくもまっすぐな友情が育つなかで、自分らしく生きようともがくクマの姿が、臆病だった主人公の心も動かしていく。'},
+  sandwitch:{d:'ジャック・ハワード',y:'2025',c:'イギリス',m:'12分',a:'',s:'雨の夜、カフェで店じまいをしていた若いウェイトレスのもとに、見知らぬ年配の女性が「入れてほしい」と訪ねてくる。謎めいた来客との会話は、思いがけない方向へ進んでいく。'},
+  stilldark:{d:'髙橋雄祐',y:'2019',c:'日本',m:'40分',a:'',s:'目の見えない青年ユウキは、ふと入ったレストランのナポリタンに惚れ込み、料理人になると決めて見習いとして働きはじめる。同い年の先輩ケンタや料理長とぶつかり合いながら、自分の夢と一歩ずつ向き合っていく。'}};
+function openWork(id,play){const w=WORKS.find(x=>x.id===id);if(!w)return;const I=WINFO[id]||{},d=$('#wdlg'),v=$('#wvid');
+  $('#wtitle').textContent=w.t;$('#worig').textContent=w.o||'';$('#worig').hidden=!w.o;
+  $('#wmeta').textContent=[I.d&&'監督：'+I.d,[I.c,I.y,I.m].filter(Boolean).join('・')].filter(Boolean).join('　');
+  $('#waward').textContent=I.a||'';$('#waward').hidden=!I.a;$('#wsyn').textContent=I.s||'あらすじは準備中です';$('#wcr').textContent=w.c||'';
+  $('#wuse').textContent=id===P.work?'この作品で作っています':'この作品でつくる';$('#wuse').disabled=id===P.work;$('#wuse').dataset.w=id;
+  if(w.v){if(v.dataset.src!==w.v){v.dataset.src=w.v;v.poster=typeof STTA==='function'?STTA(`picks/${id}-1.jpg`):`picks/${id}-1.jpg?v=11`;v.src=w.v}v.parentElement.hidden=false;v.currentTime=0}else{v.removeAttribute('src');v.parentElement.hidden=true}
+  d.showModal();d.scrollTop=0;if(play&&w.v){v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}}
+const closeWork=()=>{const v=$('#wvid');v.pause();$('#wdlg').close()};
+$('#work').addEventListener('click',e=>{const p=e.target.closest('[data-wplay]'),i=e.target.closest('[data-winfo]');if(p)openWork(p.dataset.wplay,true);else if(i)openWork(i.dataset.winfo,false)});
+$('#wclose').onclick=closeWork;$('#wdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeWork()});$('#wdlg').addEventListener('close',()=>$('#wvid').pause());
+$('#wuse').onclick=()=>{const id=$('#wuse').dataset.w;closeWork();const b=document.querySelector(`#work [data-w="${id}"]`);if(b)b.click()};
 on('#work','data-w',v=>{if(v===P.work)return;P.work=v;const w=work();setBg();
   if(w&&w.v){if(P.mode==='video'&&VIDOK())openTrailer(w);else{P.mode='pick';loadPick(0)}}render()});
 {const c=document.getElementById('crbtn');if(c)c.addEventListener('click',()=>{hist.commit&&hist.commit();P.cr=P.cr?0:1;render()})}
