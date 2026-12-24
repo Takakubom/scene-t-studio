@@ -401,11 +401,11 @@ window.__numsReady=true;syncNums();
 $('#work').innerHTML=WORKS.map(w=>`<div class="wkr"><button class="opt wk" role="radio" data-w="${w.id}"><img src="${STTA(`picks/${w.id}-1.jpg`)}" alt=""><span><b>${esc(w.t)}</b>${w.o?`<small>${esc(w.o)}</small>`:''}</span></button><div class="wkact">${w.v?`<button type="button" class="wkb" data-wplay="${w.id}" aria-label="${esc(w.t)}の予告編を再生"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z" fill="currentColor"/></svg></button>`:''}</div></div>`).join('');
 /* 作品情報モーダル：▶は予告編をすぐ再生、＋はあらすじから */
 const WINFO={
-  curfew:{d:'ショーン・クリステンセン',y:'2012',c:'アメリカ',m:'19分',a:'第85回アカデミー賞 短編実写映画賞',s:'人生を終わらせようとしていたその夜、リッチーのもとに疎遠だった姉から「数時間だけ娘を見ていてほしい」と電話が入る。計画を中断して、姪のソフィアと過ごすことになったリッチー。彼を警戒する少女との一夜が、少しずつ二人を変えていく。'},
-  strange:{d:'落合賢',y:'',c:'日本',m:'15分',a:'原作：つゆきゆるこ',s:'東京郊外に暮らす内気な高校生は、ある晩、公園で泣いている女装姿の青年・クマと出会う。ぎこちなくもまっすぐな友情が育つなかで、自分らしく生きようともがくクマの姿が、臆病だった主人公の心も動かしていく。'},
-  sandwitch:{d:'ジャック・ハワード',y:'2025',c:'イギリス',m:'12分',a:'',s:'雨の夜、カフェで店じまいをしていた若いウェイトレスのもとに、見知らぬ年配の女性が「入れてほしい」と訪ねてくる。謎めいた来客との会話は、思いがけない方向へ進んでいく。'},
-  stilldark:{d:'髙橋雄祐',y:'2019',c:'日本',m:'40分',a:'',s:'目の見えない青年ユウキは、ふと入ったレストランのナポリタンに惚れ込み、料理人になると決めて見習いとして働きはじめる。同い年の先輩ケンタや料理長とぶつかり合いながら、自分の夢と一歩ずつ向き合っていく。'}};
-function openWork(id,play){const w=WORKS.find(x=>x.id===id);if(!w)return;const I=WINFO[id]||{},d=$('#wdlg'),v=$('#wvid');
+  curfew:{tv:STTA('trailers/full_curfew.mp4'),d:'ショーン・クリステンセン',y:'2012',c:'アメリカ',m:'19分',a:'第85回アカデミー賞 短編実写映画賞',s:'人生を終わらせようとしていたその夜、リッチーのもとに疎遠だった姉から「数時間だけ娘を見ていてほしい」と電話が入る。計画を中断して、姪のソフィアと過ごすことになったリッチー。彼を警戒する少女との一夜が、少しずつ二人を変えていく。'},
+  strange:{tv:STTA('trailers/full_strange.mp4'),d:'落合賢',y:'',c:'日本',m:'15分',a:'原作：つゆきゆるこ',s:'東京郊外に暮らす内気な高校生は、ある晩、公園で泣いている女装姿の青年・クマと出会う。ぎこちなくもまっすぐな友情が育つなかで、自分らしく生きようともがくクマの姿が、臆病だった主人公の心も動かしていく。'},
+  sandwitch:{tv:STTA('trailers/full_sandwitch.mp4'),d:'ジャック・ハワード',y:'2025',c:'イギリス',m:'12分',a:'',s:'雨の夜、カフェで店じまいをしていた若いウェイトレスのもとに、見知らぬ年配の女性が「入れてほしい」と訪ねてくる。謎めいた来客との会話は、思いがけない方向へ進んでいく。'},
+  stilldark:{tv:STTA('trailers/full_stilldark.mp4'),d:'髙橋雄祐',y:'2019',c:'日本',m:'40分',a:'',s:'目の見えない青年ユウキは、ふと入ったレストランのナポリタンに惚れ込み、料理人になると決めて見習いとして働きはじめる。同い年の先輩ケンタや料理長とぶつかり合いながら、自分の夢と一歩ずつ向き合っていく。'}};
+function openWork(id,play){const w0=WORKS.find(x=>x.id===id);if(!w0)return;const I=WINFO[id]||{},w={...w0,v:I.tv||w0.v},d=$('#wdlg'),v=$('#wvid');
   $('#wtitle').textContent=w.t;$('#worig').textContent=w.o||'';$('#worig').hidden=!w.o;
   $('#wmeta').textContent=[I.d&&'監督：'+I.d,[I.c,I.y,I.m].filter(Boolean).join('・')].filter(Boolean).join('　');
   $('#waward').textContent=I.a||'';$('#waward').hidden=!I.a;$('#wsyn').textContent=I.s||'あらすじは準備中です';$('#wcr').textContent=w.c||'';
