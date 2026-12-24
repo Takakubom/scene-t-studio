@@ -453,6 +453,7 @@ html,body{overscroll-behavior-x:none}
 /* studio screen: the corner logo is the title only (no "presented by SAMANSA") */
 .sbrand small{display:none!important}
 #items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.crts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 8px}.crts[hidden]{display:none}.crts .chip{min-height:30px;font-size:12px;padding:4px 0}
 #items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
 #items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
 .fadenote{margin:8px 0 0}
