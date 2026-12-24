@@ -507,16 +507,6 @@ html,body{overscroll-behavior-x:none}
 /* 「明るさ・コントラスト・彩度」と「黒白抜き・ノイズ・フチ」の間に軽い区切り */
 .adj .adjsep{height:1px;background:rgba(255,255,255,.09);margin:14px 0 8px}
 .adj .row{grid-template-columns:8.6em minmax(0,1fr) 4.4em!important}
-/* パネルが入りきらない画面（PC）：パネルを広げて2列に */
-@media (min-width:901px){
-  .shell.wide{width:min(calc((100vw - 64px)/var(--z)),calc(((100vh - 116px)/var(--z) - 64px)*.92 + 760px))!important}
-  .shell.wide main{grid-template-columns:minmax(0,1fr) 650px}
-  .shell.wide .panes{overflow:hidden}
-  .shell.wide .pane.on{column-count:2;column-gap:28px;column-fill:balance}
-  .shell.wide .pane.on>*{break-inside:avoid}
-  .shell.wide .pane.on .grp,.shell.wide .pane.on .sub{break-after:avoid}
-  .shell.wide .pane.on>.grp:first-child,.shell.wide .pane.on>.sub:first-child{margin-top:0}
-}
 /* 作品名はやや小さく（2026-12-24） */
 @media (max-width:900px){.wk b{font-size:14px}}
 /* アイテムと色のボタンを縦に大きく（2026-12-24） */

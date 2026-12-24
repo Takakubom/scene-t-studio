@@ -687,17 +687,8 @@ function go(i){stepI=clamp(i,0,NSTEP-1);if(stepI<4&&VIEW!=='front'){VIEW='front'
   document.querySelectorAll('#stepnav [data-go]').forEach(b=>{const k=+b.dataset.go;b.classList.toggle('done',k<stepI);if(k===stepI)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
   /* 操作ヒント（指で動かす・2本指で拡大）は不要とのことで出さない（2026-12-24） */
   if(window.sttIn)try{const R=JSON.parse(localStorage.getItem('stt-scene'));if(R&&R.step!==stepI){R.step=stepI;localStorage.setItem('stt-scene',JSON.stringify(R))}}catch(_){}
-  requestAnimationFrame(fitPanel);
   $('#prev').textContent='戻る';$('#prev').disabled=stepI===0&&!window.fvBack;$('#next').textContent=stepI<NSTEP-1?'次へ':'注文内容を確認する';$('.panes').scrollTop=0}
 $('#stepnav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
-/* PC：右の操作パネルはスクロールさせない。入りきらないときは、パネルを横に広げて2列にし、それでも足りなければ少しだけ縮める */
-function fitPanel(){const sh=document.querySelector('.shell'),ps=document.querySelector('.panes'),cur=document.querySelector('.pane.on');if(!sh||!ps||!cur)return;
-  const all=[...document.querySelectorAll('.pane')],over=()=>ps.scrollHeight-ps.clientHeight>1;all.forEach(p=>p.style.zoom='');sh.classList.remove('wide');if(innerWidth<=900)return;
-  /* どれか1つのステップでも入りきらなければ、全ステップを同じ広いパネルにする（ステップごとにTシャツの大きさが変わらないように） */
-  let need=false;for(const p of all){all.forEach(q=>q.classList.toggle('on',q===p));if(over()){need=true;break}}all.forEach(q=>q.classList.toggle('on',q===cur));
-  if(!need)return;sh.classList.add('wide');if(!over())return;
-  let k=Math.max(.72,ps.clientHeight/ps.scrollHeight);cur.style.zoom=k;let n=0;while(over()&&n++<8){k-=.02;cur.style.zoom=k}}
-addEventListener('resize',()=>{clearTimeout(fitPanel._t);fitPanel._t=setTimeout(fitPanel,120)});
 $('#prev').onclick=()=>{if(stepI===0){if(window.fvBack)window.fvBack()}else go(stepI-1)};
 $('#next').onclick=()=>{if(stepI<NSTEP-1)go(stepI+1);else $('#export').click()};
 go(0);
