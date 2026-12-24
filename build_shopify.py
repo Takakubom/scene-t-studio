@@ -1,5 +1,5 @@
 import re,json,os
-SRC='/home/claude/scene-t-studio/preview/index.html'
+SRC='/home/claude/scene-t-studio/preview/source.html'
 OUT='/home/claude/scene-t-studio/shopify-build'
 s=open(SRC,encoding='utf-8').read()
 lines=s.split('\n')
@@ -221,7 +221,7 @@ js=one(js,"$('#zdlg').showModal();","$('#zdlg').style.background=mockBg();$('#zd
 open(f'{OUT}/stt-app.js','w').write(js)
 section=r'''{%- comment -%}
   Scene T Studio（映画のワンシーンでTシャツを作る特設ページ）
-  正本: takakubom/scene-t-studio の preview/index.html。build_shopify.py で生成している。
+  正本: takakubom/scene-t-studio の preview/source.html。build_shopify.py で生成している。
   ・画像・予告編・stt-app.js/css は、管理画面「ファイル」の stt-*（tees / picks / fvpics / brand / trailers）
   ・価格とカートは、下の「注文用の商品」（48バリエーション：ボディ×サイズ×ロゴ）から取る
   ・「カートに追加する」で入稿データ（背景透明PNG）と完成イメージを注文の明細に添付する
