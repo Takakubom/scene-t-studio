@@ -1753,13 +1753,14 @@ addScene(sample(),null,'サンプル',true);setBg();
  let drag=null,moved=0,last=performance.now(),raf=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
    if(!drag){vel.x*=.94;vel.y*=.94;cam.x+=vel.x*dt;cam.y+=vel.y*dt}
-   if(spin){const p=Math.min(1,(now-spin.t0)/SPIN_MS),e=Math.pow(p,2.4);cam.x=spin.x0+spin.dist*e;vel={x:0,y:0};
+   let surge=1,sp=-1;if(spin){const p=sp=Math.min(1,(now-spin.t0)/SPIN_MS);surge=1+60*Math.sin(Math.min(1,p/.3)*Math.PI/2);vel={x:0,y:0};
      if(!spin.went&&p>=SPIN_GO){spin.went=1;spin.fn()}if(p>=1)spin=null}
-   if(!still)for(const c of cols)c.y+=c.sp*dt*boost*(spin?1+14*Math.min(1,(now-spin.t0)/SPIN_MS):1);   /* every column scrolls on its own, alternating up and down */
-   intro(now);frame();raf=fv.hidden?0:requestAnimationFrame(loop)};
- /* 「はじめる」：背景の壁が一気に横へ回ってから、そのままスタジオへ（回りきる前に薄れていく） */
- const SPIN_MS=1200,SPIN_GO=.5;let spin=null;
- const spinThen=fn=>{if(still||spin||fv.hidden){if(!spin)fn();return}drag=null;fv.classList.add('spin');spin={t0:performance.now(),x0:cam.x,dist:5*W/K(),fn,went:0};
+   if(!still)for(const c of cols)c.y+=c.sp*dt*Math.max(boost,surge);   /* every column scrolls on its own, alternating up and down */
+   intro(now);if(sp>=0)zf=1+1.6*Math.pow(sp,1.8);   /* 起動時の逆：引いた壁がぐっと寄っていく */
+   frame();raf=fv.hidden?0:requestAnimationFrame(loop)};
+ /* 「はじめる」：オープニングのように列が一気に上下へ走ってから、そのままスタジオへ（走っている途中で薄れていく） */
+ const SPIN_MS=1200,SPIN_GO=.42;let spin=null;
+ const spinThen=fn=>{if(still||spin||fv.hidden){if(!spin)fn();return}drag=null;fv.classList.add('spin');spin={t0:performance.now(),fn,went:0};
    if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
  const K=()=>z;
  stage.addEventListener('pointerdown',e=>{if(spin)return;drag={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;stage.setPointerCapture(e.pointerId)});
