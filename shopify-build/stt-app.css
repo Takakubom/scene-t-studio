@@ -468,7 +468,8 @@ html,body{overscroll-behavior-x:none}
 .sbrand small{display:none!important}
 /* アイテムと色は横に3つ。名前の下に追加料金 */
 #items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* 色は左が白系・右が黒系、上が通常・下がフェード */
+#cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}#cols.c4 [data-c="fade"]{grid-column:2}
 #items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
 #items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
 #looks{grid-template-columns:repeat(4,minmax(0,1fr))}#looks .chip{padding-left:2px;padding-right:2px;white-space:nowrap}

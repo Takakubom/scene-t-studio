@@ -480,7 +480,8 @@ html,body{overscroll-behavior-x:none}
 .sbrand small{display:none!important}
 /* アイテムと色は横に3つ。名前の下に追加料金 */
 #items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-#cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* 色は左が白系・右が黒系、上が通常・下がフェード */
+#cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}#cols.c4 [data-c="fade"]{grid-column:2}
 #items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
 #items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
 #looks{grid-template-columns:repeat(4,minmax(0,1fr))}#looks .chip{padding-left:2px;padding-right:2px;white-space:nowrap}
@@ -780,7 +781,7 @@ const BODY={
   fadew:{name:'フェードホワイト',dot:'#efe9dc',body:'#f1ece0',ink:'#1a1a1a',light:true}
 };
 /* フェードホワイト（United Athle 4230／4231・0958）は半袖T・ロンTだけ */
-const COLORS=['white','black','fade','fadew'],colsFor=i=>i==='sweat'?['white','black','fade']:COLORS,dark=()=>!BODY[P.color].light;
+const COLORS=['white','black','fadew','fade'],colsFor=i=>i==='sweat'?['white','black','fade']:COLORS,dark=()=>!BODY[P.color].light;
 
 /* tee photo fills the stage (TS=1); kept as variables in case the tee is ever inset */
 const TS=1,TOX=0,TOY=0;
@@ -1053,12 +1054,12 @@ function render(){
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
   document.querySelectorAll('#sidesw [data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===VIEW));
   $('#base').alt=item();
-  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${itFee(k)?`<span class="ptag">+${yen(itFee(k))}</span>`:''}</button>`).join('');
+  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}<span class="ptag">${itFee(k)?'+'+yen(itFee(k)):'追加料金なし'}</span></button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
   /* sceneBg(); 選んだシーンを背景に敷くのは一旦なし（2026-12-24）。戻すときはこの行を有効にする */
   if(!colsFor(P.item).includes(P.color))P.color='white';
-  $('#cols').classList.toggle('c4',colsFor(P.item).length===4);
-  $('#cols').innerHTML=colsFor(P.item).map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
+  $('#cols').classList.toggle('c4',colsFor(P.item).includes('fade'));
+  $('#cols').innerHTML=colsFor(P.item).map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}<span class="ptag">${colFee(k)?'+'+yen(colFee(k)):'追加料金なし'}</span></button>`).join('');
   {const c=document.getElementById('crbtn');if(c){c.setAttribute('aria-pressed',!!P.cr);c.textContent=P.cr?'オン':'オフ'}}
   {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';$('#cols').after(n)}n.textContent=(P.color==='fadew'?'フェードホワイト':'フェードブラック')+'は製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';n.hidden=P.color!=='fade'&&P.color!=='fadew'}
   $('#pricev').textContent=yen(unitPrice());
