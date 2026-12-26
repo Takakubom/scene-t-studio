@@ -319,7 +319,6 @@ function render(){
   $('#logocols').innerHTML=[['orig','オリジナル'],['white','白'],['black','黒']].map(([k,n])=>`<button class="opt chip" data-lc="${k}" ${pressed(k===P.logoCol)}>${n}</button>`).join('');
   $('#logoals').innerHTML=[['l','左'],['c','中央'],['r','右']].map(([k,n])=>`<button class="opt chip" data-la="${k}" ${pressed(k===P.logoAl)}>${n}</button>`).join('');if(P.logo!=='none'||P.back!=='none')logoImg();
   $('#backposs').innerHTML=[['neck','首の後ろ'],['center','背中の中央']].map(([k,n])=>`<button class="opt chip" data-bp="${k}" ${pressed(BACK_PRESET[k].w===P.backW&&BACK_PRESET[k].y===P.backY)}>${n}</button>`).join('');
-  $('#psizes').innerHTML=PSIZES.map(s=>`<button class="opt chip" data-ps="${s.id}" ${pressed(P.size===s.cm)}>${s.name}<span class="ptag">${s.cm}cm</span></button>`).join('');
   $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
   {const pre=[['','標準（'+(P.color==='white'?'白Tは黒':'濃色Tは白')+'）',B.ink]],cur=P.capColor.toLowerCase();
    $('#capc').innerHTML=pre.map(([v,n,d])=>`<button class="opt chip" data-cc="${v}" ${pressed(cur===v)}><i class="dot" style="background:${d||v};display:inline-block;vertical-align:-3px;margin-right:8px"></i>${n}</button>`).join('');}
@@ -360,7 +359,7 @@ on('#items','data-it',v=>{P.item=v;render()});
 on('#tsizes','data-z',v=>{P.tsize=v;render()});
 on('#ratios','data-r',v=>{P.ratio=v;render()});
 on('#fins','data-fin',v=>{P.fin=v;render()});
-on('#psizes','data-ps',v=>{const s=PSIZES.find(x=>x.id===v);if(s){P.size=s.cm;render();showBadge(sizeTxt())}});
+/* 大きさの小・中・大ボタンは不要とのことで外した（2026-12-26）。PSIZES は残してある */
 /* 仕上がりのテイスト（プリセット）は不要とのことで外した（2026-12-24）。LOOKS は残してある */
 on('#logos','data-logo',v=>{P.logo=P.logoPos=v;VIEW='front';render()});
 on('#logoside','data-ls',v=>{if(v==='front'){P.logo=P.logoPos;P.back='none';VIEW='front'}else if(v==='back'){P.logo='none';P.back='logo';VIEW='back'}else{P.logo=P.back='none';VIEW='front'}render()});
