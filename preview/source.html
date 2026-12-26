@@ -1631,11 +1631,13 @@ addScene(sample(),null,'サンプル',true);setBg();
  /* ---- endless masonry tile: columns of different widths, each wrapping exactly at TH ---- */
  /* the tile is larger than what the lens can show, so a card never meets its own copy on screen */
  const TH=2600,G=5,ASP=SH/SW,cols=[];let TW=0;
- while(TW<3600){const n=[8,10,10,12,12,14,16][Math.floor(rnd()*7)],w=(TH-n*G)/(n*ASP),dir=cols.length%2?1:-1;
-   cols.push({n,w,x:TW,off:rnd()*TH,sp:dir*(10+rnd()*22),y:0});TW+=w+G}
+ /* 真ん中の列がいちばん大きく、左右へ離れるほど1列の枚数が増えて（＝カードが小さくなって）いく */
+ const nAt=d=>Math.min(20,Math.round(8+d*1.5)),wOf=n=>(TH-n*G)/(n*ASP);
+ const Lc=[],Rc=[];{let tot=wOf(8)+G,d=1;while(tot<3600){for(const side of [Rc,Lc]){const n=nAt(d);side.push(n);tot+=wOf(n)+G}d++}}
+ [...Lc.slice().reverse(),8,...Rc].forEach((n,i)=>{const w=wOf(n);cols.push({n,w,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=w+G});
  const cards=[];
  /* the column under the opening view shows リッチーとの1日 and もう一度ここで only, alternating */
- const CX0=400,mid=cols.findIndex(c=>CX0>=c.x&&CX0<=c.x+c.w+G);
+ const mid=Lc.length;
  const featA=pool.map((p,i)=>p.w.id==='curfew'?i:-1).filter(i=>i>=0).sort(()=>rnd()-.5),featB=pool.map((p,i)=>p.w.id==='sandwitch'?i:-1).filter(i=>i>=0).sort(()=>rnd()-.5);
  cols.forEach((c,ci)=>{for(let k=0;k<c.n;k++)cards.push({x:c.x,y:c.off+k*(c.w*ASP+G),w:c.w,h:c.w*ASP,sp:-1,col:ci})});
  /* spread the scenes out: columns slide past each other, so the same scene must not sit in a nearby column at all,
