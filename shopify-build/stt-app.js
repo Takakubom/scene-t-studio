@@ -697,11 +697,11 @@ $('#doneclose').onclick=()=>$('#dlg').close();
    collar and chest sit in the same place and WQ below serves both). スウェット has its own shots too (same model and pose, its own
    collar position in q): white and black after United Athle 5399-01, faded black after 5267-01, each made with that product's
    flat photo as the reference. A colour with no shot would fall back to the ロンT with a note. */
-const WEARS={short:{white:STTA('model/look35-white.jpg'),black:STTA('model/look35-black.jpg'),fade:STTA('model/look35-fade.jpg'),fadew:STTA('model/look35-fadew.jpg'),mask:STTA('model/look35-mask.png'),q:{cx:664}},
+const WEARS={short:{white:STTA('model/look35-white.jpg'),black:STTA('model/look35-black.jpg'),fade:STTA('model/look35-fade.jpg'),fadew:STTA('model/look35-fadew.jpg'),mask:STTA('model/look35-mask.png'),q:{cx:658}},
   long:{white:STTA('model/look35-long-white.jpg'),black:STTA('model/look35-long-black.jpg'),fade:STTA('model/look35-long-fade.jpg'),fadew:STTA('model/look35-long-fadew.jpg'),mask:STTA('model/look35-long-mask.png'),q:{sk:-.015}},
   sweat:{white:STTA('model/look35-sweat-white.jpg'),black:STTA('model/look35-sweat-black.jpg'),fade:STTA('model/look35-sweat-fade.jpg'),mask:STTA('model/look35-sweat-mask.png'),q:{cx:661,sk:-.015,neckY:531}}};
 /* q.cx = centre line the print sits on. The collar centres measure 半袖T 677, ロンT 670, スウェット 668 (fit of the bottom curve of the
-   neck opening); the print sits 7px (about 0.6cm) to the viewer's left of that on every item (半袖T: 13px, on trial): right under the collar it read as
+   neck opening); the print sits 7px (about 0.6cm) to the viewer's left of that on every item (半袖T: 19px, on trial): right under the collar it read as
    off to the right against her face and the frame (2026-12-26) */
 const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color]?'sweat':'long',wearSet=()=>WEARS[wearKey()];
 /* where the shirt is in the shot, so that cm mean the same as on the real garment. The model wears an S:
