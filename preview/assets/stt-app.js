@@ -603,7 +603,7 @@ async function openZoom(){if(QL)return;await document.fonts.ready;
   let wl=0;q.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY))return;e.preventDefault();const now=Date.now();if(now-wl<500)return;if(Math.abs(e.deltaX)>20){wl=now;show(i+(e.deltaX>0?1:-1))}},{passive:false});
   q.querySelector('.qlx').focus()}
 addEventListener('keydown',e=>{if(!QL)return;if(e.key==='Escape')closeQL();else if(e.key==='ArrowRight')QL.querySelector('.next').click();else if(e.key==='ArrowLeft')QL.querySelector('.prev').click()});
-$('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
+/* 拡大表示は使わない（ボタンも隠す）。openZoom は残しておく */
 /* phones: "pull to expand" — hold the T-shirt box and pull down: the box grows with your finger
    (the shirt gets bigger), and if you pull far enough it opens the large view (same as the magnifier) */
 (()=>{const v=document.querySelector('.view'),st=$('#stage');if(!v||!st)return;
@@ -618,8 +618,7 @@ $('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
   const g=s.d<160?s.d:160+(s.d-160)*.4;                 /* follows the finger, then gets heavier */
   v.style.transition=st.style.transition='none';v.style.height=(s.h0+g)+'px';st.style.width=Math.min(s.maxW,s.w0+g)+'px'},{passive:false});
  v.addEventListener('touchend',async()=>{if(!s)return;const o=s;s=null;
-  if(o.on&&o.d>110){await openZoom();clear()}            /* far enough: open the large view, then quietly put the box back behind it */
-  else if(o.on){s=o;back();s=null}});
+  if(o.on){s=o;back();s=null}});
  v.addEventListener('touchcancel',()=>{if(s&&s.on){back()}s=null});
 })();
 $('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);
