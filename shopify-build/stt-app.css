@@ -519,6 +519,11 @@ html,body{overscroll-behavior-x:none}
 .wsamnote{margin:8px 0 0;font-size:11px;color:#8a877f;text-align:center}
 .wbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.wbtns #wuse,.wbtns .wsam{grid-column:auto;margin:0;width:100%;min-height:48px;font-size:14px;white-space:nowrap}
 @media (max-width:400px){.wbtns{gap:8px}.wbtns #wuse,.wbtns .wsam{font-size:13px;padding-left:4px;padding-right:4px}.wbtns .wsam{gap:4px}.wbtns .wsam svg{width:11px;height:11px}}
+/* お試し（2026-12-26）：いちばん後ろの半透明の箱を画面全体に。角丸・影・余白なし（PC） */
+.sttbg{position:fixed;inset:0;z-index:1;background:rgba(10,10,10,.33);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none}
+body.fvon .sttbg{display:none}
+@media (min-width:901px){.shell{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-radius:0!important}}
+@media (max-width:900px){.sttbg{display:none}}
 /* 作品名はやや小さく（2026-12-24） */
 @media (max-width:900px){.wk b{font-size:14px}}
 /* アイテムと色のボタンを縦に大きく（2026-12-24） */

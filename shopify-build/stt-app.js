@@ -833,7 +833,8 @@ addScene(sample(),null,'サンプル',true);setBg();
  fv.style.setProperty('--ph','0px');
  document.body.classList.add('fvon');raf=requestAnimationFrame(loop);
  /* entering the studio adds one history entry, so the browser's back button returns to the top screen */
- const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};
+ if(!document.querySelector('.sttbg'))document.body.insertAdjacentHTML('afterbegin','<div class="sttbg" aria-hidden="true"></div>');
+const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};
  function startItem(it){const wid=it.w.id;if(it.pick>=0)return startWith(wid,it.pick);
    const w=it.w,t=it.t;if(P.work!==wid){P.work=wid;setBg()}P.mode='pick';
    grabAt(w,t).then(c=>{if(c)addScene(c,t,w.t,false,`fv-${wid}-${t}`);else loadPick(0);render()});enter();go(1)}
