@@ -1429,7 +1429,7 @@ addEventListener('keydown',e=>{if(!QL)return;if(e.key==='Escape')closeQL();else 
  const ease='cubic-bezier(.2,.7,.2,1)';
  const W=(el,val)=>val?el.style.setProperty('width',val,'important'):el.style.removeProperty('width');
  const measure=()=>{const was=[v.style.height,st.style.width];v.style.height='';W(st,'');const pn=document.querySelector('.shell .panes'),b={h:v.offsetHeight,w:st.offsetWidth,p:pn?pn.offsetHeight:300};v.style.height=was[0];W(st,was[1]);return b};
- const bigSize=()=>{const b=base||measure(),H=Math.round(b.h+Math.max(60,Math.min(innerHeight*.3,b.p-96)));return {h:H,w:Math.round(Math.min(b.w*1.75,H*1.18))}};   /* 下の操作パネルは最低96px残す */
+ const bigSize=()=>{const b=base||measure(),H=Math.round(b.h+Math.max(60,Math.min(innerHeight*.3,b.p-96)));return {h:H,w:Math.round(Math.min(b.w*1.4,H*1.18))}};   /* 大きくしたときは元の1.4倍 */   /* 下の操作パネルは最低96px残す */
  const setSize=(h,w,anim)=>{v.style.transition=st.style.transition=anim?`height .34s ${ease}`:'none';if(anim)st.style.transition=`width .34s ${ease},margin .34s ${ease}`;v.style.height=h+'px';W(st,w+'px');const m=Math.min(0,(v.clientWidth-w)/2)+'px',mv=Math.min(0,(h-w)/2)+'px';st.style.marginLeft=st.style.marginRight=m;st.style.marginTop=st.style.marginBottom=mv};   /* 枠より広いときは左右に同じだけはみ出させて中央に */
  const sync=()=>{v.classList.toggle('big',big);grip.setAttribute('aria-label',big?'プレビューを小さくする':'プレビューを大きくする')};
  const expand=()=>{base=base||measure();const z=bigSize();big=true;sync();setSize(z.h,z.w,true)};
