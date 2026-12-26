@@ -697,11 +697,12 @@ $('#doneclose').onclick=()=>$('#dlg').close();
    collar and chest sit in the same place and WQ below serves both). スウェット has its own shots too (same model and pose, its own
    collar position in q): white and black after United Athle 5399-01, faded black after 5267-01, each made with that product's
    flat photo as the reference. A colour with no shot would fall back to the ロンT with a note. */
-const WEARS={short:{white:STTA('model/look35-white.jpg'),black:STTA('model/look35-black.jpg'),fade:STTA('model/look35-fade.jpg'),fadew:STTA('model/look35-fadew.jpg'),mask:STTA('model/look35-mask.png'),q:{cx:677}},
+const WEARS={short:{white:STTA('model/look35-white.jpg'),black:STTA('model/look35-black.jpg'),fade:STTA('model/look35-fade.jpg'),fadew:STTA('model/look35-fadew.jpg'),mask:STTA('model/look35-mask.png'),q:{cx:670}},
   long:{white:STTA('model/look35-long-white.jpg'),black:STTA('model/look35-long-black.jpg'),fade:STTA('model/look35-long-fade.jpg'),fadew:STTA('model/look35-long-fadew.jpg'),mask:STTA('model/look35-long-mask.png'),q:{sk:-.015}},
-  sweat:{white:STTA('model/look35-sweat-white.jpg'),black:STTA('model/look35-sweat-black.jpg'),fade:STTA('model/look35-sweat-fade.jpg'),mask:STTA('model/look35-sweat-mask.png'),q:{cx:668,sk:-.015,neckY:531}}};
-/* q.cx is the centre of each garment's collar, measured by fitting the bottom curve of the neck opening (半袖T 677, ロンT 670,
-   スウェット 668); the print is centred on that line, not on the frame or the face. */
+  sweat:{white:STTA('model/look35-sweat-white.jpg'),black:STTA('model/look35-sweat-black.jpg'),fade:STTA('model/look35-sweat-fade.jpg'),mask:STTA('model/look35-sweat-mask.png'),q:{cx:661,sk:-.015,neckY:531}}};
+/* q.cx = centre line the print sits on. The collar centres measure 半袖T 677, ロンT 670, スウェット 668 (fit of the bottom curve of the
+   neck opening); the print sits 7px (about 0.6cm) to the viewer's left of that on every item: right under the collar it read as
+   off to the right against her face and the frame (2026-12-26) */
 const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color]?'sweat':'long',wearSet=()=>WEARS[wearKey()];
 /* where the shirt is in the shot, so that cm mean the same as on the real garment. The model wears an S:
    cx = centre line of the chest (sk: it leans a little toward the hem, with her hips), neckY = bottom edge of the
@@ -712,7 +713,7 @@ const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color
    R = how round the chest is (cm): the print wraps on a cylinder of that radius, so its sides narrow as they do on a body,
    bow = how much a level line dips in the middle, seen from a camera a little above the chest (cm). Kept small:
          at 1.6 the top edge of the print read as sagging. */
-const WQ0={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:.8},WQ={...WQ0},MQ={w:30,h:35,neck:7};
+const WQ0={cx:663,sk:-.025,neckY:536,s:11.3,R:26,bow:.8},WQ={...WQ0},MQ={w:30,h:35,neck:7};
 const mPt=(u,v)=>{const a=(u-MQ.w/2)/WQ.R,y=WQ.neckY+(MQ.neck+v)*WQ.s-WQ.bow*(1-Math.cos(a))*WQ.s;return [WQ.cx+WQ.sk*(y-WQ.neckY)+WQ.R*Math.sin(a)*WQ.s,y]};
 /* what is shown in the preview box: from the forehead (the top of the head is cut) to the jeans below the hem, the model a touch right of centre */
 const WCROP={y:140,h:1140,cx:656};
@@ -888,7 +889,13 @@ addScene(sample(),null,'サンプル',true);setBg();
  const TH=2600,G=9,ASP=SH/SW,cols=[];let TW=0;
   /* 列ごとに1列の枚数を変えて、カードの大きさにばらつきを出す（枚数が少ない列ほど大きい） */
  {let i=0,prev=0;while(TW<4200){let n;do{n=[6,7,8,8,9,10,11][Math.floor(rnd()*7)]}while(n===prev);prev=n;
-   const bh=TH/n-G,w=bh/ASP;cols.push({n,bh,w,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=w+G;i++}}
+   const bh=TH/n-G,w=bh/ASP;cols.push({n,bh,w,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=w+G;i++}
+  /* 最初の画面のバランス：開いたときに中央へ来る列を軸に、左右の列の大きさを鏡写しにする（大きい列が片側に寄らない）。
+     その外側は元のばらつきのまま。隣どうしが同じ大きさにならない並び */
+  const m=Math.floor(cols.length/2),SYM=[7,9,6,10,8,11,7];
+  SYM.forEach((n,d)=>{for(const ci of d?[m-d,m+d]:[m])if(cols[ci])cols[ci].n=n});
+  for(const ci of [m-SYM.length,m+SYM.length]){const c=cols[ci],nb=cols[ci<m?ci-1:ci+1];if(c)while(c.n===SYM[SYM.length-1]||(nb&&c.n===nb.n))c.n=[6,8,9,10][Math.floor(rnd()*4)]}
+  TW=0;for(const c of cols){c.bh=TH/c.n-G;c.w=c.bh/ASP;c.x=TW;TW+=c.w+G}}
  const cards=[];
  /* the column under the opening view shows リッチーとの1日 and もう一度ここで only, alternating */
  const mid=Math.floor(cols.length/2);
