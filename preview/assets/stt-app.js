@@ -842,6 +842,12 @@ const bgv=$('#pagebg');let bgOn=!matchMedia('(prefers-reduced-motion: reduce)').
 function setBg(){const w=work();if(!w||!w.v)return;const k=w.bg||w.v,src=cache[k]||k;if(bgv.dataset.v!==k){bgv.dataset.v=k;bgv.src=src}
   if(bgOn)bgv.play().catch(()=>{});else bgv.pause();}
 addScene(sample(),null,'サンプル',true);setBg();
+/* 画像・動画・Tシャツのプレビューは右クリック（保存メニュー）とドラッグで持ち出せないようにする。
+   スクリーンショットまでは止められないので、あくまで「気軽に保存できない」ための対策 */
+{const media=e=>e.target.closest&&e.target.closest('img,canvas,video,.view,.stage,.fv,.player,.wk,#picks');
+ document.addEventListener('contextmenu',e=>{if(media(e))e.preventDefault()},{capture:true});
+ document.addEventListener('dragstart',e=>{if(media(e))e.preventDefault()},{capture:true});
+ document.querySelectorAll('video').forEach(v=>{v.setAttribute('controlslist','nodownload noremoteplayback');v.disablePictureInPicture=true})}
 /* ---------- first view: an endless wall of player cards seen through a fisheye lens (WebGL) ---------- */
 {const fv=$('#fv'),stage=$('#fvstage'),cv=$('#fvgl');
  /* every recommended still + extra frames pulled from each trailer */
