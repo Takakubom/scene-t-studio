@@ -696,8 +696,8 @@ if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
   const EP=STT.internal.endpoint,html=document.documentElement;html.classList.add('stt-int');
   const post=o=>fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
   let PW='';try{PW=sessionStorage.getItem('stt-int-pw')||''}catch(_){}
-  const gate=document.createElement('div');gate.className='sttgate';gate.setAttribute('role','dialog');gate.setAttribute('aria-label','社内受注');
-  gate.innerHTML='<form class="sttgate-box"><h2>Scene T Studio <small>社内受注</small></h2><p>パスワードを入力してください</p><input type="password" autocomplete="current-password" aria-label="パスワード" required><button class="btn dark wide" type="submit">入る</button><p class="note sttgate-err" aria-live="polite"></p></form>';
+  const gate=document.createElement('div');gate.className='sttgate';gate.setAttribute('role','dialog');gate.setAttribute('aria-label','社内用');
+  gate.innerHTML='<form class="sttgate-box"><h2>Scene T Studio <small>社内用</small></h2><p>パスワードを入力してください</p><input type="password" autocomplete="current-password" aria-label="パスワード" required><button class="btn dark wide" type="submit">入る</button><p class="note sttgate-err" aria-live="polite"></p></form>';
   document.body.append(gate);
   const f=gate.querySelector('form'),inp=f.querySelector('input'),er=f.querySelector('.sttgate-err');
   const pass=pw=>{PW=pw;try{sessionStorage.setItem('stt-int-pw',pw)}catch(_){}gate.remove()};
