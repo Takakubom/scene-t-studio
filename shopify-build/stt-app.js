@@ -44,7 +44,7 @@ const SLOTS=[
 ];
 const RATIOS=[{id:'169',name:'16:9',r:16/9},{id:'43',name:'4:3',r:4/3},{id:'11',name:'1:1',r:1},{id:'45',name:'4:5',r:.8},{id:'239',name:'シネスコ',r:2.39}];
 const FINS=[{id:'color',name:'カラー'},{id:'mono',name:'モノクロ'}];
-/* カラー／モノクロのアイコン：どちらも白い輪郭の丸。カラーは中がにじんだ色（オレンジ・ピンク・青・紫）、モノクロは半分だけ白 */
+/* カラー／モノクロのアイコン：カラーは色相の円（高久保さんが案1を選択）、モノクロは半分だけ白い丸 */
 const FINICON={color:'<i class="fic fic-c" aria-hidden="true"></i>',mono:'<svg class="fic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg>'};
 /* 仕上がりのテイスト：押すと濃さ・明るさ・コントラスト・彩度・黒/白抜き・ノイズ・フチがまとめて決まる */
 const LOOKS=[
