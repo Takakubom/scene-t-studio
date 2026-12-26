@@ -699,7 +699,9 @@ $('#doneclose').onclick=()=>$('#dlg').close();
    flat photo as the reference. A colour with no shot would fall back to the ロンT with a note. */
 const WEARS={short:{white:STTA('model/look35-white.jpg'),black:STTA('model/look35-black.jpg'),fade:STTA('model/look35-fade.jpg'),fadew:STTA('model/look35-fadew.jpg'),mask:STTA('model/look35-mask.png'),q:{cx:664}},
   long:{white:STTA('model/look35-long-white.jpg'),black:STTA('model/look35-long-black.jpg'),fade:STTA('model/look35-long-fade.jpg'),fadew:STTA('model/look35-long-fadew.jpg'),mask:STTA('model/look35-long-mask.png'),q:{sk:-.015}},
-  sweat:{white:STTA('model/look35-sweat-white.jpg'),black:STTA('model/look35-sweat-black.jpg'),fade:STTA('model/look35-sweat-fade.jpg'),mask:STTA('model/look35-sweat-mask.png'),q:{cx:655,sk:-.015,neckY:531}}};
+  sweat:{white:STTA('model/look35-sweat-white.jpg'),black:STTA('model/look35-sweat-black.jpg'),fade:STTA('model/look35-sweat-fade.jpg'),mask:STTA('model/look35-sweat-mask.png'),q:{cx:655,sk:-.015,neckY:531,s:11.9}}};
+/* スウェットの s（px/cm）は 11.9：写真のスウェットは実寸（S 身丈65・肩幅48）に対して半袖Tより約5%大きく描かれている
+   （身丈 764px/65cm、肩の縫い目 542px/48cm を半袖Tの 759px/66cm、約505px/47cm と比べた値）。11.3 のままだとプリントが小さく見えた */
 /* q.cx = centre line the print sits on. The collar centres measure 半袖T 677, ロンT 670, スウェット 668 (fit of the bottom curve of the
    neck opening); the print sits 13px (about 1.2cm) to the viewer's left of that on every item (7px read as still right, 19px as too far): right under the collar it read as
    off to the right against her face and the frame (2026-12-26) */
