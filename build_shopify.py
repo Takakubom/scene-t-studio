@@ -15,7 +15,7 @@ css+='''
 /* ---- Shopify: shop / cart links (top right, left of the JP/EN switch) ---- */
 .langsw{display:none!important}
 .sttnav{position:fixed;top:20px;right:22px;z-index:80}
-.sttnav a{position:relative;display:block;color:#f2f0ec;padding:4px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.sttnav a{position:relative;display:block;color:#f2f0ec;padding:4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
 .sttnav a:hover{opacity:.75}
 .sttnav svg.cart{display:block;width:24px;height:24px}
 .sttnav .cc{position:absolute;top:-2px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#f0ede8;color:#111;font:700 10px/16px Inter,sans-serif;text-align:center}
@@ -196,7 +196,7 @@ css+='''
 /* PC: the centered logo gets its own band above the panel so they never overlap (2026-12-24) */
 @media (min-width:901px){.shell{height:calc((100vh - 116px)/var(--z))!important;margin:calc(76px/var(--z)) auto calc(40px/var(--z))!important;width:min(calc((100vw - 64px)/var(--z)),calc(((100vh - 116px)/var(--z) - 64px)*.92 + 492px))!important}}
 @media (min-width:901px){.sbrand{transform:translateX(-50%) scale(.9)!important;transform-origin:top center}}
-.sttmenu{position:fixed;top:20px;left:22px;z-index:80;width:32px;height:32px;padding:0;border:0;background:none;color:#f2f0ec;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.sttmenu{position:fixed;top:20px;left:22px;z-index:80;width:32px;height:32px;padding:0;border:0;background:none;color:#f2f0ec;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
 .sttmenu span{display:block;width:20px;height:1.5px;border-radius:2px;background:currentColor}
 .sttmenu:hover{opacity:.75}
 .sttmenu:focus-visible,.sttdrawer a:focus-visible,.sttdrawer-x:focus-visible{outline:2px solid #fff;outline-offset:3px}
