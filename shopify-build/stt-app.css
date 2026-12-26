@@ -66,7 +66,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,4vw,5
 .hbtns .reset{width:auto;padding:0 10px 0 8px;gap:5px;display:flex;align-items:center;font-size:10.5px;letter-spacing:.04em;margin-left:4px}.hbtns svg{width:15px;height:15px}
 .zoombtn{position:absolute;top:8px;right:8px;z-index:5;width:26px;height:26px;padding:0;border:0;background:rgba(26,26,26,.85);color:#fff;display:grid;place-items:center;cursor:pointer}
 .zoombtn svg{width:14px;height:14px}
-#base{cursor:zoom-in}
+#base{cursor:default}
 .zdlg{max-width:none;width:min(96vw,1100px);height:min(94vh,1100px);padding:0;background:#c4c4c4}
 .zbox{display:flex;flex-direction:column;height:100%}
 .zwrap{flex:1;min-height:0;overflow:auto;display:flex;cursor:grab;touch-action:pan-x pan-y}
@@ -390,7 +390,7 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 }
 
 /* ---- 着用イメージ（WEAR）: FRONT / BACK と同じ切り替えで、モデル写真にプリントを重ねて見せる ---- */
-#wear{position:absolute;inset:0;width:100%;height:100%;z-index:4;object-fit:cover;cursor:zoom-in}
+#wear{position:absolute;inset:0;width:100%;height:100%;z-index:4;object-fit:cover;cursor:default}
 .view.wear .stage{visibility:hidden}
 .shell .view .imgbtn{top:14px;right:14px;bottom:auto;left:auto;font-size:11px;padding:6px 11px;min-height:28px}
 @media (max-width:900px){.shell .view .imgbtn{top:auto;right:auto;bottom:12px;left:12px;font-size:10.5px}.view .wearnote{bottom:48px}}

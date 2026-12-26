@@ -815,7 +815,7 @@ async function drawWear(){
 }
 if(window.ResizeObserver)new ResizeObserver(()=>{if(VIEW==='wear')wearSoon()}).observe(document.querySelector('.view'));
 async function openWear(){if($('#mdlg').open)return;const c=await modelImage();$('#mimg').src=c.toDataURL('image/jpeg',.92);$('#mnote').textContent=wearNote();$('#mdlg').showModal()}
-$('#imgbtn').onclick=()=>{VIEW=VIEW==='wear'?'front':'wear';render()};$('#wear').addEventListener('click',openWear);
+$('#imgbtn').onclick=()=>{VIEW=VIEW==='wear'?'front':'wear';render()};
 $('#mclose').onclick=()=>$('#mdlg').close();
 $('#mdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 
