@@ -42,7 +42,7 @@ mk=one(mk,'<p class="note" style="margin:8px 0 0;text-align:center">※価格は
 mk=one(mk,'<button data-side="front">オモテ</button><button data-side="back">ウラ</button>','<button data-side="front">FRONT</button><button data-side="back">BACK</button>')
 mk+='''
 <nav class="sttnav" aria-label="カート">
-  <a href="{{ routes.cart_url }}" title="カート" aria-label="カート"><svg class="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
+  <a href="{{ routes.cart_url }}" title="カート" aria-label="カート"><svg class="cart" viewBox="-0.6 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
 </nav>
 <button class="sttmenu" id="sttmenu" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="sttdrawer"><span></span><span></span><span></span></button>
 <div class="sttdrawer" id="sttdrawer" hidden>
