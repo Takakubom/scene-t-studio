@@ -303,12 +303,12 @@ function render(){
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
   document.querySelectorAll('#sidesw [data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===VIEW));
   $('#base').alt=item();
-  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${itFee(k)?`<span class="ptag">+${yen(itFee(k))}</span>`:'<span class="ptag" aria-hidden="true" style="visibility:hidden">+¥0</span>'}</button>`).join('');
+  $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${itFee(k)?`<span class="ptag">+${yen(itFee(k))}</span>`:''}</button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
   /* sceneBg(); 選んだシーンを背景に敷くのは一旦なし（2026-12-24）。戻すときはこの行を有効にする */
   if(!colsFor(P.item).includes(P.color))P.color='white';
   $('#cols').classList.toggle('c4',colsFor(P.item).includes('fade'));
-  $('#cols').innerHTML=colsFor(P.item).map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:'<span class="ptag" aria-hidden="true" style="visibility:hidden">+¥0</span>'}</button>`).join('');
+  $('#cols').innerHTML=colsFor(P.item).map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
   {const c=document.getElementById('crbtn');if(c){c.setAttribute('aria-pressed',!!P.cr);c.textContent=P.cr?'オン':'オフ'}}
   {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';$('#cols').after(n)}n.textContent=(P.color==='fadew'?'フェードホワイト':'フェードブラック')+'は製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';n.hidden=P.color!=='fade'&&P.color!=='fadew'}
   $('#pricev').textContent=yen(unitPrice());sttShip();
