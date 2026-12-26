@@ -1439,11 +1439,12 @@ $('#doneclose').onclick=()=>$('#dlg').close();
    (alpha), so hair, arms and hands stay in front of the print.
    One 半袖T shot serves every item (ロンT / スウェット show it with a note). */
 /* the same model, pose and framing in a 半袖T and in a ロンT (the ロンT shots are the 半袖T shot with the sleeves redrawn, so the
-   collar and chest sit in the same place and WQ below serves both). スウェット has a white shot (United Athle 5399-01, same model and
-   pose, with its own collar position in q); its black and faded black have no shot yet and show the ロンT with a note. */
+   collar and chest sit in the same place and WQ below serves both). スウェット has its own shots too (same model and pose, its own
+   collar position in q): white and black after United Athle 5399-01, faded black after 5267-01, each made with that product's
+   flat photo as the reference. A colour with no shot would fall back to the ロンT with a note. */
 const WEARS={short:{white:'model/look35-white.jpg',black:'model/look35-black.jpg',fade:'model/look35-fade.jpg',fadew:'model/look35-fadew.jpg',mask:'model/look35-mask.png'},
   long:{white:'model/look35-long-white.jpg',black:'model/look35-long-black.jpg',fade:'model/look35-long-fade.jpg',fadew:'model/look35-long-fadew.jpg',mask:'model/look35-long-mask.png'},
-  sweat:{white:'model/look35-sweat-white.jpg',mask:'model/look35-sweat-mask.png',q:{cx:675,neckY:531}}};
+  sweat:{white:'model/look35-sweat-white.jpg',black:'model/look35-sweat-black.jpg',fade:'model/look35-sweat-fade.jpg',mask:'model/look35-sweat-mask.png',q:{cx:675,neckY:531}}};
 const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color]?'sweat':'long',wearSet=()=>WEARS[wearKey()];
 /* where the shirt is in the shot, so that cm mean the same as on the real garment. The model wears an S:
    cx = centre line of the chest (sk: it leans a little toward the hem, with her hips), neckY = bottom edge of the
