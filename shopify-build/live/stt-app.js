@@ -695,8 +695,8 @@ if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
   const EP=STT.internal.endpoint,html=document.documentElement;html.classList.add('stt-int');
   const post=o=>fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
   let PW='';try{PW=sessionStorage.getItem('stt-int-pw')||''}catch(_){}
-  const gate=document.createElement('div');gate.className='sttgate';gate.setAttribute('role','dialog');gate.setAttribute('aria-label','社内用');
-  gate.innerHTML='<form class="sttgate-box"><h2>Scene T Studio <small>社内用</small></h2><p>パスワードを入力してください</p><input type="password" autocomplete="current-password" aria-label="パスワード" required><button class="btn dark wide" type="submit">入る</button><p class="note sttgate-err" aria-live="polite"></p></form>';
+  const gate=document.createElement('div');gate.className='sttgate';gate.setAttribute('role','dialog');gate.setAttribute('aria-label','サンプル');
+  gate.innerHTML='<form class="sttgate-box"><h2>Scene T Studio <small>サンプル</small></h2><p>パスワードを入力してください</p><input type="password" autocomplete="current-password" aria-label="パスワード" required><button class="btn dark wide" type="submit">入る</button><p class="note sttgate-err" aria-live="polite"></p></form>';
   document.body.append(gate);
   const f=gate.querySelector('form'),inp=f.querySelector('input'),er=f.querySelector('.sttgate-err');
   const pass=pw=>{PW=pw;try{sessionStorage.setItem('stt-int-pw',pw)}catch(_){}gate.remove()};
@@ -723,7 +723,7 @@ if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
       if(!j.ok)throw new Error(j.error==='password'?'パスワードが変わった可能性があります。ページを開き直してください':(j.error||'受け付けられませんでした'));
       $('#doneimg').src=$('#outimg').src;
       const d=$('#orddone');d.querySelector('h2').textContent='注文を受け付けました';
-      d.querySelector('.note').textContent='注文番号 '+j.no+'。受注管理シートの「社内受注」タブに入りました。';
+      d.querySelector('.note').textContent='注文番号 '+j.no+'。受注管理シートの「サンプル」タブに入りました。';
       const gc=$('#gocart');if(gc)gc.hidden=true;
       $('#ordform').hidden=true;d.hidden=false;
     }catch(e){msg.textContent='送信できませんでした（'+(e.message||'通信エラー')+'）'}

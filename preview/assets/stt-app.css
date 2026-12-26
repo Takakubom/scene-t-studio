@@ -709,7 +709,7 @@ html,body{overscroll-behavior-x:none}
 .intname span{font-size:13px;color:#9a978f;flex:none}
 .intname input{flex:1;min-width:0;height:40px;border:0;background:none;color:#f0ede8;font-size:15px;text-align:right;outline:none}
 html.stt-int .pricebar b,html.stt-int .pricebar small,html.stt-int .otot,html.stt-int .policy,html.stt-int .ofoot>.note:not(#saveMsg),html.stt-int .sttnav,html.stt-int .sztab~.note{display:none!important}
-html.stt-int .pricebar span{font-size:12px}html.stt-int .pricebar span::after{content:"・社内受注（無料）"}
+html.stt-int .pricebar span{font-size:12px}html.stt-int .pricebar span::after{content:"・サンプル（無料）"}
 html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
 .intname span em{font-style:normal;font-size:10.5px;margin-left:6px;padding:2px 6px;border-radius:6px;background:rgba(255,138,128,.16);color:#ff9d94}
 .intname input::placeholder{color:#6f6c66}.intname input.err::placeholder{color:#ff8a80}
