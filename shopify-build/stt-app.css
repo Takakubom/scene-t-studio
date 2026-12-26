@@ -796,8 +796,8 @@ html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
   .wdlg .wvid{margin:14px 0!important}
   /* プレビューを下に引っぱると大きくなって、そのまま大きいまま（上に引くか、下の小さなバーで戻る） */
   .shell .view{overflow:hidden!important}
-  .shell .view .vgrip{display:block;position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:64px;height:22px;border:0;background:none;padding:0;z-index:6;cursor:pointer}
-  .shell .view .vgrip i{display:block;width:36px;height:4px;margin:9px auto;border-radius:2px;background:rgba(255,255,255,.38);transition:background .2s}
+  .shell .view .vgrip{display:block;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:120px;height:32px;border:0;background:none;padding:0;z-index:6;cursor:grab;touch-action:none}
+  .shell .view .vgrip i{display:block;width:40px;height:4px;margin:16px auto 12px;border-radius:2px;background:rgba(255,255,255,.38);transition:background .2s}
   .shell .view.big .vgrip i{background:rgba(255,255,255,.6)}
   /* 作品ロゴの見本は低めに */
   .shell .logoprev{height:50px!important;margin-top:8px!important}

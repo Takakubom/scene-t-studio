@@ -645,17 +645,17 @@ addEventListener('keydown',e=>{if(!QL)return;if(e.key==='Escape')closeQL();else 
  const sync=()=>{v.classList.toggle('big',big);grip.setAttribute('aria-label',big?'プレビューを小さくする':'プレビューを大きくする')};
  const expand=()=>{base=base||measure();const z=bigSize();big=true;sync();setSize(z.h,z.w,true)};
  const collapse=()=>{const b=base||measure();big=false;sync();setSize(b.h,b.w,true);setTimeout(()=>{if(!big){v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight=st.style.marginTop=st.style.marginBottom='';W(st,'');base=null}},360)};
- grip.onclick=()=>{if(!mq.matches)return;big?collapse():expand()};
- v.addEventListener('touchstart',e=>{s=null;if(!mq.matches||e.touches.length!==1||e.target.closest('#print,button,.sidesw,.hbtns'))return;const t=e.touches[0];
-   if(!base)base=measure();s={x:t.clientX,y:t.clientY,on:false,d:0,h0:v.offsetHeight,w0:st.offsetWidth}},{passive:true});
+ let dragAt=0;grip.onclick=()=>{if(!mq.matches||Date.now()-dragAt<450)return;big?collapse():expand()};   /* 引っぱった直後のクリックは無視 */
+ v.addEventListener('touchstart',e=>{s=null;if(!mq.matches||e.touches.length!==1)return;const g=e.target.closest('#vgrip');if(!g&&e.target.closest('#print,button,.sidesw,.hbtns'))return;const t=e.touches[0];
+   if(!base)base=measure();s={x:t.clientX,y:t.clientY,on:false,d:0,g:!!g,h0:v.offsetHeight,w0:st.offsetWidth}},{passive:true});   /* 下のバーをつかんでも引っぱれる */
  v.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
   if(!s.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){s=null;return}
-    if((!big&&dy>6&&dy>Math.abs(dx))||(big&&dy<-6&&-dy>Math.abs(dx)))s.on=true;else return}
+    const th=s.g?2:6;if((!big&&dy>th&&dy>=Math.abs(dx))||(big&&dy<-th&&-dy>=Math.abs(dx)))s.on=true;else return}
   e.preventDefault();s.d=dy;const z=bigSize(),b=base;
   if(!big){const g=Math.max(0,dy),k=g<z.h-b.h?g:(z.h-b.h)+(g-(z.h-b.h))*.25;setSize(b.h+k,Math.min(z.w+20,b.w+k*(z.w-b.w)/(z.h-b.h)),false)}
   else{const g=Math.max(0,-dy);setSize(Math.max(b.h,z.h-g),Math.max(b.w,z.w-g*(z.w-b.w)/(z.h-b.h)),false)}},{passive:false});
- const end=()=>{if(!s)return;const o=s;s=null;if(!o.on)return;
-  if(!big){o.d>70?expand():collapse()}else{-o.d>60?collapse():expand()}};
+ const end=()=>{if(!s)return;const o=s;s=null;if(!o.on)return;dragAt=Date.now();
+  if(!big){o.d>48?expand():collapse()}else{-o.d>40?collapse():expand()}};
  v.addEventListener('touchend',end);v.addEventListener('touchcancel',end);
  addEventListener('resize',()=>{base=null;if(big){base=measure();const z=bigSize();setSize(z.h,z.w,false)}});
  mq.addEventListener&&mq.addEventListener('change',()=>{if(!mq.matches&&(big||v.style.height)){big=false;sync();v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight=st.style.marginTop=st.style.marginBottom='';W(st,'');base=null}});
