@@ -742,8 +742,8 @@ html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
   .shell .view .sidesw{bottom:8px!important;right:8px!important}
   .shell .view #flipbtn{height:30px!important;font-size:11.5px!important}
   /* Tシャツの見本はできるだけ大きく（背の低いスマホでも幅いっぱい近くまで） */
-  .shell .stage{width:min(100%,50dvh)!important}
-  @media (max-height:700px){.shell .stage{width:min(100%,47dvh)!important}}
+  .shell .stage{width:min(100%,43dvh)!important}
+  @media (max-height:700px){.shell .stage{width:min(100%,41dvh)!important}}
   /* 手順のタブ */
   .shell .stepnav button{min-height:38px!important;padding-bottom:2px!important;font-size:12px!important}
   /* タブの下の余白を詰める */
