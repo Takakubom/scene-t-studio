@@ -42,8 +42,6 @@ window.STT={{base:"assets/",root:"./",ship:{{days:7,cutoff:12}},variants:{json.d
   if(/cart\\/add\\.js/.test(s))return Promise.resolve(new Response(JSON.stringify({{items:[]}}),{{status:200,headers:{{'Content-Type':'application/json'}}}}));
   if(/cart\\.js/.test(s))return Promise.resolve(new Response(JSON.stringify({{item_count:0,items:[]}}),{{status:200,headers:{{'Content-Type':'application/json'}}}}));
   return f(u,o)}}}})();
-/* ?nav=0〜4 のときだけ、ステップのバーの見せ方の案を見比べる（本番には入らない） */
-if(/[?&]nav=/.test(location.search)){{if(!(history.state&&history.state.studio))history.replaceState({{studio:1}},'');addEventListener('load',()=>{{const s=document.createElement('script');s.src='nav-lab.js?t='+Date.now();document.body.append(s)}})}}
 </script>
 '''
 os.makedirs(f'{R}/preview/assets',exist_ok=True)
