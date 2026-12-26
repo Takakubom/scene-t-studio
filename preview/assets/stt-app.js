@@ -879,17 +879,14 @@ addScene(sample(),null,'サンプル',true);setBg();
  /* ---- endless masonry tile: columns of different widths, each wrapping exactly at TH ---- */
  /* the tile is larger than what the lens can show, so a card never meets its own copy on screen */
  const TH=2600,G=9,ASP=SH/SW,cols=[];let TW=0;
- /* 列はすべて同じ幅で、同じ大きさのカードを縦に積む（半分サイズの2枚並びは使わない） */
- const U=16,HU=TH/U-G,BH=2*HU+G,CW=BH/ASP;
- {let i=0;while(TW<4200){const seq=new Array(U/2).fill(2);
-   cols.push({n:seq.length,seq,w:CW,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=CW+G;i++}}
+  /* 列ごとに1列の枚数を変えて、カードの大きさにばらつきを出す（枚数が少ない列ほど大きい） */
+ {let i=0,prev=0;while(TW<4200){let n;do{n=[6,7,8,8,9,10,11][Math.floor(rnd()*7)]}while(n===prev);prev=n;
+   const bh=TH/n-G,w=bh/ASP;cols.push({n,bh,w,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=w+G;i++}}
  const cards=[];
  /* the column under the opening view shows リッチーとの1日 and もう一度ここで only, alternating */
  const mid=Math.floor(cols.length/2);
  const featA=pool.map((p,i)=>p.w.id==='curfew'?i:-1).filter(i=>i>=0).sort(()=>rnd()-.5),featB=pool.map((p,i)=>p.w.id==='sandwitch'?i:-1).filter(i=>i>=0).sort(()=>rnd()-.5);
- cols.forEach((c,ci)=>{let u=0;for(const k of c.seq){const y=c.off+u*(HU+G);
-   if(k===2)cards.push({x:c.x,y,w:c.w,h:BH,sp:-1,col:ci});
-   else{const sw=(c.w-G)/2;cards.push({x:c.x,y,w:sw,h:HU,sp:-1,col:ci});cards.push({x:c.x+sw+G,y,w:sw,h:HU,sp:-1,col:ci})}u+=k}});
+ cols.forEach((c,ci)=>{for(let k=0;k<c.n;k++)cards.push({x:c.x,y:c.off+k*(c.bh+G),w:c.w,h:c.bh,sp:-1,col:ci})});
  /* spread the scenes out: columns slide past each other, so the same scene must not sit in a nearby column at all,
     and within one column its copies stay half a tile apart. Least-used scenes go first. */
  const used=new Array(pool.length).fill(0),placed=pool.map(()=>[]);
