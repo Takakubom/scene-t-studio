@@ -150,7 +150,48 @@ $('#order').onclick=async()=>{
   b.disabled=false;b.textContent=t0};
 /* coming back from the cart with the browser's back button: unlock the button again */
 addEventListener('pageshow',e=>{if(e.persisted){const b=$('#order');if(b){b.disabled=false;b.textContent='カートに追加する'}}});
-sttCount();""")
+sttCount();
+/* ---- 社内受注モード（テーマのセクション設定「社内受注の送信先」にURLがあるときだけ）
+   パスワード画面 → いつものスタジオ → 確認画面で名前を入れて「注文する（無料）」→ 受注管理シートの「社内受注」タブへ直接送る。
+   カート・決済は通らない。パスワードはシート側（Apps Script）で確かめる */
+if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
+  const EP=STT.internal.endpoint,html=document.documentElement;html.classList.add('stt-int');
+  const post=o=>fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
+  let PW='';try{PW=sessionStorage.getItem('stt-int-pw')||''}catch(_){}
+  const gate=document.createElement('div');gate.className='sttgate';gate.setAttribute('role','dialog');gate.setAttribute('aria-label','社内受注');
+  gate.innerHTML='<form class="sttgate-box"><h2>Scene T Studio <small>社内受注</small></h2><p>パスワードを入力してください</p><input type="password" autocomplete="current-password" aria-label="パスワード" required><button class="btn dark wide" type="submit">入る</button><p class="note sttgate-err" aria-live="polite"></p></form>';
+  document.body.append(gate);
+  const f=gate.querySelector('form'),inp=f.querySelector('input'),er=f.querySelector('.sttgate-err');
+  const pass=pw=>{PW=pw;try{sessionStorage.setItem('stt-int-pw',pw)}catch(_){}gate.remove()};
+  f.onsubmit=async e=>{e.preventDefault();er.textContent='確認しています…';
+    try{const j=await post({action:'auth',pw:inp.value});if(j.ok)pass(inp.value);else{er.textContent='パスワードが違います';inp.select()}}catch(_){er.textContent='通信できませんでした。時間をおいてもう一度お試しください'}};
+  if(PW)post({action:'auth',pw:PW}).then(j=>{if(j.ok)pass(PW)}).catch(()=>{});else setTimeout(()=>inp.focus(),50);
+  /* 確認画面：名前の欄と「注文する（無料）」 */
+  const ob=$('#order');ob.textContent='注文する（無料）';
+  ob.insertAdjacentHTML('beforebegin','<label class="intname"><span>名前</span><input id="intname" autocomplete="name" maxlength="60" placeholder="例）高久保"></label>');
+  const nm=$('#intname');try{nm.value=localStorage.getItem('stt-int-name')||''}catch(_){}
+  const b64=b=>b?new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)}):Promise.resolve(null);
+  ob.onclick=async()=>{
+    const msg=$('#saveMsg'),name=nm.value.trim();msg.textContent='';
+    if(!name){msg.textContent='名前を入れてください';nm.focus();return}
+    try{localStorage.setItem('stt-int-name',name)}catch(_){}
+    const t0=ob.textContent;ob.disabled=true;ob.textContent='送信しています…';
+    try{
+      const sc=scenes[sel],no='INT-'+Date.now().toString(36).toUpperCase(),props={};
+      for(const [k,val] of orderRows())if(!['アイテム','単価','サイズ'].includes(k))props[k]=val;
+      props._design=JSON.stringify({v:1,id:no,work:P.work,scene:sc?{key:sc.key||null,t:sc.t==null?null:+sc.t.toFixed(3)}:null,p:P});
+      const files={};
+      for(const [k,bl] of [['_入稿データ（オモテ）',out.print],['_入稿データ（ウラ）',out.backPrint],['_完成イメージ（オモテ）',out.mock],['_完成イメージ（ウラ）',out.mockBack],['_指示図（オモテ）',out.guide],['_指示図（ウラ）',out.guideBack]]){const s=await b64(bl);if(s)files[k]=s}
+      const j=await post({action:'order',pw:PW,name,qty,variant:bodyKey()+' / '+P.tsize+' / '+logoKey(),props,files});
+      if(!j.ok)throw new Error(j.error==='password'?'パスワードが変わった可能性があります。ページを開き直してください':(j.error||'受け付けられませんでした'));
+      $('#doneimg').src=$('#outimg').src;
+      const d=$('#orddone');d.querySelector('h2').textContent='注文を受け付けました';
+      d.querySelector('.note').textContent='注文番号 '+j.no+'。受注管理シートの「社内受注」タブに入りました。';
+      const gc=$('#gocart');if(gc)gc.hidden=true;
+      $('#ordform').hidden=true;d.hidden=false;
+    }catch(e){msg.textContent='送信できませんでした（'+(e.message||'通信エラー')+'）'}
+    ob.disabled=false;ob.textContent=t0};
+})()}""")
 # ---- i18n entries
 js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax", "※価格はすべて税込です": "* All prices include tax", "ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。": "Each item is printed to order, so we can’t accept returns, exchanges or cancellations for change of mind (defective items excepted).", "（税込）": " (incl. tax)", "デザインはご注文と一緒に保存されます。": "Your design is saved with your order.", "カートを見る": "View cart", "続けてデザインする": "Keep designing", "ショップ": "Shop", "カート": "Cart", "カートに追加しています…": "Adding to cart…", "ただいま準備中です。もうしばらくお待ちください。": "Coming soon. Please check back shortly.", "カートに追加できませんでした（": "Couldn’t add to cart (", "）。時間をおいてもう一度お試しください。": "). Please try again in a moment."')
 # langsw: hide the shop nav labels from translation? (translated via dictionary)
@@ -242,6 +283,22 @@ js+=r'''
  if(top)top.addEventListener('click',e=>{e.preventDefault();close();if(!document.body.classList.contains('fvon')&&window.fvBack)window.fvBack()});
 })();
 '''
+css+="""
+/* ---- 社内受注モード ---- */
+.sttgate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(10,9,12,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:20px}
+.sttgate-box{width:min(100%,340px);background:rgba(24,23,22,.96);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px 24px 22px;color:#f0ede8;font-family:Inter,"Noto Sans JP",sans-serif}
+.sttgate-box h2{margin:0 0 6px;font:400 28px/1.1 "Instrument Serif",Georgia,serif}.sttgate-box h2 small{font:600 12px/1 "Noto Sans JP",sans-serif;margin-left:6px;color:#b8b4ae}
+.sttgate-box p{margin:0 0 14px;font-size:13px;color:#b8b4ae}
+.sttgate-box input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f0ede8;padding:0 14px;font-size:15px;margin:0 0 12px}
+.sttgate-box .btn{width:100%;min-height:46px;border-radius:999px;background:#f0ede8!important;color:#111!important;border:0;font-size:14px}
+.sttgate-err{margin:10px 0 0!important;min-height:1em;color:#ff8a80!important;text-align:center}
+.intname{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:0 16px;min-height:52px;border-radius:14px;background:rgba(255,255,255,.045)}
+.intname span{font-size:13px;color:#9a978f;flex:none}
+.intname input{flex:1;min-width:0;height:40px;border:0;background:none;color:#f0ede8;font-size:15px;text-align:right;outline:none}
+html.stt-int .pricebar b,html.stt-int .pricebar small,html.stt-int .otot,html.stt-int .policy,html.stt-int .ofoot>.note:not(#saveMsg),html.stt-int .sttnav,html.stt-int .sztab~.note{display:none!important}
+html.stt-int .pricebar span{font-size:12px}html.stt-int .pricebar span::after{content:"・社内受注（無料）"}
+html.stt-int .odlg .qty{border-radius:14px 14px 0 0}html.stt-int .odlg .shipnote{border-radius:0 0 14px 14px}
+"""
 open(f'{OUT}/stt-app.css','w').write(css)
 js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
 # （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
@@ -259,6 +316,9 @@ window.STT={
   base:{{ 'stt-brand-samansa.svg' | file_url | split: 'stt-brand-samansa.svg' | first | json }},
   root:{{ routes.root_url | append: '/' | replace: '//', '/' | json }},
   ship:{days:{{ section.settings.ship_days | default: 0 }},cutoff:{{ section.settings.ship_cutoff | default: 12 }}},
+  {%- if section.settings.internal_endpoint != blank %}
+  internal:{endpoint:{{ section.settings.internal_endpoint | json }}},
+  {%- endif %}
   variants:{ {%- if p -%}{%- for v in p.variants -%}{{ v.option1 | append: '|' | append: v.option2 | append: '|' | append: v.option3 | json }}:{id:{{ v.id }},price:{{ v.price | divided_by: 100 }},ok:{{ v.available }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endif -%} }
 };
 </script>
@@ -274,7 +334,9 @@ window.STT={
     { "type": "product", "id": "product", "label": "注文用の商品", "info": "商品ページで使うときは空欄のまま（その商品を使う）。ボディ（半袖T/ロンT・ホワイト/ブラック）× サイズ × ロゴ（なし/オモテ/ウラ）のバリエーションを持つ商品" },
     { "type": "header", "content": "出荷予定の表示" },
     { "type": "range", "id": "ship_days", "label": "出荷までの営業日数", "min": 0, "max": 30, "step": 1, "default": 7, "info": "0 にすると出荷予定を表示しません。土日・祝日・年末年始（12/29〜1/3）を除いて数えます" },
-    { "type": "range", "id": "ship_cutoff", "label": "当日扱いにする締め時刻（時）", "min": 0, "max": 23, "step": 1, "default": 12 }
+    { "type": "range", "id": "ship_cutoff", "label": "当日扱いにする締め時刻（時）", "min": 0, "max": 23, "step": 1, "default": 12 },
+    { "type": "header", "content": "社内受注（無料・カートなし）" },
+    { "type": "text", "id": "internal_endpoint", "label": "社内受注の送信先", "info": "受注管理シートの Apps Script（ウェブアプリ）のURL。入れると、このページはパスワードつきの社内受注ページになり、カートに入れずに受注管理シートの「社内受注」タブへ直接送ります。普通の特設ページでは空欄のまま" }
   ]
 }
 {% endschema %}
@@ -294,6 +356,7 @@ layout=r'''{%- comment -%}
     <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
   {%- endif -%}
   <title>Scene T Studio | {{ shop.name }}</title>
+  {%- if template.suffix contains 'internal' %}<meta name="robots" content="noindex,nofollow">{% endif %}
   <meta name="description" content="{{ page_description | default: '映画のワンシーンを、Tシャツに。SAMANSAの作品から好きなシーンを選んで、自分だけの一枚を作れます。' | escape }}">
   {%- comment -%}
     リンクプレビュー（OGP）画像: ページのメタフィールド「プレビュー画像（SNS・LINE）」(custom.share_image) → なければ管理画面「ファイル」の stt-ogp.jpg
@@ -314,6 +377,8 @@ layout=r'''{%- comment -%}
 open(f'{OUT}/scene-t-studio-layout.liquid','w').write(layout)
 tpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"product":"scene-t-studio","ship_days":7,"ship_cutoff":12}}},"order":["main"]}
 open(f'{OUT}/page.scene-t-studio.json','w').write(json.dumps(tpl,ensure_ascii=False,indent=2))
+itpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"product":"scene-t-studio","ship_days":7,"ship_cutoff":12,"internal_endpoint":""}}},"order":["main"]}
+open(f'{OUT}/page.scene-t-studio-internal.json','w').write(json.dumps(itpl,ensure_ascii=False,indent=2))
 ptpl={"layout":"scene-t-studio","sections":{"main":{"type":"scene-t-studio","settings":{"ship_days":7,"ship_cutoff":12}}},"order":["main"]}
 open(f'{OUT}/product.scene-t-studio.json','w').write(json.dumps(ptpl,ensure_ascii=False,indent=2))
 for f in os.listdir(OUT):print(f,os.path.getsize(f'{OUT}/{f}'))

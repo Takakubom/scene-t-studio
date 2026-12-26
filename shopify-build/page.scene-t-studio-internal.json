@@ -1,0 +1,17 @@
+{
+  "layout": "scene-t-studio",
+  "sections": {
+    "main": {
+      "type": "scene-t-studio",
+      "settings": {
+        "product": "scene-t-studio",
+        "ship_days": 7,
+        "ship_cutoff": 12,
+        "internal_endpoint": ""
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -688,6 +688,47 @@ $('#order').onclick=async()=>{
 /* coming back from the cart with the browser's back button: unlock the button again */
 addEventListener('pageshow',e=>{if(e.persisted){const b=$('#order');if(b){b.disabled=false;b.textContent='カートに追加する'}}});
 sttCount();
+/* ---- 社内受注モード（テーマのセクション設定「社内受注の送信先」にURLがあるときだけ）
+   パスワード画面 → いつものスタジオ → 確認画面で名前を入れて「注文する（無料）」→ 受注管理シートの「社内受注」タブへ直接送る。
+   カート・決済は通らない。パスワードはシート側（Apps Script）で確かめる */
+if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
+  const EP=STT.internal.endpoint,html=document.documentElement;html.classList.add('stt-int');
+  const post=o=>fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
+  let PW='';try{PW=sessionStorage.getItem('stt-int-pw')||''}catch(_){}
+  const gate=document.createElement('div');gate.className='sttgate';gate.setAttribute('role','dialog');gate.setAttribute('aria-label','社内受注');
+  gate.innerHTML='<form class="sttgate-box"><h2>Scene T Studio <small>社内受注</small></h2><p>パスワードを入力してください</p><input type="password" autocomplete="current-password" aria-label="パスワード" required><button class="btn dark wide" type="submit">入る</button><p class="note sttgate-err" aria-live="polite"></p></form>';
+  document.body.append(gate);
+  const f=gate.querySelector('form'),inp=f.querySelector('input'),er=f.querySelector('.sttgate-err');
+  const pass=pw=>{PW=pw;try{sessionStorage.setItem('stt-int-pw',pw)}catch(_){}gate.remove()};
+  f.onsubmit=async e=>{e.preventDefault();er.textContent='確認しています…';
+    try{const j=await post({action:'auth',pw:inp.value});if(j.ok)pass(inp.value);else{er.textContent='パスワードが違います';inp.select()}}catch(_){er.textContent='通信できませんでした。時間をおいてもう一度お試しください'}};
+  if(PW)post({action:'auth',pw:PW}).then(j=>{if(j.ok)pass(PW)}).catch(()=>{});else setTimeout(()=>inp.focus(),50);
+  /* 確認画面：名前の欄と「注文する（無料）」 */
+  const ob=$('#order');ob.textContent='注文する（無料）';
+  ob.insertAdjacentHTML('beforebegin','<label class="intname"><span>名前</span><input id="intname" autocomplete="name" maxlength="60" placeholder="例）高久保"></label>');
+  const nm=$('#intname');try{nm.value=localStorage.getItem('stt-int-name')||''}catch(_){}
+  const b64=b=>b?new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)}):Promise.resolve(null);
+  ob.onclick=async()=>{
+    const msg=$('#saveMsg'),name=nm.value.trim();msg.textContent='';
+    if(!name){msg.textContent='名前を入れてください';nm.focus();return}
+    try{localStorage.setItem('stt-int-name',name)}catch(_){}
+    const t0=ob.textContent;ob.disabled=true;ob.textContent='送信しています…';
+    try{
+      const sc=scenes[sel],no='INT-'+Date.now().toString(36).toUpperCase(),props={};
+      for(const [k,val] of orderRows())if(!['アイテム','単価','サイズ'].includes(k))props[k]=val;
+      props._design=JSON.stringify({v:1,id:no,work:P.work,scene:sc?{key:sc.key||null,t:sc.t==null?null:+sc.t.toFixed(3)}:null,p:P});
+      const files={};
+      for(const [k,bl] of [['_入稿データ（オモテ）',out.print],['_入稿データ（ウラ）',out.backPrint],['_完成イメージ（オモテ）',out.mock],['_完成イメージ（ウラ）',out.mockBack],['_指示図（オモテ）',out.guide],['_指示図（ウラ）',out.guideBack]]){const s=await b64(bl);if(s)files[k]=s}
+      const j=await post({action:'order',pw:PW,name,qty,variant:bodyKey()+' / '+P.tsize+' / '+logoKey(),props,files});
+      if(!j.ok)throw new Error(j.error==='password'?'パスワードが変わった可能性があります。ページを開き直してください':(j.error||'受け付けられませんでした'));
+      $('#doneimg').src=$('#outimg').src;
+      const d=$('#orddone');d.querySelector('h2').textContent='注文を受け付けました';
+      d.querySelector('.note').textContent='注文番号 '+j.no+'。受注管理シートの「社内受注」タブに入りました。';
+      const gc=$('#gocart');if(gc)gc.hidden=true;
+      $('#ordform').hidden=true;d.hidden=false;
+    }catch(e){msg.textContent='送信できませんでした（'+(e.message||'通信エラー')+'）'}
+    ob.disabled=false;ob.textContent=t0};
+})()}
 $('#doneclose').onclick=()=>$('#dlg').close();
 
 /* ---------- 着用イメージ（WEAR）: the print laid onto the model photo ----------

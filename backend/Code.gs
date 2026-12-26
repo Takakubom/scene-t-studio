@@ -33,6 +33,8 @@ function onOpen() {
     .addSeparator()
     .addItem('シートを初期設定する（新しいシートで1回だけ）', 'setupSheets')
     .addItem('見た目を整える', 'applyDesign')
+    .addSeparator()
+    .addItem('社内受注を準備する（タブとパスワード欄）', 'setupInternal')
     .addToUi();
 }
 
@@ -666,3 +668,122 @@ function yen_(n) { return '¥' + Math.round(n).toLocaleString('ja-JP'); }
 function esc_(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function tr_(k, v) { return '<tr><th>' + esc_(k) + '</th><td>' + (String(v).indexOf('<br>') >= 0 ? v : esc_(v)) + '</td></tr>'; }
 function toast_(msg) { try { SpreadsheetApp.getActiveSpreadsheet().toast(msg, 'Scene T Studio', 6); } catch (e) { console.log(msg); } }
+
+/* ------------------------------------------------------------------ 社内受注（無料・カートなし）
+   Shopify の社内用ページ（/pages/scene-t-studio-internal）から、パスワードつきで直接ここへ送られてくる。
+   ・パスワードは「設定」タブの「社内受注パスワード」。空なら社内受注は受け付けない
+   ・注文は「社内受注」タブに1件1行（番号は INT-0001 から）。普通の注文（受注管理）とは混ぜない
+   ・入稿データ・完成イメージ・指示図は保存フォルダの「社内受注」フォルダへ。作業指示書PDFも作り、通知メールを送る
+   ・このスクリプトを「ウェブアプリ」としてデプロイして使う（実行するユーザー：自分／アクセス：全員）。
+     デプロイのURLを Shopify のテーマ（社内用ページのセクション設定「社内受注の送信先」）に入れる */
+const INT_TAB = '社内受注';
+const INT_HEAD = ['注文番号', '受付日時', '名前', '枚数', '内容', '出荷予定', '工程', '作業指示書', 'フォルダ', 'メモ'];
+
+function doGet() {
+  return ContentService.createTextOutput('Scene T Studio 社内受注：受付中');
+}
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad request' }); }
+  const book = book_(), cfg = settings_(book), pw = String(cfg['社内受注パスワード'] || '').trim();
+  if (!pw || String(d.pw || '') !== pw) { Utilities.sleep(800); return json_({ ok: false, error: 'password' }); }
+  if (d.action === 'auth') return json_({ ok: true });
+  if (d.action !== 'order') return json_({ ok: false, error: 'bad action' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    return json_({ ok: true, no: internalOrder_(book, cfg, d) });
+  } catch (err) {
+    console.error(err && err.stack);
+    return json_({ ok: false, error: String(err && err.message || err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function intSheet_(book) {
+  let sh = book.getSheetByName(INT_TAB);
+  if (!sh) {
+    sh = book.insertSheet(INT_TAB);
+    sh.getRange(1, 1, 1, INT_HEAD.length).setValues([INT_HEAD]).setFontWeight('bold').setBackground('#f3f1ec');
+    sh.setFrozenRows(1);
+    [110, 110, 120, 50, 320, 100, 90, 90, 90, 260].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  }
+  return sh;
+}
+
+function internalOrder_(book, cfg, d) {
+  const name = String(d.name || '').trim().slice(0, 60);
+  if (!name) throw new Error('名前がありません');
+  const sh = intSheet_(book);
+  const no = 'INT-' + ('000' + sh.getLastRow()).slice(-4);
+  const props = d.props || {};
+  const files = d.files || {};
+  props['_デザインID'] = props['_デザインID'] || no;
+  const line = {
+    title: 'Scene T Studio（社内）', variant: String(d.variant || ''), sku: '', qty: Math.max(1, Math.min(50, Number(d.qty) || 1)),
+    price: 0, tags: STT_TAG, props: props, files: {}
+  };
+  const order = { no: no, date: new Date(), name: name, note: String(d.note || '').slice(0, 300), lines: [line] };
+  order.shipBy = shipDate_(order.date, cfg);
+
+  const root = rootFolder_(book, cfg);
+  const it = root.getFoldersByName('社内受注');
+  const parent = it.hasNext() ? it.next() : root.createFolder('社内受注');
+  const folder = parent.createFolder(no + ' ' + name);
+  [['_入稿データ（オモテ）', 'オモテ_入稿データ'], ['_入稿データ（ウラ）', 'ウラ_入稿データ'],
+   ['_完成イメージ（オモテ）', 'オモテ_完成イメージ'], ['_完成イメージ（ウラ）', 'ウラ_完成イメージ'],
+   ['_指示図（オモテ）', 'オモテ_指示図'], ['_指示図（ウラ）', 'ウラ_指示図']].forEach(([k, label]) => {
+    const b64 = files[k];
+    if (!b64) return;
+    const blob = Utilities.newBlob(Utilities.base64Decode(String(b64).replace(/^data:[^,]*,/, '')), 'image/png', no + '_' + label + '.png');
+    const file = folder.createFile(blob);
+    line.files[k] = { blob: blob, file: file };
+    props[k] = file.getUrl();
+  });
+  if (props._design) folder.createFile(no + '_design.json', String(props._design), 'application/json');
+
+  const sheetPdf = folder.createFile(htmlPdf_(workSheetHtml_(order, [line], cfg), no + '_作業指示書.pdf'));
+  const shortVariant = v => v.split(/\s*\/\s*/).map((x, j) => j === 2 ? (x === 'なし' ? '' : 'ロゴ：' + x) : x).filter(Boolean).join(' / ');
+  const summary = shortVariant(line.variant) + ' ×' + line.qty + '（' + (props['作品'] || '') + '）';
+  const warns = checks_(line);
+  const memo = [warns.length ? '要確認：' + warns.join('／') : '', order.note].filter(Boolean).join(' / ');
+  sh.appendRow([no, order.date, name, line.qty, summary, order.shipBy, '未着手',
+    link_(sheetPdf.getUrl(), 'PDF'), link_(folder.getUrl(), 'フォルダ'), memo]);
+  const r = sh.getLastRow();
+  sh.getRange(r, 2).setNumberFormat('m/d H:mm');
+  sh.getRange(r, 6).setNumberFormat('m/d(ddd)');
+  sh.getRange(r, 7).setDataValidation(statusRule_());
+  if (warns.length) sh.getRange(r, 10).setFontColor('#c62828').setFontWeight('bold');
+
+  const to = String(cfg['通知メール'] || '').trim();
+  if (to && !SKIP_NOTIFY_) {
+    MailApp.sendEmail({
+      to: to,
+      subject: '【Scene T Studio】社内受注 ' + no + '（' + name + '・' + line.qty + '枚）',
+      body: ['Scene T Studio の社内受注が入りました（無料・決済なし）。', '',
+        '注文番号：' + no, '名前：' + name, '受付日時：' + fmt_(order.date, 'yyyy/MM/dd HH:mm'),
+        '出荷予定：' + fmt_(order.shipBy, 'yyyy/MM/dd（E）'), '',
+        '・' + line.variant + ' ×' + line.qty + '　' + (props['作品'] || '') + '　' + (props['プリント'] || ''), '',
+        '作業指示書：' + sheetPdf.getUrl(), '入稿データ：' + folder.getUrl(), '',
+        '社内受注（シート）：' + book.getUrl() + '#gid=' + sh.getSheetId()].join('\n'),
+      attachments: [sheetPdf.getBlob()]
+    });
+  }
+  return no;
+}
+
+/** メニューから：社内受注タブと、設定の「社内受注パスワード」の行を用意する */
+function setupInternal() {
+  const book = book_();
+  intSheet_(book);
+  const s = book.getSheetByName(TAB.settings);
+  const keys = s.getRange(2, 1, Math.max(s.getLastRow() - 1, 1), 1).getValues().map(r => String(r[0]).trim());
+  if (keys.indexOf('社内受注パスワード') < 0) s.appendRow(['社内受注パスワード', '']);
+  toast_('社内受注の準備ができました。設定タブの「社内受注パスワード」にパスワードを入れてください');
+}

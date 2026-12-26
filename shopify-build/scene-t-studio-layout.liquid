@@ -12,6 +12,7 @@
     <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
   {%- endif -%}
   <title>Scene T Studio | {{ shop.name }}</title>
+  {%- if template.suffix contains 'internal' %}<meta name="robots" content="noindex,nofollow">{% endif %}
   <meta name="description" content="{{ page_description | default: '映画のワンシーンを、Tシャツに。SAMANSAの作品から好きなシーンを選んで、自分だけの一枚を作れます。' | escape }}">
   {%- comment -%}
     リンクプレビュー（OGP）画像: ページのメタフィールド「プレビュー画像（SNS・LINE）」(custom.share_image) → なければ管理画面「ファイル」の stt-ogp.jpg

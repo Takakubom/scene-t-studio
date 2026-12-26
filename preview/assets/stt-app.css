@@ -695,3 +695,18 @@ html,body{overscroll-behavior-x:none}
 .sttdrawer a{display:block;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#f2f0ec;text-decoration:none;font:500 15px/1.3 Inter,"Noto Sans JP",sans-serif}
 .sttdrawer a:hover{opacity:.7}
 @media (prefers-reduced-motion:reduce){.sttdrawer-bg,.sttdrawer-panel{transition:none}}
+
+/* ---- 社内受注モード ---- */
+.sttgate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(10,9,12,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:20px}
+.sttgate-box{width:min(100%,340px);background:rgba(24,23,22,.96);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px 24px 22px;color:#f0ede8;font-family:Inter,"Noto Sans JP",sans-serif}
+.sttgate-box h2{margin:0 0 6px;font:400 28px/1.1 "Instrument Serif",Georgia,serif}.sttgate-box h2 small{font:600 12px/1 "Noto Sans JP",sans-serif;margin-left:6px;color:#b8b4ae}
+.sttgate-box p{margin:0 0 14px;font-size:13px;color:#b8b4ae}
+.sttgate-box input{width:100%;box-sizing:border-box;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f0ede8;padding:0 14px;font-size:15px;margin:0 0 12px}
+.sttgate-box .btn{width:100%;min-height:46px;border-radius:999px;background:#f0ede8!important;color:#111!important;border:0;font-size:14px}
+.sttgate-err{margin:10px 0 0!important;min-height:1em;color:#ff8a80!important;text-align:center}
+.intname{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:0 16px;min-height:52px;border-radius:14px;background:rgba(255,255,255,.045)}
+.intname span{font-size:13px;color:#9a978f;flex:none}
+.intname input{flex:1;min-width:0;height:40px;border:0;background:none;color:#f0ede8;font-size:15px;text-align:right;outline:none}
+html.stt-int .pricebar b,html.stt-int .pricebar small,html.stt-int .otot,html.stt-int .policy,html.stt-int .ofoot>.note:not(#saveMsg),html.stt-int .sttnav,html.stt-int .sztab~.note{display:none!important}
+html.stt-int .pricebar span{font-size:12px}html.stt-int .pricebar span::after{content:"・社内受注（無料）"}
+html.stt-int .odlg .qty{border-radius:14px 14px 0 0}html.stt-int .odlg .shipnote{border-radius:0 0 14px 14px}
