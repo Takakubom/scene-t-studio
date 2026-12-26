@@ -1069,7 +1069,7 @@ addScene(sample(),null,'サンプル',true);setBg();
  fv.style.setProperty('--ph','0px');
  document.body.classList.add('fvon');raf=requestAnimationFrame(loop);
  /* entering the studio adds one history entry, so the browser's back button returns to the top screen */
- const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};
+ const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))history.pushState({studio:1},'');hideLook();document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};
  function startItem(it){const wid=it.w.id;if(it.pick>=0)return startWith(wid,it.pick);
    const w=it.w,t=it.t;if(P.work!==wid){P.work=wid;setBg()}P.mode='pick';
    grabAt(w,t).then(c=>{if(c)addScene(c,t,w.t,false,`fv-${wid}-${t}`);else loadPick(0);render()});enter();go(1)}
@@ -1077,12 +1077,58 @@ addScene(sample(),null,'サンプル',true);setBg();
    if(!cache[w.v]){const b=await (await fetch(w.v)).blob();cache[w.v]=URL.createObjectURL(b)}v.src=cache[w.v];
    await once(v,'loadeddata');v.currentTime=t;await once(v,'seeked');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c}catch(e){return null}}
  function startWith(wid,i){if(P.work!==wid){P.work=wid;setBg()}P.mode='pick';loadPick(i);render();enter();go(1)}
- const resume=()=>spinThen(()=>{enter();const R=restoreToast();go(R&&R.step>0?R.step:0)});$('#fvgo').onclick=resume;$('#fvdown').onclick=resume;
+ /* ---- 作品をえらぶ画面（2026-12-26）：FVの「はじめる」のあと、スタジオの前。場面の映像を全面に流し、その作品のルックを着たモデルを影ごと重ねる。
+    PCはポスターで、スマホは横スワイプで切り替え。「この作品でつくる」で、見えているデザインのままスタジオへ。FVのカードから入った人には出さない。
+    モデルの切り抜きは look/作品.webp（tools は使わず Claude が作成。デザインは LKS の d と同じ設定） */
+ const LKS=[
+  {id:'curfew',m:STTA('look/curfew.webp'),p:STTA('look/poster-curfew.jpg'),l:STTA('brand/logos/curfew.png'),s:STTA('picks/curfew-5.jpg'),v:STTA('look/bg-curfew.mp4'),vx:'47%',x:'60%',i:2,d:{ratio:'45',neck:5.5,kb:25,fe:45,logo:'over'}},
+  {id:'stilldark',m:STTA('look/stilldark.webp'),p:STTA('look/poster-stilldark.jpg'),l:STTA('brand/logos/stilldark.png'),s:STTA('picks/stilldark-6.jpg'),x:'20%',i:0,d:{color:'white',cr:70,logo:'over'}},
+  {id:'sandwitch',m:STTA('look/sandwitch.webp'),p:STTA('look/poster-sandwitch.jpg'),l:STTA('brand/logos/sandwitch.png'),s:STTA('picks/sandwitch-1.jpg'),x:'57%',i:0,d:{ratio:'45',neck:5.5,kb:35,fe:45,logo:'over'}},
+  {id:'strange',m:STTA('look/strange.webp'),p:STTA('look/poster-strange.jpg'),l:STTA('brand/logos/strange.png'),s:STTA('picks/strange-1.jpg'),x:'50%',i:0,whole:1,d:{neck:5.5,logo:'below',logoPos:'below',logoW:32}}];
+ let lk=null,lki=0,lkt=0;const lkmq=matchMedia('(max-width:900px)');
+ const lkw=i=>WORKS.find(w=>w.id===LKS[i].id);
+ function buildLook(){if(lk)return;lk=document.createElement('section');lk.className='lkb';lk.id='lkb';lk.hidden=true;lk.setAttribute('aria-label','作品をえらぶ');
+  lk.innerHTML=LKS.map((a,i)=>`<div class="lk-s${a.whole?' whole':''}" data-i="${i}">${a.whole?`<i style="background-image:url(${a.s})"></i>`:''}<img src="${a.s}" alt="" style="--x:${a.x}"><video muted loop playsinline preload="none" aria-hidden="true" style="--x:${a.vx||a.x}"></video></div>`).join('')
+   +`<div class="lk-shade"></div>`+LKS.map(a=>`<img class="lk-m" src="${a.m}" alt="${esc(WORKS.find(w=>w.id===a.id).t)}のデザインを着たモデル">`).join('')
+   +`<div class="lk-fade"></div><button class="lk-brand" type="button" aria-label="トップに戻る">Scene T Studio</button>
+    <div class="lk-tx"><img class="lk-logo" alt=""><h2></h2><p class="lk-sub"><span></span><button type="button" class="lk-tr"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg>予告編</button></p></div>
+    <button type="button" class="lk-go">この作品でつくる</button><button type="button" class="lk-re" hidden>前のデザインの続きから</button>
+    <div class="lk-ps" role="group" aria-label="作品">${LKS.map((a,i)=>`<button type="button" data-i="${i}" aria-label="${esc(WORKS.find(w=>w.id===a.id).t)}"><img src="${a.p}" alt=""></button>`).join('')}</div><div class="lk-dots" aria-hidden="true">${LKS.map(()=>'<i></i>').join('')}</div>`;
+  fv.after(lk);const q=s=>lk.querySelector(s);
+  lk.querySelectorAll('video').forEach((v,i)=>{v.muted=true;v.addEventListener('playing',()=>{clearTimeout(v._t);v._t=setTimeout(()=>v.classList.add('on'),v.classList.contains('on')?0:900)});v.setAttribute('controlslist','nodownload noremoteplayback');v.disablePictureInPicture=true});
+  q('.lk-ps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)pickLook(+b.dataset.i)};
+  q('.lk-tr').onclick=()=>openWork(LKS[lki].id,true);
+  q('.lk-brand').onclick=()=>window.fvBack();
+  q('.lk-re').onclick=()=>{enterFromLook();const R=restoreToast();let S=null;try{S=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}const n=(R||S||{}).step;go(n>0?n:0)};
+  q('.lk-go').onclick=()=>{const a=LKS[lki];hist.commit();RESTORED=null;P=Object.assign(JSON.parse(JSON.stringify(DEF)),{item:'sweat',color:'fade',work:a.id,mode:'pick'},a.d);enterFromLook();setBg();loadPick(a.i);render();hist.commit();go(0)};
+  let g=null;const drag=x=>{lk.style.setProperty('--dx',x+'px')};
+  lk.addEventListener('touchstart',e=>{g=e.touches.length===1&&!e.target.closest('.lk-ps')?{x:e.touches[0].clientX,y:e.touches[0].clientY,d:0}:null},{passive:true});
+  lk.addEventListener('touchmove',e=>{if(!g)return;const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;if(!g.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<8)return;g.on=1;lk.classList.add('drag')}e.preventDefault();g.d=dx;drag(dx*.22)},{passive:false});
+  const up=()=>{if(!g)return;const d=g.d;g=null;lk.classList.remove('drag');drag(0);if(Math.abs(d)>44)pickLook((lki+(d<0?1:LKS.length-1))%LKS.length)};
+  lk.addEventListener('touchend',up);lk.addEventListener('touchcancel',up);
+  addEventListener('keydown',e=>{if(!document.body.classList.contains('lkon')||document.querySelector('dialog[open]'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft')pickLook((lki+(e.key==='ArrowRight'?1:LKS.length-1))%LKS.length)})}
+ function pickLook(i){const ms=[...lk.querySelectorAll('.lk-m')],ss=[...lk.querySelectorAll('.lk-s')],a=LKS[i],w=lkw(i),I=WINFO[a.id]||{},q=s=>lk.querySelector(s);lki=i;clearTimeout(lkt);
+  /* 前の人を残したまま新しい人を上に重ねて出す（人はそのまま、服だけ着替わって見える） */
+  [ms,ss].forEach(L=>L.forEach((m,k)=>{m.classList.toggle('prev',k!==i&&m.classList.contains('on'));m.classList.toggle('on',k===i)}));
+  lkt=setTimeout(()=>lk.querySelectorAll('.prev').forEach(m=>m.classList.remove('prev')),700);
+  ss.forEach((s,k)=>{const v=s.querySelector('video');if(k===i&&!still){const src=LKS[k].v||lkw(k).bg||lkw(k).v;if(!v.getAttribute('src'))v.src=src;v.play().catch(()=>{})}else{v.pause();clearTimeout(v._t);if(k!==i)setTimeout(()=>{if(lki!==k)v.classList.remove('on')},700)}});
+  q('h2').textContent=w.t;q('.lk-logo').src=a.l;q('.lk-logo').className='lk-logo '+a.id;{const o=w.o&&w.o!==w.t?w.o:'';q('.lk-sub span').innerHTML=(o?`<b>${esc(o)}</b>`:'')+`<em>${esc([I.c,I.y,I.m].filter(Boolean).join('・'))}</em>`}
+  lk.querySelectorAll('.lk-ps button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));lk.querySelectorAll('.lk-dots i').forEach((b,k)=>b.classList.toggle('on',k===i));
+  const tx=q('.lk-tx');tx.classList.remove('lkin');void tx.offsetWidth;tx.classList.add('lkin')}
+ function showLook(){buildLook();let R=null;try{R=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}lk.querySelector('.lk-re').hidden=!(R&&R.step>0);
+  lk.hidden=false;void lk.offsetWidth;lk.classList.add('show');document.body.classList.add('lkon');document.body.classList.remove('fvon');bgv.pause();pickLook(lki)}
+ function hideLook(){if(!lk||lk.hidden)return;lk.classList.remove('show');document.body.classList.remove('lkon');lk.querySelectorAll('video').forEach(v=>v.pause());setTimeout(()=>{if(!lk.classList.contains('show'))lk.hidden=true},500)}
+ const enterFromLook=()=>{window.sttIn=1;history.pushState({studio:1,look:1},'');hideLook();setBg()};
+ setTimeout(()=>{buildLook()},2500);
+ const resume=()=>spinThen(()=>{history.pushState({look:1},'');showLook();fv.classList.add('out');setTimeout(()=>{if(fv.classList.contains('out'))fv.hidden=true},800)});$('#fvgo').onclick=resume;$('#fvdown').onclick=resume;
    const back=()=>{fv.hidden=false;fv.classList.remove('spin');scrollTo(0,0);document.body.classList.add('fvon');requestAnimationFrame(()=>fv.classList.remove('out'));if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
- addEventListener('popstate',()=>{if(fv.hidden||fv.classList.contains('out'))back()});
+ addEventListener('popstate',()=>{const s=history.state||{};if(s.studio){hideLook();window.sttIn=1;document.body.classList.remove('fvon');fv.classList.add('out');fv.hidden=true;setBg();return}
+  if(s.look){showLook();fv.classList.add('out');fv.hidden=true;return}
+  hideLook();if(fv.hidden||fv.classList.contains('out'))back()});
  /* ページを更新しても、スタジオにいたならトップ画面に戻さずスタジオのまま（前回のステップから） */
  if(history.state&&history.state.studio){window.sttIn=1;document.body.classList.remove('fvon');fv.classList.add('out');fv.hidden=true;if(raf){cancelAnimationFrame(raf);raf=0}let R=null;try{R=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}go(R&&R.step>0?R.step:0)}
- window.fvBack=()=>{if(history.state&&history.state.studio)history.back();else back()};}
+ if(history.state&&history.state.look&&!history.state.studio){fv.classList.add('out');fv.hidden=true;if(raf){cancelAnimationFrame(raf);raf=0}showLook()}
+ window.fvBack=()=>{const s=history.state||{};if(s.studio&&s.look)history.go(-2);else if(s.studio||s.look)history.back();else back()};}
 /* back to the opening sample: default work, body, size, crop and finish (undoable) */
 const toSample=()=>{hist.commit();P=JSON.parse(JSON.stringify(DEF));setBg();loadPick(0);render();$('#msg').textContent='';hist.commit()};
 $('#tosample').onclick=toSample;

@@ -261,7 +261,42 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 @media (max-width:380px){.fv-steps span{display:none}.fv-steps b{font-size:10px}.fv-steps svg{width:12px;height:12px}}
 @media (prefers-reduced-motion:reduce){.fv,.fv.out{transition:none}}
 #crumb{cursor:pointer}
-body.fvon .shell{visibility:hidden}
+body.fvon .shell,body.lkon .shell{visibility:hidden}
+/* ---- 作品をえらぶ画面 ---- */
+.lkb{position:fixed;inset:0;z-index:28;overflow:hidden;background:#080706;color:#f2efe9;opacity:0;transition:opacity .5s ease;touch-action:pan-y;--dx:0px;font-family:Inter,"Noto Sans JP",sans-serif}
+.lkb[hidden]{display:none}.lkb.show{opacity:1}
+.lk-s{position:absolute;inset:0;opacity:0;transform:translateX(var(--dx));transition:opacity .6s ease,transform .35s cubic-bezier(.2,.7,.2,1)}.lk-s.on{opacity:1;z-index:1}.lk-s.prev{opacity:1;transition:none}
+.lk-s img,.lk-s video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) 50%}.lk-s video{opacity:0;transition:opacity .9s ease}.lk-s video.on{opacity:1}
+/* ストレンジ：映像も写真も切らずに全体を見せる（まわりは同じ写真をぼかしたもの） */
+.lk-s.whole{overflow:hidden;background:#080706}.lk-s.whole i{position:absolute;inset:-60px;background:center/cover;filter:blur(36px) brightness(.5)}.lk-s.whole img,.lk-s.whole video{object-fit:contain;object-position:50% 0}
+@media (min-width:901px){.lk-s.whole img,.lk-s.whole video{height:auto;aspect-ratio:1.9;max-height:100%;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}}
+.lk-shade{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(rgba(0,0,0,.42),transparent 22%,transparent 48%,rgba(6,5,5,.82)),linear-gradient(90deg,rgba(6,5,5,.5),transparent 46%)}
+.lk-m{position:absolute;z-index:3;bottom:0;right:1.6vw;height:101vh;height:101dvh;width:auto;aspect-ratio:1;opacity:0;pointer-events:none;transition:opacity .55s ease .1s}.lk-m.on{opacity:1;z-index:4}.lk-m.prev{opacity:1;transition:none}
+.lk-fade{display:none}
+.lk-brand{position:absolute;z-index:6;left:50%;top:16px;transform:translateX(-50%) scale(.9);border:0;background:none;color:#f0ede8;font:400 34px/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;padding:4px 8px;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.lk-tx{position:absolute;z-index:6;left:max(40px,4.2vw);bottom:calc(max(36px,5.6vh) + 18.5vh + 104px)}.lk-tx.lkin>*{animation:lkin .5s cubic-bezier(.2,.7,.2,1) both}@keyframes lkin{from{opacity:0;transform:translateY(10px)}}
+.lk-logo{display:block;width:clamp(240px,24vw,400px);max-height:24vh;object-fit:contain;object-position:0 100%;margin:0 0 16px}.lk-logo.strange{width:clamp(200px,19vw,320px)}.lk-logo.stilldark{width:clamp(220px,21vw,350px)}
+.lk-tx h2{margin:0;font-size:18px;font-weight:600;line-height:1.4}.lk-sub{margin:4px 0 0;font-size:12.5px;color:rgba(242,239,233,.78);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lk-sub b,.lk-sub em{font:inherit}.lk-sub b+em::before{content:'・'}
+.lk-tr{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#f2efe9;font:500 12.5px/1 inherit;font-family:inherit;padding:8px 6px;margin:-8px -6px;cursor:pointer}.lk-tr svg{width:9px;height:9px}
+.lk-go{position:absolute;z-index:6;left:max(40px,4.2vw);bottom:calc(max(36px,5.6vh) + 18.5vh + 30px);width:240px;height:48px;border:0;border-radius:999px;background:#f0ede8;color:#111;font:500 14.5px/1 Inter,"Noto Sans JP",sans-serif;cursor:pointer;transition:transform .15s,background .2s}.lk-go:hover{background:#fff}.lk-go:active{transform:scale(.98)}
+.lk-re{position:absolute;z-index:6;left:calc(max(40px,4.2vw) + 256px);bottom:calc(max(36px,5.6vh) + 18.5vh + 30px);height:48px;border:0;background:none;color:rgba(242,239,233,.85);font:400 12.5px/1 Inter,"Noto Sans JP",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}.lk-re[hidden]{display:none}
+.lk-ps{position:absolute;z-index:6;left:max(40px,4.2vw);bottom:max(36px,5.6vh);display:flex;gap:12px;align-items:flex-end}.lk-ps button{border:0;padding:0;background:none;border-radius:6px;cursor:pointer;opacity:.72;transition:opacity .2s,transform .3s cubic-bezier(.2,.7,.2,1)}.lk-ps img{display:block;height:18.5vh;width:auto;border-radius:5px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.lk-ps button:hover{opacity:1;transform:translateY(-3px)}.lk-ps button[aria-pressed=true]{opacity:1;outline:2px solid #f0ede8;outline-offset:3px}
+.lk-dots{display:none}body.lkon #wuse{display:none}
+@media (max-width:900px){
+ .lkb.drag .lk-s{transition:opacity .6s ease}
+ .lk-shade{background:linear-gradient(rgba(0,0,0,.4),transparent 18%,transparent 56%,rgba(6,5,5,.92) 84%)}
+ .lk-m{left:50%;right:auto;transform:translateX(-50%);height:min(111vw,56dvh);bottom:128px}
+ .lk-fade{display:block;position:absolute;left:0;right:0;bottom:0;height:270px;z-index:5;pointer-events:none;background:linear-gradient(transparent,rgba(6,5,5,.96) 48%)}
+ .lk-s.whole img,.lk-s.whole video{top:58px;height:auto;aspect-ratio:1.9;-webkit-mask:linear-gradient(#000 86%,transparent);mask:linear-gradient(#000 86%,transparent)}
+ .lk-brand{top:14px;font-size:24.2px;transform:translateX(-50%)}
+ .lk-tx{left:20px;right:90px;bottom:calc(88px + env(safe-area-inset-bottom))}.lk-logo{display:none}.lk-tx h2{font-size:22px}.lk-sub b+em{display:none}
+ .lk-go{left:20px;right:20px;width:auto;bottom:calc(22px + env(safe-area-inset-bottom))}.lk-ps{display:none}
+ .lk-dots{display:flex;gap:5px;position:absolute;z-index:6;right:22px;bottom:calc(98px + env(safe-area-inset-bottom))}.lk-dots i{width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.45);transition:width .3s,background .3s}.lk-dots .on{width:18px;background:#fff}
+ .lk-re{left:auto;right:14px;bottom:calc(112px + env(safe-area-inset-bottom));height:36px;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){.lkb,.lk-s,.lk-m,.lk-s video{transition:none!important}.lk-tx.lkin>*{animation:none}}
 dialog{border:0;padding:0;max-width:min(92vw,560px);max-height:92vh;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .mdlg{max-width:min(92vw,620px)}.mdlg img{max-height:78vh;object-fit:contain}
