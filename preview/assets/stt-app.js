@@ -640,11 +640,11 @@ addEventListener('keydown',e=>{if(!QL)return;if(e.key==='Escape')closeQL();else 
  const ease='cubic-bezier(.2,.7,.2,1)';
  const W=(el,val)=>val?el.style.setProperty('width',val,'important'):el.style.removeProperty('width');
  const measure=()=>{const was=[v.style.height,st.style.width];v.style.height='';W(st,'');const pn=document.querySelector('.shell .panes'),b={h:v.offsetHeight,w:st.offsetWidth,p:pn?pn.offsetHeight:300};v.style.height=was[0];W(st,was[1]);return b};
- const bigSize=()=>{const b=base||measure(),H=Math.round(b.h+Math.max(60,Math.min(innerHeight*.3,b.p-96)));return {h:H,w:Math.round(Math.min(b.w*1.6,H-16))}};   /* 下の操作パネルは最低96px残す */
- const setSize=(h,w,anim)=>{v.style.transition=st.style.transition=anim?`height .34s ${ease}`:'none';if(anim)st.style.transition=`width .34s ${ease},margin .34s ${ease}`;v.style.height=h+'px';W(st,w+'px');const m=Math.min(0,(v.clientWidth-w)/2)+'px';st.style.marginLeft=st.style.marginRight=m};   /* 枠より広いときは左右に同じだけはみ出させて中央に */
+ const bigSize=()=>{const b=base||measure(),H=Math.round(b.h+Math.max(60,Math.min(innerHeight*.3,b.p-96)));return {h:H,w:Math.round(Math.min(b.w*1.75,H*1.18))}};   /* 下の操作パネルは最低96px残す */
+ const setSize=(h,w,anim)=>{v.style.transition=st.style.transition=anim?`height .34s ${ease}`:'none';if(anim)st.style.transition=`width .34s ${ease},margin .34s ${ease}`;v.style.height=h+'px';W(st,w+'px');const m=Math.min(0,(v.clientWidth-w)/2)+'px',mv=Math.min(0,(h-w)/2)+'px';st.style.marginLeft=st.style.marginRight=m;st.style.marginTop=st.style.marginBottom=mv};   /* 枠より広いときは左右に同じだけはみ出させて中央に */
  const sync=()=>{v.classList.toggle('big',big);grip.setAttribute('aria-label',big?'プレビューを小さくする':'プレビューを大きくする')};
  const expand=()=>{base=base||measure();const z=bigSize();big=true;sync();setSize(z.h,z.w,true)};
- const collapse=()=>{const b=base||measure();big=false;sync();setSize(b.h,b.w,true);setTimeout(()=>{if(!big){v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight='';W(st,'');base=null}},360)};
+ const collapse=()=>{const b=base||measure();big=false;sync();setSize(b.h,b.w,true);setTimeout(()=>{if(!big){v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight=st.style.marginTop=st.style.marginBottom='';W(st,'');base=null}},360)};
  grip.onclick=()=>{if(!mq.matches)return;big?collapse():expand()};
  v.addEventListener('touchstart',e=>{s=null;if(!mq.matches||e.touches.length!==1||e.target.closest('#print,button,.sidesw,.hbtns'))return;const t=e.touches[0];
    if(!base)base=measure();s={x:t.clientX,y:t.clientY,on:false,d:0,h0:v.offsetHeight,w0:st.offsetWidth}},{passive:true});
@@ -658,7 +658,7 @@ addEventListener('keydown',e=>{if(!QL)return;if(e.key==='Escape')closeQL();else 
   if(!big){o.d>70?expand():collapse()}else{-o.d>60?collapse():expand()}};
  v.addEventListener('touchend',end);v.addEventListener('touchcancel',end);
  addEventListener('resize',()=>{base=null;if(big){base=measure();const z=bigSize();setSize(z.h,z.w,false)}});
- mq.addEventListener&&mq.addEventListener('change',()=>{if(!mq.matches&&(big||v.style.height)){big=false;sync();v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight='';W(st,'');base=null}});
+ mq.addEventListener&&mq.addEventListener('change',()=>{if(!mq.matches&&(big||v.style.height)){big=false;sync();v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight=st.style.marginTop=st.style.marginBottom='';W(st,'');base=null}});
 })();
 $('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);
 $('#zimg').addEventListener('dblclick',e=>{const w=$('#zwrap').getBoundingClientRect();setZoom(zi===0?2:0,(e.clientX-w.left)/w.width,(e.clientY-w.top)/w.height)});
