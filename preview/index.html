@@ -49,7 +49,7 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
       <button data-go="1"><b>2.</b>ボディ</button>
       <button data-go="2"><b>3.</b>位置</button>
       <button data-go="3"><b>4.</b>色味</button>
-      <button data-go="4"><b>5.</b>仕上げ</button>
+      <button data-go="4"><b>5.</b>ロゴ</button>
     </nav>
     <div class="panes">
     <section class="pane" data-p="0">
@@ -116,8 +116,6 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
         <div class="row crkrow"><span>ビンテージ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>
         <button class="link" id="adjreset" style="min-height:0;padding:4px 0 0">調整を元に戻す</button>
       </details>
-      <span class="opts" id="capc" hidden></span>
-      <div class="pickc" style="margin-top:18px"><label for="capcolor">コピーライトの文字色</label><span class="cfield"><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></span></div>
       <button id="export" hidden></button>
       <p class="note" id="msg" aria-live="polite"></p>
     </section>
@@ -139,6 +137,8 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
       </div>
       <div id="logocolw2"><div class="sub">ロゴの色</div><div class="opts" id="logocols" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
         <div class="pickc"><label for="logocolor">好きな色を指定</label><span class="cfield"><input type="color" class="swatch" id="logocolor" aria-label="ロゴの色を指定"><input class="in hex" id="logohex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="ロゴのカラーコード（#RRGGBB）"></span></div></div>
+      <span class="opts" id="capc" hidden></span>
+      <div class="pickc" style="margin-top:22px"><label for="capcolor">コピーライトの文字色</label><span class="cfield"><input type="color" class="swatch" id="capcolor" aria-label="コピーライトの色を指定"><input class="in hex" id="caphex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="カラーコード（#RRGGBB）"></span></div>
     </section>
     </div>
     <div class="wiznav">
@@ -232,7 +232,7 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
 </div>
 
 </div>
-<script src="assets/stt-app.js?v=79b6051e1b" defer></script>
+<script src="assets/stt-app.js?v=6bf84c1e87" defer></script>
 
 </body>
 </html>
