@@ -117,9 +117,10 @@ const logoImg=()=>{const w=work();if(!w)return null;let im=LOGOS[w.id];if(!im){i
 const logoK=()=>{const im=(P.logo==='below'||P.logo==='above')&&logoImg();return im?P.logoW/100*im.naturalHeight/im.naturalWidth:0};
 /* back print: front/back preview switch + what goes on the back */
 let VIEW='front';
-/* the WEAR button, its canvas and its note are made here, not in the markup, so the live store needs only the stt-app.js / stt-app.css swap */
+/* the wearing view's canvas and note are made here, not in the markup, so the live store needs only the stt-app.js / stt-app.css swap.
+   The FRONT / WEAR switch was taken out (2026-12-26): the wearing view opens from イメージを見る. To bring the switch back, add a
+   <button data-side="wear">WEAR</button> to #sidesw here and show #sidesw always in render(). */
 {const sw=$('#sidesw'),st=$('#stage'),vw=document.querySelector('.view');
- if(sw&&!sw.querySelector('[data-side=wear]'))sw.insertAdjacentHTML('beforeend','<button data-side="wear">WEAR</button>');
  if(vw&&!$('#wear'))vw.insertAdjacentHTML('beforeend','<canvas id="wear" hidden aria-label="着用イメージ"></canvas>');
  {const b=$('#imgbtn');if(b)b.hidden=false}
  if(vw&&!$('#wearnote'))vw.insertAdjacentHTML('beforeend','<p class="wearnote" id="wearnote" hidden></p>')}
@@ -303,7 +304,7 @@ function render(){
   applyLock();
   setCM();
   /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
-  if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=false;{const b=document.querySelector('#sidesw [data-side=back]');if(b)b.hidden=P.back==='none'}
+  if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
   {const w=VIEW==='wear',n=$('#wearnote');document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=!w;if(w)n.textContent=wearNote()}
   document.querySelector('.view').classList.toggle('onblack',dark());
   const B=BODY[P.color];
@@ -380,7 +381,7 @@ on('#logocols','data-lc',v=>{P.logoCol=v;render()});
 $('#logocolor').addEventListener('input',e=>{P.logoHex=e.target.value.toLowerCase();P.logoCol='custom';render()});
 $('#logohex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.logoHex=v.toLowerCase();P.logoCol='custom';render()}});on('#logoals','data-la',v=>{P.logoAl=v;VIEW='front';render()});
 on('#backposs','data-bp',v=>{P.backPos=v;P.backW=BACK_PRESET[v].w;P.backY=BACK_PRESET[v].y;VIEW='back';render()});
-on('#sidesw','data-side',v=>{if(v==='wear')closeSZ();VIEW=v;render()});
+on('#sidesw','data-side',v=>{VIEW=v;render()});
 $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){P.capColor=b.dataset.cc;render()}});
 
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
