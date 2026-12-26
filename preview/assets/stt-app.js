@@ -75,7 +75,7 @@ try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='
   if(v.cv!==2){P.color='white';P.cv=2} /* default body colour moved to white */
   if(v.lpv!==1){if(P.logo==='none')P.logoPos='over';P.lpv=1} /* front logo now defaults to over the scene */
   if(v.iv!==1){P.item='short';P.iv=1} /* default body moved to short sleeve */}}catch(e){}
-const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);for(const k of ['kb','kw','gr','fe'])P[k]=clamp(Math.round(+P[k]||0),0,100);P.cr=0; /* ひび割れ加工は一旦なし（2026-12-24）。戻すときはボタンの行を戻し、ここを P.cr=P.cr?1:0 にする */P.neck=clamp(Math.round(P.neck*2)/2,3,15);
+const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);for(const k of ['kb','kw','gr','fe'])P[k]=clamp(Math.round(+P[k]||0),0,100);P.cr=P.cr?1:0;P.neck=clamp(Math.round(P.neck*2)/2,3,15);
 if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['orig','white','black','custom'].includes(P.logoCol))P.logoCol='orig';if(!/^#[0-9a-f]{6}$/i.test(P.logoHex||''))P.logoHex='#1a1a1a';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';if(!(P.logoX>=0&&P.logoX<=100))P.logoX=({l:0,c:50,r:100})[P.logoAl];if(P.back==='logocr')P.back='logo';if(!['none','logo'].includes(P.back))P.back='none';if(P.back!=='none'&&P.logo!=='none')P.back='none';if(!['above','below','over'].includes(P.logoPos))P.logoPos=P.logo!=='none'?P.logo:'over';P.backCr=P.backCr!==false;P.backW=clamp(+P.backW||9,5,35);P.backY=clamp(+P.backY||3,1,30);if(!['neck','center'].includes(P.backPos))P.backPos='neck';P.logoW=clamp(Math.round(+P.logoW||45),15,100);P.logoY=clamp(Math.round(P.logoY==null?10:+P.logoY),0,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='short';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
 if(!/^#[0-9a-f]{6}$/i.test(P.capColor))P.capColor='';
 if(!WORKS.some(w=>w.id===P.work))P.work='curfew';if(P.mode!=='video')P.mode='pick';
@@ -182,26 +182,25 @@ function cropRect(sc){
 /* もっと調整する: brightness, contrast and saturation, each −50…+50 (0 = untouched), applied to the cropped scene before the finish */
 /* 黒を抜く／白を抜く：明るさがしきい値より暗い（明るい）ところを透明にする（境目は少しぼかす）。
    ノイズ：フィルムの粒子。プリント幅を900マスに割った決まった模様なので、画面と入稿データで同じ粒になる */
+const CRKM={K:.8,KL:.5,p:null};
+function crkLoad(){if(CRKM.p)return CRKM.p;
+  return CRKM.p=new Promise(res=>{const im=new Image();im.onerror=()=>{CRKM.p=null;res(false)};
+    im.onload=()=>{const lv=[];let c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);lv.push(c);
+      while(c.width>260){const n=document.createElement('canvas');n.width=Math.round(c.width/2);n.height=Math.round(c.height/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);lv.push(n);c=n}
+      CRKM.lv=lv;CRKM.k='';res(true)};im.src=STTA('tees/crack.png')})}
 function finish(g,x,y,w,h){
-  if(!(P.kb||P.kw||P.gr||P.fe||P.cr))return;
+  if(!(P.kb||P.kw||P.gr||P.fe||(P.cr&&CRKM.lv)))return;
   const im=g.getImageData(x,y,w,h),d=im.data,S=28,tb=P.kb*1.7,tw=255-P.kw*1.7,amp=P.gr*.35,cell=Math.max(w/900,1e-6);
   /* フチをなじませる：四辺から内側へ、短い辺の最大35%の幅でなめらかに透明にする（四隅は丸く抜ける） */
   const F=P.fe/100*Math.min(w,h)*.35,ss=v=>v>=1?1:v<=0?0:v*v*(3-2*v);
-  /* ひび割れ加工（古着のプリントの縦ひび）。オン／オフだけ。プリント幅を900単位として作る決まった模様なので、画面と入稿データで同じになる。
-     縦に長くのびるなめらかな模様の「等高線」をひびにする。横向きの傾きだけで太さを測るので、横に走る部分は自然に消えて縦のひびだけが残る。
-     線は細かくギザギザさせ、ところどころ途切れさせ、ひびの多い所と少ない所をゆるやかに作る */
-  const CRK=P.cr?(()=>{const U=900/w,sx=13,sy=120,soft=Math.max(.5,U*.7),
-    h3=(a,b,c)=>{let s=(a*1597334677^b*3812015801^c*2654435761)|0;s=Math.imul(s^(s>>>15),2246822519);s=Math.imul(s^(s>>>13),3266489917);s^=s>>>16;return (s>>>0)/4294967296},
-    q=v=>v*v*v*(v*(v*6-15)+10),
-    vn=(x,y,c)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=q(x-xi),fy=q(y-yi),a=h3(xi,yi,c),b=h3(xi+1,yi,c),d=h3(xi,yi+1,c),e=h3(xi+1,yi+1,c);return a+(b-a)*fx+(d-a)*fy+(a-b-d+e)*fx*fy},
-    f=(x,y)=>.7*vn(x/sx,y/sy,3)+.3*vn(x/(sx*.4),y/(sy*.45),4);
-    return (px,py)=>{const x=px*U,y=py*U;
-      if(vn(x/160,y/120,63)>.78)return 1;
-      const xw=x+1.6*(vn(x/1.5,y/2.2,43)-.5)+.96*(vn(x/.7,y/1,44)-.5),n=f(xw,y),gx=Math.abs(f(xw+.35,y)-f(xw-.35,y))/.7+1e-6,
-        fade=clamp((vn(x/160,y/120,63)-.62)*4,0,1);let a=1;
-      if(vn(x/26,y/72,10)>.4){const d=Math.abs(n-.5)/gx,ww=.2*(.5+vn(x/5,y/30,12));a=Math.min(a,clamp((d-ww)/soft,0,1))}
-      if(vn(x/26,y/72,11)>.4){const d=Math.abs(n-.36)/gx,ww=.2*(.5+vn(x/5,y/30,13));a=Math.min(a,clamp((d-ww)/soft,0,1))}
-      return Math.max(a,fade)}})():null;
+  /* ひび割れ加工（古着のプリントの縦ひび）。オン／オフだけ。
+     模様は写真から作ったマスク（tees/crack.png：白い所がひび、横1600×縦2397）。マスクの横幅をプリントの横幅に合わせ、縦は中央を使うので、
+     画面と入稿データで同じ場所に同じひびが入る。ひびの所はインクが抜けて、ボディの色が見える */
+  const CRK=P.cr&&CRKM.lv?(()=>{const k=w+'x'+h;
+    if(CRKM.k!==k){const L=CRKM.lv.find(c=>c.width<=w*2)||CRKM.lv[CRKM.lv.length-1],t=document.createElement('canvas');t.width=w;t.height=h;
+      const tg=t.getContext('2d',{willReadFrequently:true});tg.imageSmoothingQuality='high';
+      const sh=Math.min(L.height,h/w*L.width);tg.drawImage(L,0,(L.height-sh)/2,L.width,sh,0,0,w,h);CRKM.md=tg.getImageData(0,0,w,h).data;CRKM.k=k}
+    const md=CRKM.md,K=(BODY[P.color].light?CRKM.KL:CRKM.K)/255; /* 白系のボディは白い線が目立つので弱め */return (px,py)=>1-md[(py*w+px)*4]*K})():null;
   for(let yy=0,i=0;yy<h;yy++){const cy=Math.floor(yy/cell),fy=F?ss(Math.min(yy+.5,h-yy-.5)/F):1;
     for(let xx=0;xx<w;xx++,i+=4){const r=d[i],gg=d[i+1],b=d[i+2],l=r*.299+gg*.587+b*.114;
       if(amp){let s=(Math.floor(xx/cell)*374761393+cy*668265263)|0;s=Math.imul(s^(s>>>13),1274126177);s^=s>>>16;
@@ -401,8 +400,9 @@ $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
 $('#neckdef').onclick=()=>{P.neck=neckStd();draw()};
 /* sliders stick at their standard value: within 4% of it the thumb holds there (a short buzz on phones), and a tick marks the spot */
-if(!document.getElementById('fe')&&document.getElementById('kb'))document.getElementById('gr').closest('.row').insertAdjacentHTML('afterend',`<div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div>`);
-if(!document.getElementById('kb')){const r=$('#adjreset');if(r)r.insertAdjacentHTML('beforebegin',`<div class="row"><span>黒を抜く</span><input type="range" id="kb" min="0" max="100" step="1" aria-label="黒を抜く"><output id="kbv"></output></div><div class="row"><span>白を抜く</span><input type="range" id="kw" min="0" max="100" step="1" aria-label="白を抜く"><output id="kwv"></output></div><div class="row"><span>ノイズ</span><input type="range" id="gr" min="0" max="100" step="1" aria-label="ノイズ"><output id="grv"></output></div><div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div>`)}
+if(!document.getElementById('crbtn')&&document.getElementById('fe'))document.getElementById('fe').closest('.row').insertAdjacentHTML('afterend',`<div class="row crkrow"><span>ひび割れ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>`);
+if(!document.getElementById('fe')&&document.getElementById('kb'))document.getElementById('gr').closest('.row').insertAdjacentHTML('afterend',`<div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div><div class="row crkrow"><span>ひび割れ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>`);
+if(!document.getElementById('kb')){const r=$('#adjreset');if(r)r.insertAdjacentHTML('beforebegin',`<div class="row"><span>黒を抜く</span><input type="range" id="kb" min="0" max="100" step="1" aria-label="黒を抜く"><output id="kbv"></output></div><div class="row"><span>白を抜く</span><input type="range" id="kw" min="0" max="100" step="1" aria-label="白を抜く"><output id="kwv"></output></div><div class="row"><span>ノイズ</span><input type="range" id="gr" min="0" max="100" step="1" aria-label="ノイズ"><output id="grv"></output></div><div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div><div class="row crkrow"><span>ひび割れ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>`)}
 const PSIZES=[{id:'s',name:'小',cm:22},{id:'m',name:'中',cm:28},{id:'l',name:'大',cm:33}];
 const SNAP={size:28,neck:8,op:85,zoom:100,px:50,py:50,br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,logoW:45,logoX:50,logoY:10,backW:9,backY:3};SNAP.neck=neckStd();
 for(const [k,d] of Object.entries(SNAP)){const el=$('#'+k),w=document.createElement('span');w.className='rng';w.style.setProperty('--d',(d-el.min)/(el.max-el.min));el.before(w);w.append(el,document.createElement('i'))}
@@ -448,7 +448,8 @@ $('#wclose').onclick=closeWork;$('#wdlg').addEventListener('click',e=>{if(e.targ
 $('#wuse').onclick=()=>{const id=$('#wuse').dataset.w;closeWork();const b=document.querySelector(`#work [data-w="${id}"]`);if(b)b.click()};
 on('#work','data-w',v=>{if(v===P.work)return;P.work=v;const w=work();setBg();
   if(w&&w.v){if(P.mode==='video'&&VIDOK())openTrailer(w);else{P.mode='pick';loadPick(0)}}render()});
-{const c=document.getElementById('crbtn');if(c)c.addEventListener('click',()=>{hist.commit&&hist.commit();P.cr=P.cr?0:1;render()})}
+{const c=document.getElementById('crbtn');if(c)c.addEventListener('click',()=>{hist.commit&&hist.commit();P.cr=P.cr?0:1;render();if(P.cr&&!CRKM.lv)crkLoad().then(ok=>{if(ok)render()})})}
+if(P.cr)crkLoad().then(ok=>{if(ok)render()});
 on('#modes','data-m',v=>{if(v==='video'&&!VIDOK())return;P.mode=v;const w=work();if(v==='video'&&w&&w.v&&trailer!==w.v)openTrailer(w);render()});
 on('#picks','data-k',v=>loadPick(+v));
 function loadPick(i){
@@ -637,7 +638,7 @@ $('#zclose').onclick=()=>$('#zdlg').close();
  const up=()=>{d=null;w.style.cursor=''};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up)}
 
 $('#export').onclick=async()=>{
-  const sc=scenes[sel];if(!sc)return;await document.fonts.ready;
+  const sc=scenes[sel];if(!sc)return;await document.fonts.ready;if(P.cr&&!CRKM.lv)await crkLoad();
   const c=await mockCanvas(2);
   const crop=cropRect(sc),IW=Math.round(clamp(crop.w,200,4000)),p0=makePrint(sc,IW),pp=document.createElement('canvas');
   pp.width=p0.width;pp.height=p0.height;{const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0)}

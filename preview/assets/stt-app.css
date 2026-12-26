@@ -520,6 +520,7 @@ html,body{overscroll-behavior-x:none}
 #wuse:disabled{background:rgba(255,255,255,.1);color:#b8b4ae;cursor:default}
 @media (max-width:760px){.wdlg{width:100vw;max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0}.winfo{padding:16px 18px 22px}}
 /* 「明るさ・コントラスト・彩度」と「黒白抜き・ノイズ・フチ」の間に軽い区切り */
+.crkrow .crkbtn{flex:0 0 auto;min-width:76px;min-height:30px;padding:4px 16px;font-size:12px;border-radius:999px;justify-self:start}
 .adj .adjsep{height:1px;background:rgba(255,255,255,.09);margin:14px 0 8px}
 .adj .row{grid-template-columns:8.6em minmax(0,1fr) 4.4em!important}
 .wsam{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#f0ede8;text-decoration:none;font-size:14px;transition:background .15s}
