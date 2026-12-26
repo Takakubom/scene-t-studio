@@ -579,6 +579,8 @@ html,body{overscroll-behavior-x:none}
 /* 左上のボタン（最初からやり直す）を「イメージを見る」と同じ文字サイズ・高さに。「イメージを見る／Tシャツを見る」は幅も固定 */
 @media (min-width:901px){.view .hbtns .reset{font-size:11px!important;padding:0 11px 0 9px!important}}
 .view .imgbtn{min-width:104px!important;justify-content:center;text-align:center}
+/* 「最初からやり直す」と「イメージを見る／デザインを見る」は同じ幅・同じ高さの箱にそろえる */
+@media (min-width:901px){.view .hbtns .reset,.view .imgbtn{width:134px!important;min-width:0!important;justify-content:center!important;text-align:center;box-sizing:border-box}.view .imgbtn{display:flex;align-items:center;padding-left:0!important;padding-right:0!important}}
 .logoprev{display:grid;place-items:center;height:72px;margin:10px 0 0;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:repeating-conic-gradient(#3a3937 0 25%,#2c2b2a 0 50%) 0 0/14px 14px}
 .logoprev.lt{background:repeating-conic-gradient(#e6e3dd 0 25%,#cfccc6 0 50%) 0 0/14px 14px}
 .logoprev canvas{display:block;max-width:86%}
