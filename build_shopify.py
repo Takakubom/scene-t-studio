@@ -310,6 +310,8 @@ css+="""
 .view:has(.sidesw:not([hidden])) .wearnote{max-width:calc(100% - 120px)!important}
 /* ---- もっと調整する（トーン・質感）の項目名も白に（ほかのスライダーとそろえる） ---- */
 .adj .row,.shell .pane .adj .row{color:var(--ink)!important}
+/* 「トーン」「質感」の見出しは、ほかの見出し（色・透明度など）と同じグレー */
+.adj .adjh,.shell .adj .adjh,.shell .pane .adj .adjh{color:#b8b4ae!important;font-weight:400!important}
 .vgrip{display:none}
 /* ---- 「※あくまでイメージです。」は箱に入れず文字だけ ---- */
 .view .wearnote{background:none!important;padding:0!important;border-radius:0!important;color:rgba(255,255,255,.72)!important;text-shadow:0 1px 3px rgba(0,0,0,.45);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
