@@ -1081,10 +1081,10 @@ addScene(sample(),null,'サンプル',true);setBg();
     PCはポスターで、スマホは横スワイプで切り替え。「この作品でつくる」で、見えているデザインのままスタジオへ。FVのカードから入った人には出さない。
     モデルの切り抜きは look/作品.webp（tools は使わず Claude が作成。デザインは LKS の d と同じ設定） */
  const LKS=[
-  {id:'curfew',m:STTA('look/curfew-2.webp'),p:STTA('look/poster-curfew.jpg'),l:STTA('brand/logos/curfew.png'),s:STTA('picks/curfew-5.jpg'),t:37.5,vx:'47%',x:'60%',i:2,d:{ratio:'45',neck:5.5,kb:25,fe:45,logo:'over'}},
-  {id:'stilldark',m:STTA('look/stilldark-2.webp'),p:STTA('look/poster-stilldark.jpg'),l:STTA('brand/logos/stilldark.png'),s:STTA('picks/stilldark-6.jpg'),x:'20%',i:0,d:{ratio:'11',neck:6,kb:15,fe:45,logo:'below',logoPos:'below'}},
-  {id:'sandwitch',m:STTA('look/sandwitch-2.webp'),p:STTA('look/poster-sandwitch.jpg'),l:STTA('brand/logos/sandwitch.png'),s:STTA('picks/sandwitch-1.jpg'),x:'57%',i:0,d:{ratio:'45',neck:5.5,kb:35,fe:45,logo:'over'}},
-  {id:'strange',m:STTA('look/strange-2.webp'),p:STTA('look/poster-strange.jpg'),l:STTA('brand/logos/strange.png'),s:STTA('picks/strange-1.jpg'),x:'50%',i:0,whole:1,d:{neck:5.5,logo:'below',logoPos:'below',logoW:32}}];
+  {id:'curfew',m:STTA('look/curfew-3.webp'),p:STTA('look/poster-curfew.jpg'),l:STTA('brand/logos/curfew.png'),s:STTA('picks/curfew-5.jpg'),t:37.5,vx:'47%',x:'60%',i:2,d:{ratio:'45',neck:5.5,kb:25,fe:45,logo:'over'}},
+  {id:'stilldark',m:STTA('look/stilldark-3.webp'),p:STTA('look/poster-stilldark.jpg'),l:STTA('brand/logos/stilldark.png'),s:STTA('picks/stilldark-6.jpg'),x:'20%',i:0,d:{ratio:'11',neck:6,kb:15,fe:45,logo:'below',logoPos:'below'}},
+  {id:'sandwitch',m:STTA('look/sandwitch-3.webp'),p:STTA('look/poster-sandwitch.jpg'),l:STTA('brand/logos/sandwitch.png'),s:STTA('picks/sandwitch-1.jpg'),x:'57%',i:0,d:{ratio:'45',neck:5.5,kb:35,fe:45,logo:'over'}},
+  {id:'strange',m:STTA('look/strange-3.webp'),p:STTA('look/poster-strange.jpg'),l:STTA('brand/logos/strange.png'),s:STTA('picks/strange-1.jpg'),x:'50%',i:0,whole:1,d:{neck:5.5,logo:'below',logoPos:'below',logoW:32}}];
  let lk=null,lki=0,lkt=0;const lkmq=matchMedia('(max-width:900px)');
  const lkw=i=>WORKS.find(w=>w.id===LKS[i].id);
  function buildLook(){if(lk)return;lk=document.createElement('section');lk.className='lkb';lk.id='lkb';lk.hidden=true;lk.setAttribute('aria-label','作品をえらぶ');
