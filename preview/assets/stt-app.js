@@ -148,9 +148,9 @@ function drawLogoPrev(){const box=document.getElementById('logoprev');if(!box)re
   const cv=box.firstElementChild,r=Math.min(1,220/im.naturalWidth,46/im.naturalHeight),w=Math.round(im.naturalWidth*r),h=Math.round(im.naturalHeight*r),d=2;
   cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
   if(P.logoCol!=='orig'){g.globalCompositeOperation='source-in';g.fillStyle=logoFill();g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over'}
-  /* 背景はロゴが見える色に：ロゴが明るければ暗いグレー、暗ければ明るいグレー */
+  /* 背景は透過を表す市松模様。ふだんは暗い市松、黒に近いロゴだけ明るい市松にする */
   const px=g.getImageData(0,0,cv.width,cv.height).data;let s=0,n=0;for(let i=0;i<px.length;i+=16){if(px[i+3]>128){s+=px[i]*.299+px[i+1]*.587+px[i+2]*.114;n++}}
-  box.style.background=n&&s/n>150?'#2b2a29':'#e9e6e0'}
+  box.classList.toggle('lt',!!n&&s/n<70)}
 const slot=()=>{const b=SLOTS[0],r=ratio().r,cap=credit()?CR*2.1:0,k=logoK(),gap=k?logoGapCm()/CM:0,top=geo().neck+P.neck/CM;return {...b,cx:geo().cx,top,w:Math.min(P.size/CM,(Math.min(LIMIT,geo().hem-4/CM)-top-cap-gap)/(1/r+k))}};
 const sizeTxt=()=>{const s=slot(),cm=Math.round(s.w*CM*2)/2;return `幅 約${cm}cm`+(cm<P.size?'（縦に収まる最大）':'')};
 const ink=()=>P.capColor||BODY[P.color].ink;
