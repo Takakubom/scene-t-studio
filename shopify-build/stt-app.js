@@ -318,7 +318,7 @@ function render(){
   setCM();
   /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
   if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
-  {const w=VIEW==='wear',n=$('#wearnote'),ib=$('#imgbtn');if(ib){ib.textContent=w?'デザインを見る':'イメージを見る';ib.setAttribute('aria-pressed',w)}document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=!w;if(w)n.textContent=wearNote()}
+  {const w=VIEW==='wear',n=$('#wearnote'),ib=$('#imgbtn');if(ib){ib.textContent=w?'デザインを見る':'イメージを見る';ib.setAttribute('aria-pressed',w)}document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=false;n.textContent=w?wearNote():'※あくまでイメージです。実際の仕上がりとは異なる場合があります。'}
   document.querySelector('.view').classList.toggle('onblack',dark());
   const B=BODY[P.color];
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}

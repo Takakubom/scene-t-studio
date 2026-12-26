@@ -408,7 +408,7 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 @media (max-width:900px){.shell .view .imgbtn{top:auto;right:auto;bottom:12px;left:12px;font-size:10.5px}.view .wearnote{bottom:48px}}
 .sidesw [hidden]{display:none}
 .wearnote{position:absolute;left:14px;bottom:14px;z-index:5;margin:0;max-width:calc(100% - 68px);padding:4px 9px;border-radius:8px;background:rgba(26,26,26,.72);color:#f2f0ec;font-size:10.5px;line-height:1.5}
-@media (max-width:900px){.wearnote{left:12px;bottom:12px;font-size:10px}}
+@media (max-width:900px){.wearnote{left:12px;bottom:12px;font-size:9.5px;letter-spacing:-.01em;max-width:calc(100% - 24px)}}
 
 @media (min-width:901px){.sbrand{transform:scale(.9);transform-origin:top left}}
 @media (min-width:901px){.langsw{transform:scale(.85);transform-origin:top right}}
@@ -1127,7 +1127,7 @@ function render(){
   setCM();
   /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
   if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
-  {const w=VIEW==='wear',n=$('#wearnote'),ib=$('#imgbtn');if(ib){ib.textContent=w?'デザインを見る':'イメージを見る';ib.setAttribute('aria-pressed',w)}document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=!w;if(w)n.textContent=wearNote()}
+  {const w=VIEW==='wear',n=$('#wearnote'),ib=$('#imgbtn');if(ib){ib.textContent=w?'デザインを見る':'イメージを見る';ib.setAttribute('aria-pressed',w)}document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=false;n.textContent=w?wearNote():'※あくまでイメージです。実際の仕上がりとは異なる場合があります。'}
   document.querySelector('.view').classList.toggle('onblack',dark());
   const B=BODY[P.color];
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
