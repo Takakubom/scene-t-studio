@@ -915,7 +915,9 @@ const TORSO={short:289,long:281,sweat:286},TORSOX={short:{fade:279},long:{fade:2
 let CM=53/289;/* preview is always drawn at M size (one photo for every size); the chart shows the real differences */
 /* one scale for every body (the photos were resized to match), so a 28cm print is the same size on screen on any body */
 const setCM=()=>{if(!sizes().includes(P.tsize))P.tsize='M';CM=53/289};setCM();
-const LIMIT=492,NECK_STD=8;
+const LIMIT=492;
+/* 首元からの標準の距離は比率で変える：縦長ほど首元に近く（4:5は5.5cm、1:1は6cm、4:3は7cm、16:9は8cm、シネスコは9cm） */
+const NECK_BY={'239':9,'169':8,'43':7,'11':6,'45':5.5},neckStd=r=>NECK_BY[r||P.ratio]??8;
 const CR=2.24; /* copyright cap height in stage px (was 2.8, ×0.8) */
 /* film title logos (transparent PNGs); 'below' = centred under the scene, 'over' = laid on the scene's lower left */
 const LOGOS={};
@@ -1146,8 +1148,8 @@ function render(){
 }
 function draw(){
   if(VIEW==='wear')wearSoon();
-  for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','logoW','logoY','backW','backY'])$('#'+k).value=P[k];$('#backWv').textContent=P.backW+'cm';document.querySelectorAll('#backposs [data-bp]').forEach(b=>{const q=BACK_PRESET[b.dataset.bp];b.setAttribute('aria-pressed',q.w===P.backW&&q.y===P.backY)});$('#backYv').textContent=P.backY+'cm';$('#logoWv').textContent=P.logoW+'%';$('#logoYl').textContent=P.logo==='over'?'上下':'間隔';$('#logoYv').textContent=P.logo==='over'?P.logoY+'%':logoGapCm().toFixed(1)+'cm';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===NECK_STD;
-  $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${NECK_STD}cm）。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
+  for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','logoW','logoY','backW','backY'])$('#'+k).value=P[k];$('#backWv').textContent=P.backW+'cm';document.querySelectorAll('#backposs [data-bp]').forEach(b=>{const q=BACK_PRESET[b.dataset.bp];b.setAttribute('aria-pressed',q.w===P.backW&&q.y===P.backY)});$('#backYv').textContent=P.backY+'cm';$('#logoWv').textContent=P.logoW+'%';$('#logoYl').textContent=P.logo==='over'?'上下':'間隔';$('#logoYv').textContent=P.logo==='over'?P.logoY+'%':logoGapCm().toFixed(1)+'cm';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===neckStd();
+  $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${neckStd()}cm）。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
   const s=slot(),pr=$('#print'),gh=$('#ghost'),sc=scenes[sel];
   const pos=el=>{el.style.left=(TOX+(s.cx-s.w/2)*TS)/W*100+'%';el.style.top=(TOY+s.top*TS)/H*100+'%';el.style.width=s.w*TS/W*100+'%'};
   const bp=$('#bprint');
@@ -1169,7 +1171,7 @@ const on=(sel,attr,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.clo
 on('#cols','data-c',v=>{P.color=v;render()});
 on('#items','data-it',v=>{P.item=v;render()});
 on('#tsizes','data-z',v=>{P.tsize=v;render()});
-on('#ratios','data-r',v=>{P.ratio=v;render()});
+on('#ratios','data-r',v=>{const was=neckStd();if(P.neck===was)P.neck=neckStd(v);P.ratio=v;SNAP.neck=neckStd();render()});
 on('#fins','data-fin',v=>{P.fin=v;render()});
 /* 大きさの小・中・大ボタンは不要とのことで外した（2026-12-26）。PSIZES は残してある */
 /* 仕上がりのテイスト（プリセット）は不要とのことで外した（2026-12-24）。LOOKS は残してある */
@@ -1183,12 +1185,12 @@ on('#sidesw','data-side',v=>{VIEW=v;render()});
 $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){P.capColor=b.dataset.cc;render()}});
 
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
-$('#neckdef').onclick=()=>{P.neck=NECK_STD;draw()};
+$('#neckdef').onclick=()=>{P.neck=neckStd();draw()};
 /* sliders stick at their standard value: within 4% of it the thumb holds there (a short buzz on phones), and a tick marks the spot */
 if(!document.getElementById('fe')&&document.getElementById('kb'))document.getElementById('gr').closest('.row').insertAdjacentHTML('afterend',`<div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div>`);
 if(!document.getElementById('kb')){const r=$('#adjreset');if(r)r.insertAdjacentHTML('beforebegin',`<div class="row"><span>黒を抜く</span><input type="range" id="kb" min="0" max="100" step="1" aria-label="黒を抜く"><output id="kbv"></output></div><div class="row"><span>白を抜く</span><input type="range" id="kw" min="0" max="100" step="1" aria-label="白を抜く"><output id="kwv"></output></div><div class="row"><span>ノイズ</span><input type="range" id="gr" min="0" max="100" step="1" aria-label="ノイズ"><output id="grv"></output></div><div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div>`)}
 const PSIZES=[{id:'s',name:'小',cm:22},{id:'m',name:'中',cm:28},{id:'l',name:'大',cm:33}];
-const SNAP={size:28,neck:8,op:85,zoom:100,px:50,py:50,br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,logoW:45,logoY:10,backW:9,backY:3};
+const SNAP={size:28,neck:8,op:85,zoom:100,px:50,py:50,br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,logoW:45,logoY:10,backW:9,backY:3};SNAP.neck=neckStd();
 for(const [k,d] of Object.entries(SNAP)){const el=$('#'+k),w=document.createElement('span');w.className='rng';w.style.setProperty('--d',(d-el.min)/(el.max-el.min));el.before(w);w.append(el,document.createElement('i'))}
 for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','logoW','logoY','backW','backY'])$('#'+k).addEventListener('input',e=>{if(k==='size')setTimeout(()=>showBadge(sizeTxt()));if(k==='neck')setTimeout(()=>showBadge('首元から '+P.neck+'cm'));if(k==='zoom')setTimeout(()=>showBadge('拡大 '+P.zoom+'%'));if((k==='backW'||k==='backY')&&VIEW!=='back'){VIEW='back';render()}const el=e.target;let v=+el.value;const d=SNAP[k];
   if(d!=null){if(Math.abs(v-d)<=(el.max-el.min)*.04){v=d;el.value=d}
