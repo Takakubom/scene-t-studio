@@ -779,6 +779,10 @@ html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
   .shell .pane .pickc .cfield{flex:0 0 148px!important;width:148px!important;height:44px!important;box-sizing:border-box;display:flex;align-items:center;gap:8px;border-radius:10px!important}
   .shell .pane .pickc .hex{flex:1;min-width:0;width:auto!important;font-size:13px!important}
   .shell .pane .pickc .swatch{width:28px!important;height:28px!important;flex:none}
+  /* 作品の説明は、下からのシートではなく画面の中央に浮かぶモーダル */
+  .wdlg{width:calc(100vw - 28px)!important;max-height:calc(100dvh - 56px)!important;margin:auto!important;border-radius:20px!important}
+  .wdlg .winfo{padding:18px 18px 18px!important}
+  .wdlg .wvid{margin:14px 0!important}
   /* 作品ロゴの見本は低めに */
   .shell .logoprev{height:50px!important;margin-top:8px!important}
   .shell .logoprev canvas{max-height:64%!important;width:auto!important;max-width:80%!important}
