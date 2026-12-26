@@ -55,6 +55,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:clamp(24px,4vw,5
 }
 .tag{position:absolute;top:0;left:0;background:#1a1a1a;color:#fff;font-size:11px;letter-spacing:.12em;padding:7px 11px 6px 12px;z-index:5}
 #print{position:absolute;display:block;height:auto;cursor:grab;touch-action:none}
+@media (hover:hover) and (pointer:fine){#print{cursor:ns-resize}}
 #print:active{cursor:grabbing}
 .stage.light #print{mix-blend-mode:multiply;opacity:1}
 #ghost{position:absolute;border:1.5px dashed rgba(255,255,255,.55);border-radius:4px;display:grid;place-items:center;color:rgba(255,255,255,.8);font-size:11px;text-align:center;padding:4px}

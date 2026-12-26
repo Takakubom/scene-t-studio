@@ -462,10 +462,14 @@ let drag=null;const pr=$('#print');
 const PTS=new Map();let pinch=null;
 const pdist=()=>{const [a,b]=[...PTS.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
 pr.addEventListener('pointerdown',e=>{if(sel<0||LOCK())return;PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});pr.setPointerCapture(e.pointerId);hintDone();
-  if(PTS.size===2){drag=null;pinch={d:pdist(),z:P.zoom}}else if(PTS.size===1)drag={x:e.clientX,y:e.clientY,px:P.px,py:P.py}});
+  if(PTS.size===2){drag=null;pinch={d:pdist(),z:P.zoom}}else if(PTS.size===1)drag={x:e.clientX,y:e.clientY,px:P.px,py:P.py,neck:P.neck,move:e.pointerType==='mouse'}});
 pr.addEventListener('pointermove',e=>{if(PTS.has(e.pointerId))PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&PTS.size>=2){P.zoom=Math.round(clamp(pinch.z*pdist()/pinch.d,100,300));showBadge('拡大 '+P.zoom+'%');draw();return}
-  if(!drag)return;const c=cropRect(scenes[sel]),k=c.w/pr.getBoundingClientRect().width;
+  if(!drag)return;
+  /* PC（マウス）：ドラッグでプリントそのものを上下に動かす（首元からの距離、0.5cm刻み） */
+  if(drag.move){const u=W/$('#stage').getBoundingClientRect().width,v=clamp(Math.round((drag.neck+(e.clientY-drag.y)*u*CM)*2)/2,3,15);
+    if(v!==P.neck){P.neck=v;draw()}showBadge('首元から '+P.neck+'cm');return}
+  const c=cropRect(scenes[sel]),k=c.w/pr.getBoundingClientRect().width;
   if(c.a.w-c.w>1)P.px=Math.round(clamp(drag.px-(e.clientX-drag.x)*k/(c.a.w-c.w)*100,0,100));
   if(c.a.h-c.h>1)P.py=Math.round(clamp(drag.py-(e.clientY-drag.y)*k/(c.a.h-c.h)*100,0,100));draw()});
 const end=e=>{PTS.delete(e.pointerId);const was=drag||pinch;if(PTS.size<2)pinch=null;drag=null;if(was)render()};pr.addEventListener('pointerup',end);pr.addEventListener('pointercancel',end);
