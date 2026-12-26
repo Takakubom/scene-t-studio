@@ -1423,8 +1423,8 @@ const WEAR={white:'model/look35-white.jpg',black:'model/look35-black.jpg',fade:'
    bow = how much a level line dips in the middle, seen from a camera a little above the chest (cm). */
 const WQ={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:1.6},MQ={w:30,h:35,neck:7};
 const mPt=(u,v)=>{const a=(u-MQ.w/2)/WQ.R,y=WQ.neckY+(MQ.neck+v)*WQ.s-WQ.bow*(1-Math.cos(a))*WQ.s;return [WQ.cx+WQ.sk*(y-WQ.neckY)+WQ.R*Math.sin(a)*WQ.s,y]};
-/* what is shown in the preview box: from just above the head to just below the hem */
-const WCROP={y:66,h:1170,cx:676};
+/* what is shown in the preview box: from the forehead (the top of the head is cut) to the jeans below the hem, the model a touch right of centre */
+const WCROP={y:140,h:1140,cx:656};
 /* the cloth, read once from the white shot: how light each point of the shirt is against the shirt as a whole
    (folds, creases, the weave) and which way it slopes; skin, hair and jeans next to the shirt are kept out of it */
 let FOLD=null;
