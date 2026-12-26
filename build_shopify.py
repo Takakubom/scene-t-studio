@@ -350,7 +350,8 @@ css+="""
   .shell .wiznav{padding-bottom:env(safe-area-inset-bottom)}
   .shell .wiznav .btn{min-height:38px!important;font-size:13px!important}
   /* 下のバーの上下の余白を詰める */
-  .shell .wiznav{padding-top:8px!important;margin-top:0!important;border-top:1px solid rgba(255,255,255,.2)!important}   /* 値段の欄と上の操作パネルの間に区切り線 */
+  .shell .wiznav{padding-top:8px!important;margin-top:0!important;border-top:0!important;position:relative}
+  .shell .wiznav::before{content:"";position:absolute;top:0;left:50%;width:100vw;height:1px;margin-left:-50vw;background:rgba(255,255,255,.2);pointer-events:none}   /* 値段の欄と上の操作パネルの間に、画面の全幅の区切り線 */
   .shell main{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
   .shell .pricebar span,.shell .pricebar small{font-size:11px!important}
   /* 左上のメニュー・右上のカート：見た目はそのまま、押せる範囲を広げる */
