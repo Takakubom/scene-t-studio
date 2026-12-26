@@ -157,7 +157,7 @@ js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax",
 # ---- order review: a simple modal (small image, 作品/アイテム/サイズ, quantity, total, button, note)
 js=one(js,"$('#osum').innerHTML=orderRows().map(","$('#osum').innerHTML=sttRows().map(")
 js=one(js,"const orderRows=()=>",r"""/* 確認画面に出す行（お客様が見て分かる項目だけ） */
-const sttRows=()=>{const w=work(),sc=scenes[sel],r=[['作品',w?w.t:'—'],['シーン',sc?(sc.t==null?'おすすめ'+(sc.key?' '+(+sc.key.split('-').pop()+1):''):tc(sc.t)):'—'],['アイテム',item()],['サイズ',P.tsize],['プリント',sizeTxt().replace('（縦に収まる最大）','')]];
+const sttRows=()=>{const w=work(),sc=scenes[sel],r=[['作品',w?w.t:'—'],['アイテム',item()],['サイズ',P.tsize],['プリント',sizeTxt().replace('（縦に収まる最大）','')]];
   if(P.logo!=='none')r.push(['作品ロゴ','オモテ（+'+yen(PRICE.logo)+'）']);else if(P.back!=='none')r.push(['作品ロゴ','ウラ（+'+yen(backFee())+'）']);return r};
 const orderRows=()=>""")
 css+="""
@@ -189,6 +189,20 @@ css+="""
 .odlg #order{border-radius:999px!important;min-height:50px}
 .odlg .ofoot>.note:not(.policy):not(#saveMsg),.odlg .more{display:none!important}
 .odlg .policy{font-size:10.5px;line-height:1.6;margin:10px 0 0;text-align:center;color:#9a978f}
+/* 確認画面の手直し（2026-12-26）：画像を大きく、数量・合計・出荷予定を1つのまとまりに */
+.odlg,.shell .odlg{width:min(92vw,500px)!important}
+.odlg .ogrid{grid-template-columns:168px minmax(0,1fr)!important;align-items:center!important;gap:0 20px!important}
+.odlg .oimgs figure{border-radius:14px;overflow:hidden;background:#2a2928}.odlg .oimgs img{width:168px!important;height:168px!important;border-radius:0!important;transform:scale(1.08)}
+.odlg .osum{font-size:13.5px}
+.odlg .ofoot{border-top:0!important;padding-top:0!important;margin-top:18px!important}
+.odlg .qty,.odlg .otot,.odlg .shipnote{background:rgba(255,255,255,.045);padding:0 16px!important;margin:0!important}
+.odlg .qty{border-radius:14px 14px 0 0;min-height:56px}
+.odlg .qty .btn{width:30px!important;min-height:30px!important;height:30px}
+.odlg .otot{min-height:58px;align-items:center!important;border-top:1px solid rgba(255,255,255,.06)}
+.odlg .otot b{font-size:22px!important}
+.odlg .shipnote{border-radius:0 0 14px 14px;border-top:1px solid rgba(255,255,255,.06);padding:11px 16px 12px!important;text-align:left!important;font-size:11px;line-height:1.55;margin-bottom:14px!important}
+.odlg .shipnote b{display:inline-block;margin:0 10px 0 0;font-size:12.5px}
+@media (max-width:520px){.odlg .ogrid{grid-template-columns:120px minmax(0,1fr)!important;gap:0 14px!important}.odlg .oimgs img{width:120px!important;height:120px!important}.odlg .osum{font-size:13px}.odlg .shipnote b{display:block;margin:0 0 2px}}
 """
 css+='''
 /* ---- header: logo centred, menu (hamburger) on the left, cart on the right ---- */
