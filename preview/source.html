@@ -1554,7 +1554,8 @@ let RESTORED=null;
 async function grabScene(w,t){try{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=w.v;
   await new Promise((ok,ng)=>{v.addEventListener('loadeddata',ok,{once:true});v.addEventListener('error',ng,{once:true})});v.currentTime=t;await new Promise(ok=>v.addEventListener('seeked',ok,{once:true}));
   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c}catch(e){return null}}
-function restoreToast(){if(!RESTORED)return;const R=RESTORED;RESTORED=null;let el=document.getElementById('rtoast');
+/* 「前回のデザインを復元しました」の表示は不要とのことで出さない（2026-12-26）。続きから始める動きはそのまま */
+function restoreToast(){if(!RESTORED)return;const R=RESTORED;RESTORED=null;return R;let el=document.getElementById('rtoast');
   if(!el){el=document.createElement('div');el.id='rtoast';el.className='rtoast';el.setAttribute('role','status');document.body.append(el)}
   el.innerHTML='<span>前回のデザインを復元しました</span><button type="button">最初から作る</button>';
   el.querySelector('button').onclick=()=>{toSample();try{localStorage.removeItem('stt-scene')}catch(_){}el.classList.remove('on');go(0)};
