@@ -519,17 +519,6 @@ html,body{overscroll-behavior-x:none}
 .wsamnote{margin:8px 0 0;font-size:11px;color:#8a877f;text-align:center}
 .wbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.wbtns #wuse,.wbtns .wsam{grid-column:auto;margin:0;width:100%;min-height:48px;font-size:14px;white-space:nowrap}
 @media (max-width:400px){.wbtns{gap:8px}.wbtns #wuse,.wbtns .wsam{font-size:13px;padding-left:4px;padding-right:4px}.wbtns .wsam{gap:4px}.wbtns .wsam svg{width:11px;height:11px}}
-/* お試し（2026-12-26）：いちばん後ろの半透明の箱を画面全体に。角丸・影・余白なし（PC） */
-.sttbg{position:fixed;inset:0;z-index:1;background:rgba(10,10,10,.33);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none}
-body.fvon .sttbg{display:none}
-@media (min-width:901px){.shell{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-radius:0!important}}
-/* 箱をなくしたぶんのバランス：内側の余白をなくし、Tシャツの枠と操作パネルを画面いっぱいに（上はロゴの帯、下は少しの余白） */
-@media (min-width:901px){
-  html body .shell{height:calc((100vh - 192px)/var(--z))!important;margin:calc(112px/var(--z)) auto calc(80px/var(--z))!important;
-    width:min(calc((100vw - 112px)/var(--z)),calc((100vh - 192px)/var(--z) + 440px))!important}
-  html body .shell main{padding:0!important;gap:56px!important;grid-template-columns:minmax(0,1fr) 384px!important}
-}
-@media (max-width:900px){.sttbg{display:none}}
 /* スクロールバーは細い線だけ（溝の背景なし） */
 /* Chrome/Safari は ::-webkit-scrollbar で細く。scrollbar-width を指定するとそちらが無視されるので、Firefoxだけに指定 */
 .panes,.wdlg{scrollbar-width:auto!important}

@@ -833,8 +833,7 @@ addScene(sample(),null,'サンプル',true);setBg();
  fv.style.setProperty('--ph','0px');
  document.body.classList.add('fvon');raf=requestAnimationFrame(loop);
  /* entering the studio adds one history entry, so the browser's back button returns to the top screen */
- if(!document.querySelector('.sttbg'))document.body.insertAdjacentHTML('afterbegin','<div class="sttbg" aria-hidden="true"></div>');
-const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};
+ const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))history.pushState({studio:1},'');document.body.classList.remove('fvon');fv.classList.add('out');setTimeout(()=>{fv.hidden=true},800)};
  function startItem(it){const wid=it.w.id;if(it.pick>=0)return startWith(wid,it.pick);
    const w=it.w,t=it.t;if(P.work!==wid){P.work=wid;setBg()}P.mode='pick';
    grabAt(w,t).then(c=>{if(c)addScene(c,t,w.t,false,`fv-${wid}-${t}`);else loadPick(0);render()});enter();go(1)}
@@ -846,7 +845,7 @@ const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))histor
    const back=()=>{fv.hidden=false;scrollTo(0,0);document.body.classList.add('fvon');requestAnimationFrame(()=>fv.classList.remove('out'));if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
  addEventListener('popstate',()=>{if(fv.hidden||fv.classList.contains('out'))back()});
  /* ページを更新しても、スタジオにいたならトップ画面に戻さずスタジオのまま（前回のステップから） */
- if(history.state&&history.state.studio){if(!document.querySelector('.sttbg'))document.body.insertAdjacentHTML('afterbegin','<div class="sttbg" aria-hidden="true"></div>');window.sttIn=1;document.body.classList.remove('fvon');fv.classList.add('out');fv.hidden=true;if(raf){cancelAnimationFrame(raf);raf=0}let R=null;try{R=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}go(R&&R.step>0?R.step:0)}
+ if(history.state&&history.state.studio){window.sttIn=1;document.body.classList.remove('fvon');fv.classList.add('out');fv.hidden=true;if(raf){cancelAnimationFrame(raf);raf=0}let R=null;try{R=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}go(R&&R.step>0?R.step:0)}
  window.fvBack=()=>{if(history.state&&history.state.studio)history.back();else back()};}
 /* back to the opening sample: default work, body, size, crop and finish (undoable) */
 const toSample=()=>{hist.commit();P=JSON.parse(JSON.stringify(DEF));setBg();loadPick(0);render();$('#msg').textContent='';hist.commit()};
