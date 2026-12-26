@@ -475,7 +475,7 @@ pr.addEventListener('pointermove',e=>{if(PTS.has(e.pointerId))PTS.set(e.pointerI
 const end=e=>{PTS.delete(e.pointerId);const was=drag||pinch;if(PTS.size<2)pinch=null;drag=null;if(was)render()};pr.addEventListener('pointerup',end);pr.addEventListener('pointercancel',end);
 pr.addEventListener('wheel',e=>{if(sel<0||LOCK())return;e.preventDefault();P.zoom=Math.round(clamp(P.zoom*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),100,300));showBadge('拡大 '+P.zoom+'%');draw();clearTimeout(pr._wt);pr._wt=setTimeout(render,250)},{passive:false});
 /* 操作中だけ、Tシャツの下に「幅 約28cm」などを出す */
-function showBadge(txt){const st=$('#stage');if(!st)return;let b=st.querySelector('.pbadge');if(!b){b=document.createElement('div');b.className='pbadge';b.setAttribute('aria-hidden','true');st.append(b)}
+function showBadge(txt){return;/* 操作中の数字の表示（幅 約31cm など）は出さない */const st=$('#stage');if(!st)return;let b=st.querySelector('.pbadge');if(!b){b=document.createElement('div');b.className='pbadge';b.setAttribute('aria-hidden','true');st.append(b)}
   b.textContent=txt;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1200)}
 /* はじめて「位置」を開いたとき、写真の上に操作のヒントを出す */
 let hintShown=false;function hintDone(){const h=document.querySelector('.phint');if(h)h.classList.remove('on');try{localStorage.setItem('stt-hint','1')}catch(_){}}
