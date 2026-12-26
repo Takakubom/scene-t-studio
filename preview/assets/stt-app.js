@@ -846,7 +846,7 @@ addScene(sample(),null,'サンプル',true);setBg();
  /* every recommended still + extra frames pulled from each trailer */
  const FVT={"curfew": [2.65, 10.4, 14.4, 15.15, 18.9, 24.4], "sandwitch": [0.65, 3.65, 10.65, 14.4, 17.4, 18.15, 19.15, 20.65, 22.15], "dishpit": [0.9, 1.65, 5.4, 9.65, 10.4, 11.65, 13.4, 14.9, 29.4], "stilldark": [0.65, 2.65, 8.15, 9.65, 10.4, 12.65, 13.4, 14.4, 16.4, 17.15], "strange": [8.4, 11.9, 13.65, 16.15, 17.4, 18.4, 19.4, 20.4]};
  const pool=[...WORKS.flatMap(w=>w.picks.map((t,i)=>({w,t,pick:i,src:STTA(`picks/${w.id}-${i+1}.jpg`)}))),
-   ...WORKS.flatMap(w=>(FVT[w.id]||[]).map((t,i)=>({w,t,pick:-1,src:STTA(`fvpics/${w.id}-${i}.jpg`)})))];
+   ...WORKS.flatMap(w=>(w.pickOnly?[]:(FVT[w.id]||[])).map((t,i)=>({w,t,pick:-1,src:STTA(`fvpics/${w.id}-${i}.jpg`)})))];
  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  /* ---- card sprites in one atlas ---- */
  const SW=384,SH=516,AC=10,AR=Math.ceil(pool.length/AC);
@@ -923,7 +923,7 @@ addScene(sample(),null,'サンプル',true);setBg();
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)}
  const g2=gl?null:cv.getContext('2d');
  function size(){dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-   Rn=Math.hypot(W,H)/2;Rs=Rn*.9;z=clamp(W/1440*.96,.72,1.26);if(gl)gl.viewport(0,0,cv.width,cv.height)}
+   Rn=Math.hypot(W,H)/2;Rs=Rn*.9;z=clamp(W/1440*.88,.66,1.155);if(gl)gl.viewport(0,0,cv.width,cv.height)}
  size();addEventListener('resize',size);
  const G_=7;let verts=new Float32Array(0);
  function frame(){
