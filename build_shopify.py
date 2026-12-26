@@ -397,7 +397,7 @@ css+="""
   .shell #items .optrow svg{width:16px!important;height:16px!important;flex:none}
   /* 操作パネルの右端に細いスクロールの目印（スマホだけ） */
   .shell .wiz{position:relative}
-  .pscroll{position:absolute;right:0;width:3px;border-radius:2px;background:rgba(255,255,255,.1);pointer-events:none;z-index:3}
+  .pscroll{position:absolute;right:-11px;width:3px;border-radius:2px;background:rgba(255,255,255,.1);pointer-events:none;z-index:3}
   .pscroll i{display:block;width:100%;border-radius:2px;background:rgba(255,255,255,.5)}
   /* メニュー：開いたときの選択枠を控えめに */
   .sttdrawer-panel a:focus-visible,.sttdrawer-panel button:focus-visible{outline:1px solid rgba(255,255,255,.35)!important;outline-offset:3px;border-radius:6px}
