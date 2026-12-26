@@ -1461,8 +1461,9 @@ const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color
        身丈 66cm is 753px from the shoulder point to the hem but runs out over the chest first (11.4–11.9),
        the neck opening is 237px across (11.3) → 11.3, good to about ±5%,
    R = how round the chest is (cm): the print wraps on a cylinder of that radius, so its sides narrow as they do on a body,
-   bow = how much a level line dips in the middle, seen from a camera a little above the chest (cm). */
-const WQ0={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:1.6},WQ={...WQ0},MQ={w:30,h:35,neck:7};
+   bow = how much a level line dips in the middle, seen from a camera a little above the chest (cm). Kept small:
+         at 1.6 the top edge of the print read as sagging. */
+const WQ0={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:.8},WQ={...WQ0},MQ={w:30,h:35,neck:7};
 const mPt=(u,v)=>{const a=(u-MQ.w/2)/WQ.R,y=WQ.neckY+(MQ.neck+v)*WQ.s-WQ.bow*(1-Math.cos(a))*WQ.s;return [WQ.cx+WQ.sk*(y-WQ.neckY)+WQ.R*Math.sin(a)*WQ.s,y]};
 /* what is shown in the preview box: from the forehead (the top of the head is cut) to the jeans below the hem, the model a touch right of centre */
 const WCROP={y:140,h:1140,cx:656};
