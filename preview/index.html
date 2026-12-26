@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/stt-app.css?v=daab11c073">
+  <link rel="stylesheet" href="assets/stt-app.css?v=5395802acc">
 </head>
 <body>
 <script>
@@ -113,7 +113,7 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
         <div class="row"><span>白を抜く</span><input type="range" id="kw" min="0" max="100" step="1" aria-label="白を抜く"><output id="kwv"></output></div>
         <div class="row"><span>ノイズ</span><input type="range" id="gr" min="0" max="100" step="1" aria-label="ノイズ"><output id="grv"></output></div>
         <div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div>
-        <div class="row crkrow"><span>ビンテージ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>
+        <div class="row"><span>ビンテージ加工</span><input type="range" id="cr" min="0" max="100" step="1" aria-label="ビンテージ加工の強さ"><output id="crv"></output></div>
         <button class="link" id="adjreset" style="min-height:0;padding:4px 0 0">調整を元に戻す</button>
       </details>
       <button id="export" hidden></button>
@@ -232,7 +232,7 @@ window.STT={base:"assets/",root:"./",ship:{days:7,cutoff:12},variants:{"半袖T�
 </div>
 
 </div>
-<script src="assets/stt-app.js?v=b4bf7a827c" defer></script>
+<script src="assets/stt-app.js?v=8957b28566" defer></script>
 
 </body>
 </html>

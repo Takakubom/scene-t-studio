@@ -63,19 +63,20 @@ const WORKS=[
   {id:'strange',t:'ストレンジ',o:'Strange',c:'©ショートフィルム『ストレンジ』製作委員会　©つゆきゆるこ／リイド社',v:STTA('trailers/strange.mp4'),picks:[null,null,null,null,null,null],lock:true,pickOnly:true},
 ];
 const work=()=>WORKS.find(w=>w.id===P.work);
-const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,cr:0,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoX:50,logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
+const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,cr:0,crv:2,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoX:50,logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
 /* the letterbox trim is no longer a choice: it is always on */
 let P={...DEF};
 try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='object'){for(const k in DEF)if(typeof v[k]===typeof DEF[k])P[k]=v[k];
   if(v.sv!==2){P.size=28;P.sv=2} /* default print width is now 28cm */
   if(v.opv!==5){P.op=85;P.opv=5} /* default opacity is now 85% (range 70–100) */
   P.op=Math.min(100,Math.max(70,P.op));
+  if(v.crv!==2){P.cr=P.cr?70:0;P.crv=2} /* ビンテージ加工はオン／オフから強さ(0〜100)に。以前のオンは 70 */
   if(v.ccv!==2){P.capColor='';P.ccv=2} /* copyright colour no longer follows the work: back to the body default */
   if(v.rv!==2){P.ratio='169';P.rv=2} /* default ratio moved to 16:9 */
   if(v.cv!==2){P.color='white';P.cv=2} /* default body colour moved to white */
   if(v.lpv!==1){if(P.logo==='none')P.logoPos='over';P.lpv=1} /* front logo now defaults to over the scene */
   if(v.iv!==1){P.item='short';P.iv=1} /* default body moved to short sleeve */}}catch(e){}
-const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);for(const k of ['kb','kw','gr','fe'])P[k]=clamp(Math.round(+P[k]||0),0,100);P.cr=P.cr?1:0;P.neck=clamp(Math.round(P.neck*2)/2,3,15);
+const ok=(a,id)=>a.some(x=>x.id===id);if(P.size>35.5)P.size=Math.round(P.size*52/283*2)/2;P.size=clamp(P.size,15,35);P.op=clamp(Math.round(P.op),70,100);for(const k of ['kb','kw','gr','fe','cr'])P[k]=clamp(Math.round(+P[k]||0),0,100);P.neck=clamp(Math.round(P.neck*2)/2,3,15);
 if(!BODY[P.color])P.color='black';if(P.color==='wash')P.color='white';if(!['none','above','below','over'].includes(P.logo))P.logo='none';if(!['orig','white','black','custom'].includes(P.logoCol))P.logoCol='orig';if(!/^#[0-9a-f]{6}$/i.test(P.logoHex||''))P.logoHex='#1a1a1a';if(!['l','c','r'].includes(P.logoAl))P.logoAl='c';if(!(P.logoX>=0&&P.logoX<=100))P.logoX=({l:0,c:50,r:100})[P.logoAl];if(P.back==='logocr')P.back='logo';if(!['none','logo'].includes(P.back))P.back='none';if(P.back!=='none'&&P.logo!=='none')P.back='none';if(!['above','below','over'].includes(P.logoPos))P.logoPos=P.logo!=='none'?P.logo:'over';P.backCr=P.backCr!==false;P.backW=clamp(+P.backW||9,5,35);P.backY=clamp(+P.backY||3,1,30);if(!['neck','center'].includes(P.backPos))P.backPos='neck';P.logoW=clamp(Math.round(+P.logoW||45),15,100);P.logoY=clamp(Math.round(P.logoY==null?10:+P.logoY),0,100);if(!TSIZES.includes(P.tsize))P.tsize=P.tsize==='XXL'?'XL':'M';if(!ITEMS[P.item])P.item='short';if(!ok(SLOTS,P.slot))P.slot='L';if(!ok(RATIOS,P.ratio))P.ratio='169';if(!ok(FINS,P.fin))P.fin='color';
 if(!/^#[0-9a-f]{6}$/i.test(P.capColor))P.capColor='';
 if(!WORKS.some(w=>w.id===P.work))P.work='curfew';if(P.mode!=='video')P.mode='pick';
@@ -186,7 +187,7 @@ function cropRect(sc){
    tees/cracks.png：ひびの模様（白い所がひび）。実寸で作ってある：横36cm×縦46cm（0.15mm/px）。プリントの実際の幅(cm)ぶんだけ中央から切り出して使うので、
      プリントを大きくしても小さくしても、ひびの間隔と太さは実物で同じ。画面と入稿データでも同じ場所に入る
    tees/cracks-wear.png：インクのうすれ（ゆるいムラ）。同じ36×46cm
-   K：ひびの抜け（黒系ボディ）、KL：白系ボディ（白い線が目立つので弱め）、M：うすれ、G：生地の目のかすれ */
+   K：ひびの抜け（黒系ボディ）、KL：白系ボディ（白い線が目立つので弱め）、M：うすれ、G：生地の目のかすれ。どれも強さ 70 のときの値（P.cr/70 を掛ける） */
 const CRKM={K:.95,KL:.45,M:.12,G:.2,cm:36,p:null};
 function crkLoad(){if(CRKM.p)return CRKM.p;
   const ld=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
@@ -203,17 +204,17 @@ function finish(g,x,y,w,h){
   const im=g.getImageData(x,y,w,h),d=im.data,S=28,tb=P.kb*1.7,tw=255-P.kw*1.7,amp=P.gr*.35,cell=Math.max(w/900,1e-6);
   /* フチをなじませる：四辺から内側へ、短い辺の最大35%の幅でなめらかに透明にする（四隅は丸く抜ける） */
   const F=P.fe/100*Math.min(w,h)*.35,ss=v=>v>=1?1:v<=0?0:v*v*(3-2*v);
-  /* ビンテージ加工（古着のプリント）。オン／オフだけ。ひび・うすれ・かすれを1枚に重ねて（白＝そのまま）、その明るさをインクの濃さに掛ける。
+  /* ビンテージ加工（古着のプリント）。強さ 0〜100（0 でオフ、70 が標準）。ひび・うすれ・かすれを1枚に重ねて（白＝そのまま）、その明るさをインクの濃さに掛ける。
      ひびの所はインクが抜けて、ボディの色が見える */
-  const CRK=P.cr&&CRKM.lv?(()=>{const light=!!BODY[P.color].light,cmw=clamp(slot().w*CM,5,CRKM.cm),k=[w,h,cmw.toFixed(2),light].join();
+  const CRK=P.cr&&CRKM.lv?(()=>{const light=!!BODY[P.color].light,cmw=clamp(slot().w*CM,5,CRKM.cm),sv=P.cr/70,k=[w,h,cmw.toFixed(2),light,P.cr].join();
     if(CRKM.k!==k){const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});tg.imageSmoothingQuality='high';
       tg.fillStyle='#fff';tg.fillRect(0,0,w,h);tg.globalCompositeOperation='multiply';
       const f=cmw/CRKM.cm,win=c=>{const sw=c.width*f,sh=Math.min(c.height,sw*h/w);return [(c.width-sw)/2,(c.height-sh)/2,sw,sh]};
       let L=CRKM.lv[0];for(const c of CRKM.lv)if(c.width*f>=w)L=c;
-      tg.globalAlpha=light?CRKM.KL:CRKM.K;tg.drawImage(L,...win(L),0,0,w,h);
-      tg.globalAlpha=CRKM.M;tg.drawImage(CRKM.wear,...win(CRKM.wear),0,0,w,h);
+      {const K=light?CRKM.KL:CRKM.K;tg.globalAlpha=K*Math.min(1,sv);tg.drawImage(L,...win(L),0,0,w,h);if(sv>1){tg.globalAlpha=K*(sv-1);tg.drawImage(L,...win(L),0,0,w,h)}}
+      tg.globalAlpha=Math.min(1,CRKM.M*sv);tg.drawImage(CRKM.wear,...win(CRKM.wear),0,0,w,h);
       for(const [mm,wt,sd] of [[.45,.6,7],[1.4,.4,19]]){const gw=Math.max(2,Math.round(cmw*10/mm));let c=crkGrain(gw,Math.max(2,Math.round(gw*h/w)),sd);while(c.width>w*2)c=crkHalf(c);
-        tg.globalAlpha=CRKM.G*wt;tg.drawImage(c,0,0,c.width,c.height,0,0,w,h)}
+        tg.globalAlpha=Math.min(1,CRKM.G*wt*sv);tg.drawImage(c,0,0,c.width,c.height,0,0,w,h)}
       CRKM.md=tg.getImageData(0,0,w,h).data;CRKM.k=k}
     const md=CRKM.md;return (px,py)=>md[(py*w+px)*4]/255})():null;
   for(let yy=0,i=0;yy<h;yy++){const cy=Math.floor(yy/cell),fy=F?ss(Math.min(yy+.5,h-yy-.5)/F):1;
@@ -345,7 +346,6 @@ function render(){
   if(!colsFor(P.item).includes(P.color))P.color='white';
   $('#cols').classList.toggle('c4',colsFor(P.item).includes('fade'));
   $('#cols').innerHTML=colsFor(P.item).map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
-  {const c=document.getElementById('crbtn');if(c){c.setAttribute('aria-pressed',!!P.cr);c.textContent=P.cr?'オン':'オフ'}}
   {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';$('#cols').after(n)}n.textContent=(P.color==='fadew'?'フェードホワイト':'フェードブラック')+'は製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';n.hidden=true/* フェードの注意書きは不要とのことで出さない（2026-12-26） */}
   $('#pricev').textContent=yen(unitPrice());sttShip();
   {const sp=spec(),hl=z=>z===P.tsize?' class="on"':'';$('#sztab').innerHTML=`<tr><th>cm</th>${sizes().map(z=>`<th${hl(z)}>${z}</th>`).join('')}</tr>`+['身丈','身幅','肩幅','袖丈'].map((l,i)=>`<tr><td>${l}</td>${sizes().map(z=>`<td${hl(z)}>${sp[z][i]}</td>`).join('')}</tr>`).join('')}
@@ -373,7 +373,7 @@ function render(){
 }
 function draw(){
   if(VIEW==='wear')wearSoon();
-  for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','logoW','logoX','logoY','backW','backY'])$('#'+k).value=P[k];$('#backWv').textContent=P.backW+'cm';document.querySelectorAll('#backposs [data-bp]').forEach(b=>{const q=BACK_PRESET[b.dataset.bp];b.setAttribute('aria-pressed',q.w===P.backW&&q.y===P.backY)});$('#backYv').textContent=P.backY+'cm';$('#logoWv').textContent=P.logoW+'%';$('#logoXv').textContent=P.logoX+'%';$('#logoYl').textContent=P.logo==='over'?'上下':'間隔';$('#logoYv').textContent=P.logo==='over'?P.logoY+'%':logoGapCm().toFixed(1)+'cm';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===neckStd();$('#neckdef').textContent='首元を標準（'+neckStd()+'cm）に戻す';/* 首元からの「標準」の目盛りは、比率で変わる標準値（neckStd）に合わせて動かす */try{const el=$('#neck');if(el&&el.parentNode.classList.contains('rng')){SNAP.neck=neckStd();el.parentNode.style.setProperty('--d',(SNAP.neck-el.min)/(el.max-el.min))}}catch(_){}
+  for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','cr','logoW','logoX','logoY','backW','backY'])$('#'+k).value=P[k];$('#backWv').textContent=P.backW+'cm';document.querySelectorAll('#backposs [data-bp]').forEach(b=>{const q=BACK_PRESET[b.dataset.bp];b.setAttribute('aria-pressed',q.w===P.backW&&q.y===P.backY)});$('#backYv').textContent=P.backY+'cm';$('#logoWv').textContent=P.logoW+'%';$('#logoXv').textContent=P.logoX+'%';$('#logoYl').textContent=P.logo==='over'?'上下':'間隔';$('#logoYv').textContent=P.logo==='over'?P.logoY+'%':logoGapCm().toFixed(1)+'cm';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===neckStd();$('#neckdef').textContent='首元を標準（'+neckStd()+'cm）に戻す';/* 首元からの「標準」の目盛りは、比率で変わる標準値（neckStd）に合わせて動かす */try{const el=$('#neck');if(el&&el.parentNode.classList.contains('rng')){SNAP.neck=neckStd();el.parentNode.style.setProperty('--d',(SNAP.neck-el.min)/(el.max-el.min))}}catch(_){}
   $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${neckStd()}cm）。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
   const s=slot(),pr=$('#print'),gh=$('#ghost'),sc=scenes[sel];
   const pos=el=>{el.style.left=(TOX+(s.cx-s.w/2)*TS)/W*100+'%';el.style.top=(TOY+s.top*TS)/H*100+'%';el.style.width=s.w*TS/W*100+'%'};
@@ -392,8 +392,8 @@ let qty=1;
 const sttRows=()=>{const w=work(),sc=scenes[sel],r=[['作品',w?w.t:'—'],['アイテム',item()],['サイズ',P.tsize],['プリント',sizeTxt().replace('（縦に収まる最大）','')]];
   const fee=v=>(window.STT&&STT.internal&&STT.internal.endpoint)?'':'（+'+v+'）';/* サンプル用ページでは追加料金を出さない */
   if(P.logo!=='none')r.push(['作品ロゴ','オモテ'+fee(yen(PRICE.logo))]);else if(P.back!=='none')r.push(['作品ロゴ','ウラ'+fee(yen(backFee()))]);return r};
-const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税込）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['色味',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}${P.kb||P.kw?`・黒を抜く${P.kb}・白を抜く${P.kw}`:''}${P.gr?`・ノイズ${P.gr}`:''}${P.fe?`・フチをなじませる${P.fe}`:''}${P.cr?'・ビンテージ加工あり':''}`],[P.logo==='none'?'作品ロゴ':'作品ロゴ（オモテ）',P.logo==='none'?'なし':({above:'写真の上',below:'写真の下',over:'写真に重ねる'})[P.logo]+'・'+(({0:'左',50:'中央',100:'右'})[P.logoX]||('左右'+P.logoX+'%'))+'・幅'+P.logoW+'%・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オフィシャル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(PRICE.logo)+'）'],...(P.back!=='none'?[['作品ロゴ（ウラ）','首元から'+P.backY+'cm・幅'+P.backW+'cm'+'・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オフィシャル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(backFee())+'）']]:[]),['コピーライト',credit()||'なし']].filter(([k,v])=>!(k==='作品ロゴ'&&v==='なし'&&P.back!=='none'))};
-const summary=()=>{const sc=scenes[sel],s=slot();return [item(),`シーン：${sc?sc.name+(sc.t==null?'':' '+tc(sc.t)):'なし'}`,`位置：${s.name}・首元から${P.neck}cm・${sizeTxt()}`,`トリミング：${ratio().name}・拡大${P.zoom}%・横${P.px}・縦${P.py}`,`色味：${FINS.find(f=>f.id===P.fin).name}・不透明度${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}${P.kb||P.kw?`・黒を抜く${P.kb}・白を抜く${P.kw}`:''}${P.gr?`・ノイズ${P.gr}`:''}${P.fe?`・フチをなじませる${P.fe}`:''}${P.cr?'・ビンテージ加工あり':''}`,`コピーライト：${credit()?credit()+'（'+'右下'+'）':'なし'}`,`文字色：${ink().toUpperCase()}`].join('\n')};
+const orderRows=()=>{const sc=scenes[sel],w=work();return [['作品',w?w.t:'—'],['アイテム',item()],['単価',yen(unitPrice())+'（税込）'],['サイズ',P.tsize],['シーン',sc?(sc.t==null?'おすすめ':tc(sc.t)):'—'],['プリント',`センター・${sizeTxt()}・首元から${P.neck}cm・${ratio().name}`],['色味',`${FINS.find(f=>f.id===P.fin).name}・濃さ${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}${P.kb||P.kw?`・黒を抜く${P.kb}・白を抜く${P.kw}`:''}${P.gr?`・ノイズ${P.gr}`:''}${P.fe?`・フチをなじませる${P.fe}`:''}${P.cr?'・ビンテージ加工'+P.cr:''}`],[P.logo==='none'?'作品ロゴ':'作品ロゴ（オモテ）',P.logo==='none'?'なし':({above:'写真の上',below:'写真の下',over:'写真に重ねる'})[P.logo]+'・'+(({0:'左',50:'中央',100:'右'})[P.logoX]||('左右'+P.logoX+'%'))+'・幅'+P.logoW+'%・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オフィシャル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(PRICE.logo)+'）'],...(P.back!=='none'?[['作品ロゴ（ウラ）','首元から'+P.backY+'cm・幅'+P.backW+'cm'+'・'+(P.logoCol==='custom'?P.logoHex.toUpperCase():({orig:'オフィシャル',white:'白',black:'黒'})[P.logoCol])+'（+'+yen(backFee())+'）']]:[]),['コピーライト',credit()||'なし']].filter(([k,v])=>!(k==='作品ロゴ'&&v==='なし'&&P.back!=='none'))};
+const summary=()=>{const sc=scenes[sel],s=slot();return [item(),`シーン：${sc?sc.name+(sc.t==null?'':' '+tc(sc.t)):'なし'}`,`位置：${s.name}・首元から${P.neck}cm・${sizeTxt()}`,`トリミング：${ratio().name}・拡大${P.zoom}%・横${P.px}・縦${P.py}`,`色味：${FINS.find(f=>f.id===P.fin).name}・不透明度${P.op}%${P.br||P.ct||P.sat?`・明るさ${P.br}・コントラスト${P.ct}・彩度${P.sat}`:''}${P.kb||P.kw?`・黒を抜く${P.kb}・白を抜く${P.kw}`:''}${P.gr?`・ノイズ${P.gr}`:''}${P.fe?`・フチをなじませる${P.fe}`:''}${P.cr?'・ビンテージ加工'+P.cr:''}`,`コピーライト：${credit()?credit()+'（'+'右下'+'）':'なし'}`,`文字色：${ink().toUpperCase()}`].join('\n')};
 
 /* ---------- events ---------- */
 const on=(sel,attr,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.closest(`[${attr}]`);if(b)fn(b.getAttribute(attr))});
@@ -416,19 +416,19 @@ $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
 $('#neckdef').onclick=()=>{P.neck=neckStd();draw()};
 /* sliders stick at their standard value: within 4% of it the thumb holds there (a short buzz on phones), and a tick marks the spot */
-if(!document.getElementById('crbtn')&&document.getElementById('fe'))document.getElementById('fe').closest('.row').insertAdjacentHTML('afterend',`<div class="row crkrow"><span>ビンテージ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>`);
-if(!document.getElementById('fe')&&document.getElementById('kb'))document.getElementById('gr').closest('.row').insertAdjacentHTML('afterend',`<div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div><div class="row crkrow"><span>ビンテージ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>`);
-if(!document.getElementById('kb')){const r=$('#adjreset');if(r)r.insertAdjacentHTML('beforebegin',`<div class="row"><span>黒を抜く</span><input type="range" id="kb" min="0" max="100" step="1" aria-label="黒を抜く"><output id="kbv"></output></div><div class="row"><span>白を抜く</span><input type="range" id="kw" min="0" max="100" step="1" aria-label="白を抜く"><output id="kwv"></output></div><div class="row"><span>ノイズ</span><input type="range" id="gr" min="0" max="100" step="1" aria-label="ノイズ"><output id="grv"></output></div><div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div><div class="row crkrow"><span>ビンテージ加工</span><button class="opt chip crkbtn" id="crbtn" type="button" aria-pressed="false">オフ</button></div>`)}
+if(!document.getElementById('cr')&&document.getElementById('fe'))document.getElementById('fe').closest('.row').insertAdjacentHTML('afterend',`<div class="row"><span>ビンテージ加工</span><input type="range" id="cr" min="0" max="100" step="1" aria-label="ビンテージ加工の強さ"><output id="crv"></output></div>`);
+if(!document.getElementById('fe')&&document.getElementById('kb'))document.getElementById('gr').closest('.row').insertAdjacentHTML('afterend',`<div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div><div class="row"><span>ビンテージ加工</span><input type="range" id="cr" min="0" max="100" step="1" aria-label="ビンテージ加工の強さ"><output id="crv"></output></div>`);
+if(!document.getElementById('kb')){const r=$('#adjreset');if(r)r.insertAdjacentHTML('beforebegin',`<div class="row"><span>黒を抜く</span><input type="range" id="kb" min="0" max="100" step="1" aria-label="黒を抜く"><output id="kbv"></output></div><div class="row"><span>白を抜く</span><input type="range" id="kw" min="0" max="100" step="1" aria-label="白を抜く"><output id="kwv"></output></div><div class="row"><span>ノイズ</span><input type="range" id="gr" min="0" max="100" step="1" aria-label="ノイズ"><output id="grv"></output></div><div class="row"><span>フチをなじませる</span><input type="range" id="fe" min="0" max="100" step="1" aria-label="フチをなじませる"><output id="fev"></output></div><div class="row"><span>ビンテージ加工</span><input type="range" id="cr" min="0" max="100" step="1" aria-label="ビンテージ加工の強さ"><output id="crv"></output></div>`)}
 const PSIZES=[{id:'s',name:'小',cm:22},{id:'m',name:'中',cm:28},{id:'l',name:'大',cm:33}];
 const SNAP={size:28,neck:8,op:85,zoom:100,px:50,py:50,br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,logoW:45,logoX:50,logoY:10,backW:9,backY:3};SNAP.neck=neckStd();
 for(const [k,d] of Object.entries(SNAP)){const el=$('#'+k),w=document.createElement('span');w.className='rng';w.style.setProperty('--d',(d-el.min)/(el.max-el.min));el.before(w);w.append(el,document.createElement('i'))}
-for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','logoW','logoX','logoY','backW','backY'])$('#'+k).addEventListener('input',e=>{if(k==='size')setTimeout(()=>showBadge(sizeTxt()));if(k==='neck')setTimeout(()=>showBadge('首元から '+P.neck+'cm'));if(k==='zoom')setTimeout(()=>showBadge('拡大 '+P.zoom+'%'));if((k==='backW'||k==='backY')&&VIEW!=='back'){VIEW='back';render()}const el=e.target;let v=+el.value;const d=SNAP[k];
+for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','cr','logoW','logoX','logoY','backW','backY'])$('#'+k).addEventListener('input',e=>{if(k==='size')setTimeout(()=>showBadge(sizeTxt()));if(k==='neck')setTimeout(()=>showBadge('首元から '+P.neck+'cm'));if(k==='zoom')setTimeout(()=>showBadge('拡大 '+P.zoom+'%'));if((k==='backW'||k==='backY')&&VIEW!=='back'){VIEW='back';render()}const el=e.target;let v=+el.value;const d=SNAP[k];
   if(d!=null){if(Math.abs(v-d)<=(el.max-el.min)*.04){v=d;el.value=d}
     if(v===d&&P[k]!==d){try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}const o=el.parentNode.nextElementSibling;if(o){o.classList.remove('hit');void o.offsetWidth;o.classList.add('hit')}}}
   P[k]=v;draw()});
 $('#adjreset').onclick=()=>{P.br=P.ct=P.sat=P.kb=P.kw=P.gr=P.fe=P.cr=0;render()};
 /* editable numbers beside each slider: type a value (or use ↑↓) for fine adjustment */
-const NUMK={size:'cm',neck:'cm',zoom:'%',px:'',py:'',op:'%',br:'',ct:'',sat:'',kb:'',kw:'',gr:'',fe:'',logoY:'',logoX:'%',logoW:'%',backY:'cm',backW:'cm'};
+const NUMK={size:'cm',neck:'cm',zoom:'%',px:'',py:'',op:'%',br:'',ct:'',sat:'',kb:'',kw:'',gr:'',fe:'',cr:'',logoY:'',logoX:'%',logoW:'%',backY:'cm',backW:'cm'};
 const gapMode=()=>P.logo!=='over';
 const numSpec=k=>{const r=$('#'+k);if(k==='logoY'&&gapMode())return {min:.2,max:6,step:.1,unit:'cm',get:()=>+logoGapCm().toFixed(1),set:v=>{P.logoY=Math.round((v-.2)/5.8*100)}};
   return {min:+r.min,max:+r.max,step:+r.step||1,unit:k==='logoY'?'%':NUMK[k],get:()=>P[k],set:v=>{P[k]=v}}};
@@ -464,7 +464,8 @@ $('#wclose').onclick=closeWork;$('#wdlg').addEventListener('click',e=>{if(e.targ
 $('#wuse').onclick=()=>{const id=$('#wuse').dataset.w;closeWork();const b=document.querySelector(`#work [data-w="${id}"]`);if(b)b.click()};
 on('#work','data-w',v=>{if(v===P.work)return;P.work=v;const w=work();setBg();
   if(w&&w.v){if(P.mode==='video'&&VIDOK())openTrailer(w);else{P.mode='pick';loadPick(0)}}render()});
-{const c=document.getElementById('crbtn');if(c)c.addEventListener('click',()=>{hist.commit&&hist.commit();P.cr=P.cr?0:1;render();if(P.cr&&!CRKM.lv)crkLoad().then(ok=>{if(ok)render()})})}
+/* ビンテージ加工の素材は、初めて 1 以上にしたときに読み込む */
+{const c=document.getElementById('cr'),go=()=>{if(P.cr&&!CRKM.lv)crkLoad().then(ok=>{if(ok)render()})};if(c){c.addEventListener('input',()=>setTimeout(go));c.addEventListener('change',()=>setTimeout(go))}}
 if(P.cr)crkLoad().then(ok=>{if(ok)render()});
 on('#modes','data-m',v=>{if(v==='video'&&!VIDOK())return;P.mode=v;const w=work();if(v==='video'&&w&&w.v&&trailer!==w.v)openTrailer(w);render()});
 on('#picks','data-k',v=>loadPick(+v));
