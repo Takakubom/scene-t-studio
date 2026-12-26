@@ -562,13 +562,15 @@ html,body{overscroll-behavior-x:none}
 .szoom.on img{transform:scale(2.5)}
 .zoombtn.on{background:#f0ede8;color:#111}
 #zoombtn{display:none!important}
+/* シーンの選び方のボタン：左にアイコン（カチンコ／再生） */
+#modes .opt{display:flex;align-items:center;justify-content:center;gap:8px}#modes .mic{width:17px;height:17px;flex:none;opacity:.9}
 /* 画像・動画を保存しにくく：長押しメニュー（iPhone）・ドラッグ・選択を止める */
 .shell img,.shell canvas,.shell video,.fv img,.fv canvas,dialog img,dialog canvas,dialog video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 /* 左上のボタン（最初からやり直す）を「イメージを見る」と同じ文字サイズ・高さに。「イメージを見る／Tシャツを見る」は幅も固定 */
 @media (min-width:901px){.view .hbtns .reset{font-size:11px!important;padding:0 11px 0 9px!important}}
 .view .imgbtn{min-width:104px!important;justify-content:center;text-align:center}
-/* 「最初からやり直す」と「イメージを見る／デザインを見る」は同じ幅・同じ高さの箱にそろえる */
-@media (min-width:901px){.view .hbtns .reset,.view .imgbtn{width:134px!important;min-width:0!important;justify-content:center!important;text-align:center;box-sizing:border-box}.view .imgbtn{display:flex;align-items:center;padding-left:0!important;padding-right:0!important}}
+/* 「最初からやり直す」と「イメージを見る／デザインを見る」は同じ高さ・同じ左右の余白（文字に合わせた幅） */
+@media (min-width:901px){.view .imgbtn{min-width:0!important;width:auto!important;display:flex;align-items:center;justify-content:center;padding:0 12px!important;box-sizing:border-box;height:30px;min-height:30px!important}.view .hbtns .reset{padding:0 12px 0 10px!important}}
 .logoprev{display:grid;place-items:center;height:72px;margin:10px 0 0;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:repeating-conic-gradient(#3a3937 0 25%,#2c2b2a 0 50%) 0 0/14px 14px}
 .logoprev.lt{background:repeating-conic-gradient(#e6e3dd 0 25%,#cfccc6 0 50%) 0 0/14px 14px}
 .logoprev canvas{display:block;max-width:86%}
