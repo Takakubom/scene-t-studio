@@ -1085,7 +1085,7 @@ function render(){
   $('#cols').classList.toggle('c4',colsFor(P.item).includes('fade'));
   $('#cols').innerHTML=colsFor(P.item).map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
   {const c=document.getElementById('crbtn');if(c){c.setAttribute('aria-pressed',!!P.cr);c.textContent=P.cr?'オン':'オフ'}}
-  {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';$('#cols').after(n)}n.textContent=(P.color==='fadew'?'フェードホワイト':'フェードブラック')+'は製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';n.hidden=P.color!=='fade'&&P.color!=='fadew'}
+  {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';$('#cols').after(n)}n.textContent=(P.color==='fadew'?'フェードホワイト':'フェードブラック')+'は製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';n.hidden=true/* フェードの注意書きは不要とのことで出さない（2026-12-26） */}
   $('#pricev').textContent=yen(unitPrice());
   {const sp=spec(),hl=z=>z===P.tsize?' class="on"':'';$('#sztab').innerHTML=`<tr><th>cm</th>${sizes().map(z=>`<th${hl(z)}>${z}</th>`).join('')}</tr>`+['身丈','身幅','肩幅','袖丈'].map((l,i)=>`<tr><td>${l}</td>${sizes().map(z=>`<td${hl(z)}>${sp[z][i]}</td>`).join('')}</tr>`).join('')}
   $('#tsizes').innerHTML=sizes().map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');$('#tsizes').style.gridTemplateColumns=`repeat(${sizes().length},minmax(0,1fr))`;
