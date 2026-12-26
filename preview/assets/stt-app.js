@@ -1132,6 +1132,14 @@ document.fonts.ready.then(()=>draw());
  if(top)top.addEventListener('click',e=>{e.preventDefault();close();if(!document.body.classList.contains('fvon')&&window.fvBack)window.fvBack()});
 })();
 
+/* スマホ：操作パネルの右端に細いスクロールの目印（どこまで続くか分かるように） */
+(()=>{const pn=document.querySelector('.shell .panes');if(!pn)return;const mq=matchMedia('(max-width:900px)');
+  const bar=document.createElement('div');bar.className='pscroll';bar.setAttribute('aria-hidden','true');bar.innerHTML='<i></i>';pn.after(bar);const th=bar.firstChild;let q=0;
+  const upd=()=>{q=0;const sh=pn.scrollHeight,ch=pn.clientHeight,on=mq.matches&&sh>ch+4;bar.hidden=!on;if(!on)return;
+    const top=pn.offsetTop,h=Math.max(28,ch/sh*ch);bar.style.top=top+'px';bar.style.height=ch+'px';th.style.height=h+'px';th.style.transform='translateY('+Math.round(pn.scrollTop/(sh-ch)*(ch-h))+'px)'};
+  const soon=()=>{if(!q)q=requestAnimationFrame(upd)};
+  pn.addEventListener('scroll',soon,{passive:true});addEventListener('resize',soon);try{mq.addEventListener('change',soon)}catch(_){}
+  try{new ResizeObserver(soon).observe(pn)}catch(_){}new MutationObserver(soon).observe(pn,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});soon()})();
 /* iPhone：入力欄を触ったときに画面が勝手に拡大しないように（指で広げる拡大はそのままできる） */
 (()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ios)return;
   const m=document.querySelector('meta[name=viewport]');if(m&&!/maximum-scale/.test(m.content))m.content+=', maximum-scale=1'})();

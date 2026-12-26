@@ -338,6 +338,10 @@ css+="""
   .shell .pricebar span,.shell .pricebar small{font-size:11px!important}
   /* 左上のメニュー・右上のカート：見た目はそのまま、押せる範囲を広げる */
   .sttmenu::after,.sttnav a::after{content:"";position:absolute;inset:-7px}
+  /* 操作パネルの右端に細いスクロールの目印（スマホだけ） */
+  .shell .wiz{position:relative}
+  .pscroll{position:absolute;right:0;width:3px;border-radius:2px;background:rgba(255,255,255,.1);pointer-events:none;z-index:3}
+  .pscroll i{display:block;width:100%;border-radius:2px;background:rgba(255,255,255,.5)}
   /* メニュー：開いたときの選択枠を控えめに */
   .sttdrawer-panel a:focus-visible,.sttdrawer-panel button:focus-visible{outline:1px solid rgba(255,255,255,.35)!important;outline-offset:3px;border-radius:6px}
   /* 確認画面 */
@@ -349,6 +353,14 @@ open(f'{OUT}/stt-app.css','w').write(css)
 js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
 # （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
 js+="""
+/* スマホ：操作パネルの右端に細いスクロールの目印（どこまで続くか分かるように） */
+(()=>{const pn=document.querySelector('.shell .panes');if(!pn)return;const mq=matchMedia('(max-width:900px)');
+  const bar=document.createElement('div');bar.className='pscroll';bar.setAttribute('aria-hidden','true');bar.innerHTML='<i></i>';pn.after(bar);const th=bar.firstChild;let q=0;
+  const upd=()=>{q=0;const sh=pn.scrollHeight,ch=pn.clientHeight,on=mq.matches&&sh>ch+4;bar.hidden=!on;if(!on)return;
+    const top=pn.offsetTop,h=Math.max(28,ch/sh*ch);bar.style.top=top+'px';bar.style.height=ch+'px';th.style.height=h+'px';th.style.transform='translateY('+Math.round(pn.scrollTop/(sh-ch)*(ch-h))+'px)'};
+  const soon=()=>{if(!q)q=requestAnimationFrame(upd)};
+  pn.addEventListener('scroll',soon,{passive:true});addEventListener('resize',soon);try{mq.addEventListener('change',soon)}catch(_){}
+  try{new ResizeObserver(soon).observe(pn)}catch(_){}new MutationObserver(soon).observe(pn,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});soon()})();
 /* iPhone：入力欄を触ったときに画面が勝手に拡大しないように（指で広げる拡大はそのままできる） */
 (()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ios)return;
   const m=document.querySelector('meta[name=viewport]');if(m&&!/maximum-scale/.test(m.content))m.content+=', maximum-scale=1'})();
