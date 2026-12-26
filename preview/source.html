@@ -437,6 +437,8 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 /* "pick from the film": only the player, the scrub bar and 「このシーンを切り取る」 (no frame-step buttons, no contact sheet) */
 #vwrap .st5,#sheet{display:none!important}
 .player{position:relative}
+/* 予告編は動画そのものの縦横比で表示（上下の黒帯なし） */
+.player{aspect-ratio:var(--par,2.39)!important}.player video{object-fit:cover!important}
 .vplay{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vplay span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:rgba(10,10,10,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .25s ease,transform .25s ease}
 .vplay svg{width:24px;height:24px;fill:#fff}.vplay .i-pause{display:none}
@@ -447,7 +449,9 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 .vplay span{display:none}
 .vbar{display:flex;align-items:center;gap:10px;margin-top:8px}.vbar #scrub{flex:1;min-width:0;margin:0}
 .vpbtn{flex:none;width:36px;height:36px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;color:#fff}
-.vbar+.tc{padding-left:46px;margin-top:2px}.vpbtn span{display:contents}.vpbtn svg{width:15px;height:15px;fill:currentColor}.vpbtn .i-pause{display:none}.vpbtn.on .i-play{display:none}.vpbtn.on .i-pause{display:block}
+.vbar+.tc{padding-left:46px;margin-top:4px;margin-bottom:16px}.vbar{margin-top:12px!important}
+/* 動画の下：シークバー・時間・切り取るボタンの間にゆとり */
+#grab{margin-top:0}.vpbtn span{display:contents}.vpbtn svg{width:15px;height:15px;fill:currentColor}.vpbtn .i-pause{display:none}.vpbtn.on .i-play{display:none}.vpbtn.on .i-pause{display:block}
 /* no check-mark badge on the selected option (the white outline already shows it) */
 .opt[aria-pressed=true]::after,.opt[aria-checked=true]::after{content:none!important;display:none!important}
 /* phones: a slightly taller T-shirt box */
@@ -1245,6 +1249,7 @@ scrub.addEventListener('input',()=>{vid.pause();vid.currentTime=scrub.value/FPS;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{vid.pause();vid.currentTime=clamp(vid.currentTime+(+b.dataset.f)/FPS,0,vid.duration||0)});
 $('#play').onclick=()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()};
 /* 予告編は画面をタップ（クリック）で再生・一時停止。真ん中に再生マーク、再生中は触れたときだけ一時停止マークを出す */
+vid.addEventListener('loadedmetadata',()=>{const pl=vid.closest('.player');if(pl&&vid.videoWidth&&vid.videoHeight)pl.style.setProperty('--par',(vid.videoWidth/(vid.videoHeight-2)).toFixed(4))});
 {const pl=vid.closest('.player');if(pl&&!pl.querySelector('.vplay')){pl.insertAdjacentHTML('beforeend','<button class="vplay" type="button" aria-label="予告編を再生"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></span></button>');
   const b=pl.querySelector('.vplay'),sync=()=>{b.classList.toggle('on',!vid.paused);b.setAttribute('aria-label',vid.paused?'予告編を再生':'予告編を一時停止')};
   b.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync);vid.addEventListener('pause',sync);sync();

@@ -497,6 +497,7 @@ scrub.addEventListener('input',()=>{vid.pause();vid.currentTime=scrub.value/FPS;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{vid.pause();vid.currentTime=clamp(vid.currentTime+(+b.dataset.f)/FPS,0,vid.duration||0)});
 $('#play').onclick=()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()};
 /* 予告編は画面をタップ（クリック）で再生・一時停止。真ん中に再生マーク、再生中は触れたときだけ一時停止マークを出す */
+vid.addEventListener('loadedmetadata',()=>{const pl=vid.closest('.player');if(pl&&vid.videoWidth&&vid.videoHeight)pl.style.setProperty('--par',(vid.videoWidth/(vid.videoHeight-2)).toFixed(4))});
 {const pl=vid.closest('.player');if(pl&&!pl.querySelector('.vplay')){pl.insertAdjacentHTML('beforeend','<button class="vplay" type="button" aria-label="予告編を再生"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></span></button>');
   const b=pl.querySelector('.vplay'),sync=()=>{b.classList.toggle('on',!vid.paused);b.setAttribute('aria-label',vid.paused?'予告編を再生':'予告編を一時停止')};
   b.addEventListener('click',()=>{vid.paused?vid.play().catch(()=>{}):vid.pause()});vid.addEventListener('play',sync);vid.addEventListener('pause',sync);sync();
