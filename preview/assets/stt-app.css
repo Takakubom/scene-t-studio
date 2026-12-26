@@ -563,6 +563,7 @@ html,body{overscroll-behavior-x:none}
 .zoombtn.on{background:#f0ede8;color:#111}
 #zoombtn{display:none!important}
 /* シーンの選び方のボタン：左にアイコン（カチンコ／再生） */
+#fins .opt{display:flex;align-items:center;justify-content:center;gap:8px}#fins .fic,.shell .pane #fins .opt .fic{width:18px;height:18px;flex:none}
 #modes .opt{display:flex;align-items:center;justify-content:center;gap:8px}#modes .mic{width:17px;height:17px;flex:none;opacity:.9}
 /* 画像・動画を保存しにくく：長押しメニュー（iPhone）・ドラッグ・選択を止める */
 .shell img,.shell canvas,.shell video,.fv img,.fv canvas,dialog img,dialog canvas,dialog video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}

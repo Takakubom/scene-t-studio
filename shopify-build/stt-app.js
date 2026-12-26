@@ -44,6 +44,9 @@ const SLOTS=[
 ];
 const RATIOS=[{id:'169',name:'16:9',r:16/9},{id:'43',name:'4:3',r:4/3},{id:'11',name:'1:1',r:1},{id:'45',name:'4:5',r:.8},{id:'239',name:'シネスコ',r:2.39}];
 const FINS=[{id:'color',name:'カラー'},{id:'mono',name:'モノクロ'}];
+/* カラー／モノクロのアイコン：重なった3つの丸。カラーは実際の3色、モノクロは白・グレー・黒。ここだけ色つきなのは、色そのものが意味だから */
+const FINICON=(()=>{const d=c=>`<svg class="fic" viewBox="0 0 18 18" aria-hidden="true"><g stroke="rgba(255,255,255,.4)" stroke-width=".6"><circle cx="9" cy="6" r="4.6" fill="${c[0]}"/><circle cx="5.6" cy="11.8" r="4.6" fill="${c[1]}"/><circle cx="12.4" cy="11.8" r="4.6" fill="${c[2]}"/></g></svg>`;
+  return {color:d(['#ff5d4d','#3f8cff','#ffd23f']),mono:d(['#f4f2ee','#8f8f8f','#2a2a2a'])}})();
 /* 仕上がりのテイスト：押すと濃さ・明るさ・コントラスト・彩度・黒/白抜き・ノイズ・フチがまとめて決まる */
 const LOOKS=[
   {id:'natural',name:'ナチュラル',v:{op:85,br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0}},
@@ -344,7 +347,7 @@ function render(){
   $('#logocols').innerHTML=[['orig','オフィシャル'],['white','白'],['black','黒']].map(([k,n])=>`<button class="opt chip" data-lc="${k}" ${pressed(k===P.logoCol)}>${n}</button>`).join('');
   if(P.logo!=='none'||P.back!=='none')logoImg();
   $('#backposs').innerHTML=[['neck','首の後ろ'],['center','背中の中央']].map(([k,n])=>`<button class="opt chip" data-bp="${k}" ${pressed(BACK_PRESET[k].w===P.backW&&BACK_PRESET[k].y===P.backY)}>${n}</button>`).join('');
-  $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${f.name}</button>`).join('');
+  $('#fins').innerHTML=FINS.map(f=>`<button class="opt chip" data-fin="${f.id}" ${pressed(f.id===P.fin)}>${FINICON[f.id]}<span>${f.name}</span></button>`).join('');
   {const pre=[['','標準（'+(P.color==='white'?'白Tは黒':'濃色Tは白')+'）',B.ink]],cur=P.capColor.toLowerCase();
    $('#capc').innerHTML=pre.map(([v,n,d])=>`<button class="opt chip" data-cc="${v}" ${pressed(cur===v)}><i class="dot" style="background:${d||v};display:inline-block;vertical-align:-3px;margin-right:8px"></i>${n}</button>`).join('');}
   $('#capcolor').value=P.capColor||B.ink;if(document.activeElement!==$('#caphex'))$('#caphex').value=(P.capColor||B.ink).toUpperCase();
