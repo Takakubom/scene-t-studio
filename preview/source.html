@@ -575,7 +575,7 @@ html,body{overscroll-behavior-x:none}
 .zoombtn.on{background:#f0ede8;color:#111}
 #zoombtn{display:none!important}
 /* シーンの選び方のボタン：左にアイコン（カチンコ／再生） */
-#fins .opt{display:flex;align-items:center;justify-content:center;gap:8px}#fins .fic,.shell .pane #fins .opt .fic{width:18px;height:18px;flex:none}
+#fins .opt{display:flex;align-items:center;justify-content:center;gap:8px}#fins .fic,.shell .pane #fins .opt .fic{width:17px;height:17px;flex:none;display:block}#fins .fic-c,.shell .pane #fins .opt .fic-c{width:14px;height:14px;margin:0 1.5px;border-radius:50%;box-shadow:inset 0 0 0 1.2px currentColor;background:radial-gradient(circle at 28% 30%,#ffb14a 0,rgba(255,177,74,0) 55%),radial-gradient(circle at 30% 78%,#ff3d7f 0,rgba(255,61,127,0) 60%),radial-gradient(circle at 78% 55%,#3f7bff 0,rgba(63,123,255,0) 65%),#8a5cff}
 #modes .opt{display:flex;align-items:center;justify-content:center;gap:8px}#modes .mic{width:17px;height:17px;flex:none;opacity:.9}
 /* 画像・動画を保存しにくく：長押しメニュー（iPhone）・ドラッグ・選択を止める */
 .shell img,.shell canvas,.shell video,.fv img,.fv canvas,dialog img,dialog canvas,dialog video{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
@@ -868,9 +868,8 @@ const SLOTS=[
 ];
 const RATIOS=[{id:'169',name:'16:9',r:16/9},{id:'43',name:'4:3',r:4/3},{id:'11',name:'1:1',r:1},{id:'45',name:'4:5',r:.8},{id:'239',name:'シネスコ',r:2.39}];
 const FINS=[{id:'color',name:'カラー'},{id:'mono',name:'モノクロ'}];
-/* カラー／モノクロのアイコン：重なった3つの丸。カラーは実際の3色、モノクロは白・グレー・黒。ここだけ色つきなのは、色そのものが意味だから */
-const FINICON=(()=>{const d=c=>`<svg class="fic" viewBox="0 0 18 18" aria-hidden="true"><g stroke="rgba(255,255,255,.4)" stroke-width=".6"><circle cx="9" cy="6" r="4.6" fill="${c[0]}"/><circle cx="5.6" cy="11.8" r="4.6" fill="${c[1]}"/><circle cx="12.4" cy="11.8" r="4.6" fill="${c[2]}"/></g></svg>`;
-  return {color:d(['#ff5d4d','#3f8cff','#ffd23f']),mono:d(['#f4f2ee','#8f8f8f','#2a2a2a'])}})();
+/* カラー／モノクロのアイコン：どちらも白い輪郭の丸。カラーは中がにじんだ色（オレンジ・ピンク・青・紫）、モノクロは半分だけ白 */
+const FINICON={color:'<i class="fic fic-c" aria-hidden="true"></i>',mono:'<svg class="fic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg>'};
 /* 仕上がりのテイスト：押すと濃さ・明るさ・コントラスト・彩度・黒/白抜き・ノイズ・フチがまとめて決まる */
 const LOOKS=[
   {id:'natural',name:'ナチュラル',v:{op:85,br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0}},
