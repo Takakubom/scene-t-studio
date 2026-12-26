@@ -705,12 +705,12 @@ if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
   if(PW)post({action:'auth',pw:PW}).then(j=>{if(j.ok)pass(PW)}).catch(()=>{});else setTimeout(()=>inp.focus(),50);
   /* 確認画面：名前の欄と「注文する（無料）」 */
   const ob=$('#order');ob.textContent='注文する（無料）';
-  ob.insertAdjacentHTML('beforebegin','<label class="intname"><span>名前</span><input id="intname" autocomplete="name" maxlength="60" placeholder="例）高久保"></label>');
+  ob.insertAdjacentHTML('beforebegin','<label class="intname"><span>名前<em>必須</em></span><input id="intname" autocomplete="name" maxlength="60" required aria-required="true" placeholder="フルネーム　例）高久保 正紘"></label>');
   const nm=$('#intname');try{nm.value=localStorage.getItem('stt-int-name')||''}catch(_){}
   const b64=b=>b?new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)}):Promise.resolve(null);
   ob.onclick=async()=>{
     const msg=$('#saveMsg'),name=nm.value.trim();msg.textContent='';
-    if(!name){msg.textContent='名前を入れてください';nm.focus();return}
+    if(!name){msg.textContent='名前（フルネーム）を入れてください';nm.classList.add('err');nm.focus();return}nm.classList.remove('err');
     try{localStorage.setItem('stt-int-name',name)}catch(_){}
     const t0=ob.textContent;ob.disabled=true;ob.textContent='送信しています…';
     try{
@@ -719,7 +719,7 @@ if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
       props._design=JSON.stringify({v:1,id:no,work:P.work,scene:sc?{key:sc.key||null,t:sc.t==null?null:+sc.t.toFixed(3)}:null,p:P});
       const files={};
       for(const [k,bl] of [['_入稿データ（オモテ）',out.print],['_入稿データ（ウラ）',out.backPrint],['_完成イメージ（オモテ）',out.mock],['_完成イメージ（ウラ）',out.mockBack],['_指示図（オモテ）',out.guide],['_指示図（ウラ）',out.guideBack]]){const s=await b64(bl);if(s)files[k]=s}
-      const j=await post({action:'order',pw:PW,name,qty,variant:bodyKey()+' / '+P.tsize+' / '+logoKey(),props,files});
+      const j=await post({action:'order',pw:PW,name,qty:1,variant:bodyKey()+' / '+P.tsize+' / '+logoKey(),props,files});
       if(!j.ok)throw new Error(j.error==='password'?'パスワードが変わった可能性があります。ページを開き直してください':(j.error||'受け付けられませんでした'));
       $('#doneimg').src=$('#outimg').src;
       const d=$('#orddone');d.querySelector('h2').textContent='注文を受け付けました';
