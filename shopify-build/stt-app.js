@@ -845,7 +845,8 @@ const enter=()=>{window.sttIn=1;if(!(history.state&&history.state.studio))histor
  const resume=()=>{enter();const R=restoreToast();go(R&&R.step>0?R.step:0)};$('#fvgo').onclick=resume;$('#fvdown').onclick=resume;
    const back=()=>{fv.hidden=false;scrollTo(0,0);document.body.classList.add('fvon');requestAnimationFrame(()=>fv.classList.remove('out'));if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
  addEventListener('popstate',()=>{if(fv.hidden||fv.classList.contains('out'))back()});
- if(history.state&&history.state.studio)history.replaceState(null,'');
+ /* ページを更新しても、スタジオにいたならトップ画面に戻さずスタジオのまま（前回のステップから） */
+ if(history.state&&history.state.studio){if(!document.querySelector('.sttbg'))document.body.insertAdjacentHTML('afterbegin','<div class="sttbg" aria-hidden="true"></div>');window.sttIn=1;document.body.classList.remove('fvon');fv.classList.add('out');fv.hidden=true;if(raf){cancelAnimationFrame(raf);raf=0}let R=null;try{R=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}go(R&&R.step>0?R.step:0)}
  window.fvBack=()=>{if(history.state&&history.state.studio)history.back();else back()};}
 /* back to the opening sample: default work, body, size, crop and finish (undoable) */
 const toSample=()=>{hist.commit();P=JSON.parse(JSON.stringify(DEF));setBg();loadPick(0);render();$('#msg').textContent='';hist.commit()};
@@ -855,7 +856,7 @@ $('#undo').onclick=()=>hist.go(-1);$('#redo').onclick=()=>hist.go(1);
 document.addEventListener('keydown',e=>{if(!(e.metaKey||e.ctrlKey)||e.target.closest('input[type=text],input:not([type]),textarea'))return;const k=e.key.toLowerCase();
   if(k==='z'&&!e.shiftKey){e.preventDefault();hist.go(-1)}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();hist.go(1)}});
 /* 作りかけのデザインを続きから：前回のシーンを読み直す（30日以内） */
-let RESTORED=null;
+var RESTORED=null;
 {let R=null;try{R=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}const w=work();
   if(R&&w&&R.w===w.id&&Date.now()-(R.at||0)<30*864e5){RESTORED=R;P.mode='pick';const m=(R.key||'').match(new RegExp('^'+w.id+'-(\\d+)$'));
     if(m)loadPick(+m[1]);else if(R.t!=null&&w.v)grabScene(w,R.t).then(c=>{if(c)addScene(c,R.t,w.t,false,R.key||'');else loadPick(0);render()});else{RESTORED=null;loadPick(0)}}
