@@ -759,6 +759,9 @@ html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
   .shell .pricebar span,.shell .pricebar small{font-size:11px!important}
   /* 左上のメニュー・右上のカート：見た目はそのまま、押せる範囲を広げる */
   .sttmenu::after,.sttnav a::after{content:"";position:absolute;inset:-7px}
+  /* 作品ロゴの見本は低めに */
+  .shell .logoprev{height:50px!important;margin-top:8px!important}
+  .shell .logoprev canvas{max-height:64%!important;width:auto!important;max-width:80%!important}
   /* アイテム・ボディの色：ボタンの高さをそろえ、名前は1行に */
   .shell #items,.shell #cols{align-items:stretch!important}
   .shell #items .optrow,.shell #cols .optrow{height:auto!important;min-height:62px!important;white-space:nowrap;align-content:center;justify-content:center;font-size:12.5px!important;letter-spacing:0!important;column-gap:5px!important;padding-left:4px!important;padding-right:4px!important}
