@@ -858,7 +858,7 @@ addScene(sample(),null,'サンプル',true);setBg();
    let tint=[40,36,46];
    if(img){const t=document.createElement('canvas');t.width=t.height=6;const tg=t.getContext('2d');tg.drawImage(img,0,0,6,6);const d=tg.getImageData(0,0,6,6).data;let r=0,gg=0,b=0;for(let k=0;k<d.length;k+=4){r+=d[k];gg+=d[k+1];b+=d[k+2]}const n=d.length/4;tint=[r/n*.42+16,gg/n*.42+14,b/n*.42+20]}
    const gr=g.createLinearGradient(0,0,0,SH);gr.addColorStop(0,`rgb(${tint.map(v=>Math.round(v*1.25)).join()})`);gr.addColorStop(1,`rgb(${tint.map(v=>Math.round(v*.8)).join()})`);
-   rr(g,2,2,SW-4,SH-4,30);g.fillStyle=gr;g.fill();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.12)';g.stroke();
+   rr(g,4,4,SW-8,SH-8,30);g.fillStyle=gr;g.fill();g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.12)';g.stroke();
    const ix=24,iy=24,iw=SW-48,ih=Math.round(iw*.82);
    g.save();rr(g,ix,iy,iw,ih,16);g.clip();
    if(img){const r=img.width/img.height,R=iw/ih;let sw=img.width,sh=img.height;if(r>R)sw=sh*R;else sh=sw/R;g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,ix,iy,iw,ih)}else{g.fillStyle='rgba(255,255,255,.06)';g.fillRect(ix,iy,iw,ih)}
@@ -878,7 +878,7 @@ addScene(sample(),null,'サンプル',true);setBg();
  window.fvRelabel=()=>{pool.forEach((_,i)=>sprite(i,imgs[i]&&imgs[i].complete&&imgs[i].naturalWidth?imgs[i]:null))};
  /* ---- endless masonry tile: columns of different widths, each wrapping exactly at TH ---- */
  /* the tile is larger than what the lens can show, so a card never meets its own copy on screen */
- const TH=2600,G=5,ASP=SH/SW,cols=[];let TW=0;
+ const TH=2600,G=9,ASP=SH/SW,cols=[];let TW=0;
  /* 真ん中の列がいちばん大きく、左右へ離れるほど1列の枚数が増えて（＝カードが小さくなって）いく */
  const nAt=d=>Math.min(20,Math.round(8+d*1.5)),wOf=n=>(TH-n*G)/(n*ASP);
  const Lc=[],Rc=[];{let tot=wOf(8)+G,d=1;while(tot<3600){for(const side of [Rc,Lc]){const n=nAt(d);side.push(n);tot+=wOf(n)+G}d++}}
