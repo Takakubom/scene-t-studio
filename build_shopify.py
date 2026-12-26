@@ -302,9 +302,51 @@ html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
 .intname span em{font-style:normal;font-size:10.5px;margin-left:6px;padding:2px 6px;border-radius:6px;background:rgba(255,138,128,.16);color:#ff9d94}
 .intname input::placeholder{color:#6f6c66}.intname input.err::placeholder{color:#ff8a80}
 """
+css+="""
+/* ---- スマホ：使いやすさの仕上げ（2026-12-26）。押す所は40px前後、文字は11px以上 ---- */
+@media (max-width:900px){
+  /* プレビュー枠：上の段の左に「戻す・やり直す・最初から」、右に「イメージを見る」。注意書きは下 */
+  .shell .view .hbtns{top:6px!important;left:6px!important;gap:0!important}
+  .shell .view .hbtns button,.shell .view #tosample{width:40px!important;height:40px!important;min-width:40px!important}
+  .shell .view .hbtns svg{width:16px!important;height:16px!important}
+  .shell .view .imgbtn{top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:12px!important;width:auto!important;min-width:0!important}
+  .shell .view .wearnote{left:8px!important;right:auto!important;bottom:8px!important;max-width:calc(100% - 16px)!important;font-size:10.5px!important;line-height:1.35;letter-spacing:0!important}
+  .shell .view .sidesw{top:auto!important;bottom:8px!important;right:10px!important;left:auto!important;transform:none!important}
+  .shell .view .sidesw button{min-height:30px;padding:0 12px!important;font-size:11px!important}
+  .shell .view:has(.sidesw:not([hidden])) .wearnote{right:auto!important;max-width:calc(100% - 132px)!important}
+  /* 背の低いスマホは、プレビューを少し小さくして操作する所を広く */
+  @media (max-height:700px){.shell .stage{width:min(100%,32dvh)!important}}
+  /* 手順のタブ */
+  .shell .stepnav button{min-height:42px!important;font-size:12px!important}
+  /* 選ぶボタン・チップ */
+  .shell .wkb{width:40px!important;height:40px!important}
+  .shell .pane .chip,.shell #ratios .chip,.shell #tsizes .chip{min-height:40px!important;font-size:12.5px!important}
+  .shell .pane .opt{min-height:44px!important}
+  .shell .pane .opt .ptag{font-size:11px!important}
+  .shell .pane input[type=range]{min-height:32px}
+  .shell .pane .num{min-height:30px;font-size:13px!important}
+  .shell #capcolor{width:36px!important;height:36px!important}
+  /* 下のバー（合計・戻る・次へ） */
+  .shell .wiznav{padding-bottom:env(safe-area-inset-bottom)}
+  .shell .wiznav .btn{min-height:44px!important;font-size:13.5px!important}
+  .shell .pricebar span,.shell .pricebar small{font-size:11px!important}
+  /* 左上のメニュー・右上のカート：見た目はそのまま、押せる範囲を広げる */
+  .sttmenu::after,.sttnav a::after{content:"";position:absolute;inset:-7px}
+  /* メニュー：開いたときの選択枠を控えめに */
+  .sttdrawer-panel a:focus-visible,.sttdrawer-panel button:focus-visible{outline:1px solid rgba(255,255,255,.35)!important;outline-offset:3px;border-radius:6px}
+  /* 確認画面 */
+  .odlg #qm,.odlg #qp{width:40px!important;height:40px!important}
+  .odlg .oclose{width:40px!important;height:40px!important}
+}
+"""
 open(f'{OUT}/stt-app.css','w').write(css)
 js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
 # （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
+js+="""
+/* iPhone：入力欄を触ったときに画面が勝手に拡大しないように（指で広げる拡大はそのままできる） */
+(()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ios)return;
+  const m=document.querySelector('meta[name=viewport]');if(m&&!/maximum-scale/.test(m.content))m.content+=', maximum-scale=1'})();
+"""
 open(f'{OUT}/stt-app.js','w').write(js)
 section=r'''{%- comment -%}
   Scene T Studio（映画のワンシーンでTシャツを作る特設ページ）

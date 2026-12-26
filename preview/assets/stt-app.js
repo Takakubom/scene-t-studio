@@ -333,7 +333,7 @@ function render(){
   setCM();
   /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
   if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
-  {const w=VIEW==='wear',n=$('#wearnote'),ib=$('#imgbtn');if(ib){ib.textContent=w?'デザインを見る':'イメージを見る';ib.setAttribute('aria-pressed',w)}document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=false;n.textContent=w?wearNote():'※あくまでイメージです。実際の仕上がりとは異なる場合があります。'}
+  {const w=VIEW==='wear',n=$('#wearnote'),ib=$('#imgbtn');if(ib){ib.textContent=w?'デザインを見る':'イメージを見る';ib.setAttribute('aria-pressed',w)}document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=false;n.textContent=matchMedia('(max-width:900px)').matches?'※あくまでイメージです。'+(w&&P.item==='sweat'&&wearKey()!=='sweat'?'着用イメージはロンTで表示しています。':''):(w?wearNote():'※あくまでイメージです。実際の仕上がりとは異なる場合があります。')}
   document.querySelector('.view').classList.toggle('onblack',dark());
   const B=BODY[P.color];
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
@@ -1128,3 +1128,7 @@ document.fonts.ready.then(()=>draw());
  const top=document.getElementById('sttm-top');
  if(top)top.addEventListener('click',e=>{e.preventDefault();close();if(!document.body.classList.contains('fvon')&&window.fvBack)window.fvBack()});
 })();
+
+/* iPhone：入力欄を触ったときに画面が勝手に拡大しないように（指で広げる拡大はそのままできる） */
+(()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(!ios)return;
+  const m=document.querySelector('meta[name=viewport]');if(m&&!/maximum-scale/.test(m.content))m.content+=', maximum-scale=1'})();
