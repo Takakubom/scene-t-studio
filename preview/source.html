@@ -873,9 +873,9 @@ const lookNow=()=>{const L=LOOKS.find(l=>Object.entries(l.v).every(([k,v])=>P[k]
    (picks = seconds of the 4 recommended stills, bundled as picks/<id>-<n>.jpg; null = a still supplied by SAMANSA, not from the trailer): c = copyright line (fixed per work; '' = not registered yet → nothing printed), col = text colour, v = bundled trailer */
 const WORKS=[
   {id:'curfew',t:'リッチーとの1日',o:'Curfew',c:'©2012 FUZZY LOGIC PICTURES',v:'../trailers/curfew.mp4?v=2',picks:[null,null,null,null,null,null]},
-  {id:'strange',t:'ストレンジ',o:'Strange',c:'©ショートフィルム『ストレンジ』製作委員会　©つゆきゆるこ／リイド社',v:'../trailers/strange.mp4',picks:[null,null,null,null,null,null],lock:true,pickOnly:true},
+  {id:'stilldark',t:'still dark',o:'still dark',c:'©2019 Yusuke Takahashi',v:'../trailers/stilldark.mp4',picks:[null,null,null,null,null,null]},
   {id:'sandwitch',t:'もう一度ここで',o:'The Second Time Around',c:'© Jack Howard',v:'../trailers/sandwitch.mp4',picks:[null,null,null,null,null,null]},
-  {id:'stilldark',t:'still dark',o:'still dark',c:'©2019 Yusuke Takahashi',v:'../trailers/stilldark.mp4',picks:[null,null,null,null,null,null]}
+  {id:'strange',t:'ストレンジ',o:'Strange',c:'©ショートフィルム『ストレンジ』製作委員会　©つゆきゆるこ／リイド社',v:'../trailers/strange.mp4',picks:[null,null,null,null,null,null],lock:true,pickOnly:true},
 ];
 const work=()=>WORKS.find(w=>w.id===P.work);
 const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,cr:0,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoX:50,logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
