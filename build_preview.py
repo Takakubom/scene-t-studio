@@ -45,7 +45,11 @@ window.STT={{base:"assets/",root:"./",ship:{{days:7,cutoff:12}},variants:{json.d
 </script>
 '''
 os.makedirs(f'{R}/preview/assets',exist_ok=True)
-open(f'{R}/preview/index.html','w',encoding='utf-8').write(head+body+'\n</body>\n</html>\n')
+# 中身が変わるたびにURLも変わるよう、JS/CSSに中身のハッシュを付ける（ブラウザに古いものが残らないように）
+import hashlib
+hv=lambda f:hashlib.md5(open(f'{R}/shopify-build/{f}','rb').read()).hexdigest()[:10]
+page=(head+body).replace('assets/stt-app.css"','assets/stt-app.css?v='+hv('stt-app.css')+'"').replace('assets/stt-app.js"','assets/stt-app.js?v='+hv('stt-app.js')+'"')
+open(f'{R}/preview/index.html','w',encoding='utf-8').write(page+'\n</body>\n</html>\n')
 # assets: stt-<path with / as -> from the repo
 js=open(f'{R}/shopify-build/stt-app.js',encoding='utf-8').read()
 need=set(re.findall(r"STTA\('([^']+)'",js))
