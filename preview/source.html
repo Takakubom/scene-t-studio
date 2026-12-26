@@ -469,7 +469,7 @@ html,body{overscroll-behavior-x:none}
 .shell .wiznav .pricebar{grid-column:auto;margin:0 6px 0 0;gap:4px;white-space:nowrap}
 .shell .wiznav .pricebar{display:grid;grid-template-columns:auto auto;align-items:baseline;row-gap:0}
 .shell .wiznav .pricebar b{line-height:1.05}
-.shell .wiznav .pricebar>span{grid-column:1/-1;font-size:9px;line-height:1;letter-spacing:.04em;color:var(--mute)}
+.shell .wiznav .pricebar>span{grid-column:1/-1;font-size:9px;line-height:1;letter-spacing:.04em;color:var(--mute);margin-bottom:5px}
 .shell .wiznav .pricebar b{margin-left:0;font-size:19px}
 .shell .wiznav .pricebar small{font-size:10px}
 .shell .wiznav .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
@@ -480,6 +480,7 @@ html,body{overscroll-behavior-x:none}
 .sbrand small{display:none!important}
 /* アイテムと色は横に3つ。名前の下に追加料金 */
 #items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
 #items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
 #looks{grid-template-columns:repeat(4,minmax(0,1fr))}#looks .chip{padding-left:2px;padding-right:2px;white-space:nowrap}
@@ -775,9 +776,11 @@ const BODY={
   black:{name:'ブラック',dot:'#232325',body:'#1c1c1c',ink:'#f2f2ef'},
   white:{name:'ホワイト',dot:'#ffffff',body:'#f6f6f4',ink:'#1a1a1a',light:true},
   wash:{name:'ウォッシュブラック',short:'ウォッシュ',dot:'#3a3a3c',body:'#2e2e30',ink:'#f2f2ef'},
-  fade:{name:'フェードブラック',short:'フェード',dot:'#46464a',body:'#38383b',ink:'#f2f2ef'}
+  fade:{name:'フェードブラック',dot:'#46464a',body:'#38383b',ink:'#f2f2ef'},
+  fadew:{name:'フェードホワイト',dot:'#efe9dc',body:'#f1ece0',ink:'#1a1a1a',light:true}
 };
-const COLORS=['white','black','fade'],dark=()=>!BODY[P.color].light;
+/* フェードホワイト（United Athle 4230／4231・0958）は半袖T・ロンTだけ */
+const COLORS=['white','black','fade','fadew'],colsFor=i=>i==='sweat'?['white','black','fade']:COLORS,dark=()=>!BODY[P.color].light;
 
 /* tee photo fills the stage (TS=1); kept as variables in case the tee is ever inset */
 const TS=1,TOX=0,TOY=0;
@@ -786,8 +789,8 @@ const TS=1,TOX=0,TOY=0;
 /* All body photos are scaled to one cm scale (CM) and aligned so the collar centre sits at the same point
    (front x299 y127 / back x299 y96), so the print never moves when the body is changed. Only hem/side differ. */
 const ITEMS={
-  short:{name:'半袖T',back:{neck:96,cx:299,src:{black:'tees/short-black-back.png?v=9',white:'tees/short-white-back.png?v=9',fade:'tees/short-fade-back.png?v=2'}},neck:127,cx:299,hem:516,side:144,src:{black:'tees/short-black.png?v=9',white:'tees/short-white.png?v=9',fade:'tees/short-fade.png?v=2'},geo:{fade:{hem:507,side:142}}},
-  long:{name:'ロンT',back:{neck:96,cx:299,src:{black:'tees/long-black-back.png?v=9',white:'tees/long-white-back.png?v=9',fade:'tees/long-fade-back.png?v=2'}},neck:127,cx:299,hem:527,side:144,src:{black:'tees/long-black.png?v=9',white:'tees/long-white.png?v=9',fade:'tees/long-fade.png?v=2'},geo:{fade:{hem:481,side:142}}},
+  short:{name:'半袖T',back:{neck:96,cx:299,src:{black:'tees/short-black-back.png?v=9',white:'tees/short-white-back.png?v=9',fade:'tees/short-fade-back.png?v=2',fadew:'tees/short-fadew-back.png?v=1'}},neck:127,cx:299,hem:516,side:144,src:{black:'tees/short-black.png?v=9',white:'tees/short-white.png?v=9',fade:'tees/short-fade.png?v=2',fadew:'tees/short-fadew.png?v=1'},geo:{fade:{hem:507,side:142},fadew:{hem:507,side:142}}},
+  long:{name:'ロンT',back:{neck:96,cx:299,src:{black:'tees/long-black-back.png?v=9',white:'tees/long-white-back.png?v=9',fade:'tees/long-fade-back.png?v=2',fadew:'tees/long-fadew-back.png?v=1'}},neck:127,cx:299,hem:527,side:144,src:{black:'tees/long-black.png?v=9',white:'tees/long-white.png?v=9',fade:'tees/long-fade.png?v=2',fadew:'tees/long-fadew.png?v=1'},geo:{fade:{hem:481,side:142},fadew:{hem:481,side:142}}},
   /* United Athle 5399 (white/black) · 5267 (fade black) */
   sweat:{name:'スウェット',back:{neck:96,cx:299,src:{black:'tees/sweat-black-back.png?v=2',white:'tees/sweat-white-back.png?v=2',fade:'tees/sweat-fade-back.png?v=2'}},neck:127,cx:299,hem:511,side:150,src:{black:'tees/sweat-black.png?v=2',white:'tees/sweat-white.png?v=2',fade:'tees/sweat-fade.png?v=2'},geo:{black:{hem:517},fade:{hem:511}}}
 };
@@ -864,6 +867,7 @@ const ratio=()=>{if(LOCK()){const sc=scenes[sel];return {id:'nat',name:'元の�
 const SPEC={short:{S:[66,50,47,20],M:[69,53,50,21],L:[72,56,53,22],XL:[75,59,56,23]},long:{S:[69,50,47,61],M:[72,53,50,62],L:[75,56,53,63],XL:[78,59,56,65]},sweat:{S:[65,52,48,58],M:[68,55,51,59],L:[71,58,54,60],XL:[74,61,57,61]}};
 /* fade black is a different body per item: 4230 (short) / 4231 (long) / 5267 (sweat, M–XL only) */
 const SPECX={short:{fade:{S:[65,49,46,22],M:[68,52,49,23],L:[71,55,52,24],XL:[74,58,55,25]}},long:{fade:{S:[65,49,46,60],M:[68,52,49,61],L:[71,55,52,62],XL:[74,58,55,64]}},sweat:{fade:{M:[64,55,51,59],L:[67,58,54,60],XL:[70,61,57,61]}}};
+SPECX.short.fadew=SPECX.short.fade;SPECX.long.fadew=SPECX.long.fade;
 const spec=()=>((SPECX[P.item]||{})[P.color])||SPEC[P.item]||SPEC.short,sizes=()=>TSIZES.filter(z=>spec()[z]);
 const TORSO={short:289,long:281,sweat:286},TORSOX={short:{fade:279},long:{fade:285},sweat:{black:284,fade:281}}; /* body width in stage px on the photos */
 let CM=53/289;/* preview is always drawn at M size (one photo for every size); the chart shows the real differences */
@@ -1026,7 +1030,7 @@ function addScene(cv,t,name,sample=false,key=''){
 /* ---------- render ---------- */
 const pressed=b=>`aria-pressed="${b}"`;
 const item=()=>`${it().name}・${BODY[P.color].name}`;
-const PRICE={base:4000,black:500,long:1000,back:1500,backBlack:2000,logo:1000,sweat:2000,fade:1000},colFee=c=>c==='black'?PRICE.black:c==='fade'?PRICE.fade:0,itFee=i=>i==='long'?PRICE.long:i==='sweat'?PRICE.sweat:0,backFee=()=>dark()?PRICE.backBlack:PRICE.back,unitPrice=()=>PRICE.base+colFee(P.color)+itFee(P.item)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?backFee():0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
+const PRICE={base:4000,black:500,long:1000,back:1500,backBlack:2000,logo:1000,sweat:2000,fade:1000},colFee=c=>c==='black'?PRICE.black:c==='fade'||c==='fadew'?PRICE.fade:0,itFee=i=>i==='long'?PRICE.long:i==='sweat'?PRICE.sweat:0,backFee=()=>dark()?PRICE.backBlack:PRICE.back,unitPrice=()=>PRICE.base+colFee(P.color)+itFee(P.item)+(P.logo!=='none'?PRICE.logo:P.back!=='none'?backFee():0),yen=n=>'¥'+n.toLocaleString('ja-JP'),setTot=()=>{$('#ototv').textContent=yen(unitPrice()*qty)};
 function applyLock(){
   const on=LOCK();
   if(on){P.zoom=100;P.px=P.py=50;P.fin='color';P.br=P.ct=P.sat=P.kb=P.kw=P.gr=P.fe=P.cr=0;P.op=DEF.op}
@@ -1052,9 +1056,11 @@ function render(){
   $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${itFee(k)?`<span class="ptag">+${yen(itFee(k))}</span>`:''}</button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
   /* sceneBg(); 選んだシーンを背景に敷くのは一旦なし（2026-12-24）。戻すときはこの行を有効にする */
-  $('#cols').innerHTML=COLORS.map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
+  if(!colsFor(P.item).includes(P.color))P.color='white';
+  $('#cols').classList.toggle('c4',colsFor(P.item).length===4);
+  $('#cols').innerHTML=colsFor(P.item).map(k=>[k,BODY[k]]).map(([k,c])=>`<button class="opt optrow" data-c="${k}" ${pressed(k===P.color)}><i class="dot" style="background:${c.dot}"></i>${c.short||c.name}${colFee(k)?`<span class="ptag">+${yen(colFee(k))}</span>`:''}</button>`).join('');
   {const c=document.getElementById('crbtn');if(c){c.setAttribute('aria-pressed',!!P.cr);c.textContent=P.cr?'オン':'オフ'}}
-  {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';n.textContent='フェードブラックは製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';$('#cols').after(n)}n.hidden=P.color!=='fade'}
+  {let n=document.getElementById('fadenote');if(!n){n=document.createElement('p');n.id='fadenote';n.className='note fadenote';$('#cols').after(n)}n.textContent=(P.color==='fadew'?'フェードホワイト':'フェードブラック')+'は製品洗い加工のボディです。1枚ずつ色の出方や風合いが違い、プリントに色ムラが出ることがあります。';n.hidden=P.color!=='fade'&&P.color!=='fadew'}
   $('#pricev').textContent=yen(unitPrice());
   {const sp=spec(),hl=z=>z===P.tsize?' class="on"':'';$('#sztab').innerHTML=`<tr><th>cm</th>${sizes().map(z=>`<th${hl(z)}>${z}</th>`).join('')}</tr>`+['身丈','身幅','肩幅','袖丈'].map((l,i)=>`<tr><td>${l}</td>${sizes().map(z=>`<td${hl(z)}>${sp[z][i]}</td>`).join('')}</tr>`).join('')}
   $('#tsizes').innerHTML=sizes().map(z=>`<button class="opt chip" data-z="${z}" ${pressed(z===P.tsize)}>${z}</button>`).join('');$('#tsizes').style.gridTemplateColumns=`repeat(${sizes().length},minmax(0,1fr))`;
@@ -1360,7 +1366,7 @@ function warp(g,img,u0,v0,wc,hc,N=8){
 }
 async function modelImage(){
   const sc=scenes[sel];
-  const mimg=c=>`model/model-${c==='white'?'white':'black'}.jpg`,base=await load(mimg(P.color));
+  const mimg=c=>`model/model-${BODY[c].light?'white':'black'}.jpg`,base=await load(mimg(P.color));
   const c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const g=c.getContext('2d');
   g.drawImage(base,0,0);
   if(!sc)return c;
@@ -1376,7 +1382,7 @@ async function modelImage(){
   g.globalCompositeOperation='source-over';g.globalAlpha=1;return c;
 }
 $('#imgbtn').onclick=async()=>{const c=await modelImage();$('#mimg').src=c.toDataURL('image/jpeg',.9);
-  $('#mnote').textContent=(P.item!=='short'||P.color==='fade'?(P.color==='fade'?'着用イメージは半袖T・ブラックで表示しています。':'着用イメージは半袖Tで表示しています。'):'')+'プリントの大きさ・位置は目安です。';$('#mdlg').showModal()};
+  $('#mnote').textContent=(P.item!=='short'||P.color==='fade'||P.color==='fadew'?(P.color==='fade'?'着用イメージは半袖T・ブラックで表示しています。':P.color==='fadew'?'着用イメージは半袖T・ホワイトで表示しています。':'着用イメージは半袖Tで表示しています。'):'')+'プリントの大きさ・位置は目安です。';$('#mdlg').showModal()};
 $('#mclose').onclick=()=>$('#mdlg').close();
 $('#mdlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 

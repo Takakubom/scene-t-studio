@@ -457,7 +457,7 @@ html,body{overscroll-behavior-x:none}
 .shell .wiznav .pricebar{grid-column:auto;margin:0 6px 0 0;gap:4px;white-space:nowrap}
 .shell .wiznav .pricebar{display:grid;grid-template-columns:auto auto;align-items:baseline;row-gap:0}
 .shell .wiznav .pricebar b{line-height:1.05}
-.shell .wiznav .pricebar>span{grid-column:1/-1;font-size:9px;line-height:1;letter-spacing:.04em;color:var(--mute)}
+.shell .wiznav .pricebar>span{grid-column:1/-1;font-size:9px;line-height:1;letter-spacing:.04em;color:var(--mute);margin-bottom:5px}
 .shell .wiznav .pricebar b{margin-left:0;font-size:19px}
 .shell .wiznav .pricebar small{font-size:10px}
 .shell .wiznav .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
@@ -468,6 +468,7 @@ html,body{overscroll-behavior-x:none}
 .sbrand small{display:none!important}
 /* アイテムと色は横に3つ。名前の下に追加料金 */
 #items,#cols{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#cols.c4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #items .optrow,#cols .optrow{flex-wrap:wrap;gap:2px 7px;padding-left:6px;padding-right:6px;text-align:center}
 #items .optrow .ptag,#cols .optrow .ptag{flex-basis:100%;margin:0}
 #looks{grid-template-columns:repeat(4,minmax(0,1fr))}#looks .chip{padding-left:2px;padding-right:2px;white-space:nowrap}
