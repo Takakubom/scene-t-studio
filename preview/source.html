@@ -1625,7 +1625,7 @@ addScene(sample(),null,'サンプル',true);setBg();
    g.save();rr(g,ix,iy,iw,ih,16);g.clip();
    if(img){const r=img.width/img.height,R=iw/ih;let sw=img.width,sh=img.height;if(r>R)sw=sh*R;else sh=sw/R;g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,ix,iy,iw,ih)}else{g.fillStyle='rgba(255,255,255,.06)';g.fillRect(ix,iy,iw,ih)}
    g.restore();
-   g.textBaseline='alphabetic';g.fillStyle='rgba(255,255,255,.78)';g.font='600 21px Inter,"Noto Sans JP",sans-serif';
+   g.textBaseline='alphabetic';g.fillStyle='rgba(255,255,255,.78)';g.font='600 20px Inter,"Noto Sans JP",sans-serif';
    const EN=document.documentElement.lang==='en',T0=EN?(it.w.o||it.w.t):it.w.t;let ttl=T0;while(g.measureText(ttl).width>iw&&ttl.length>2)ttl=ttl.slice(0,-1);if(ttl!==T0)ttl+='…';g.fillText(ttl,ix+2,iy+ih+40);
    g.fillStyle='rgba(255,255,255,.55)';g.font='500 16px Inter,"Noto Sans JP",sans-serif';
    {const full=EN?'SAMANSA':(it.w.o||'SAMANSA');let sub=full;while(g.measureText(sub+(sub===full?'':'…')).width>iw-4&&sub.length>3)sub=sub.slice(0,-1);g.fillText(sub===full?sub:sub.trimEnd()+'…',ix+2,iy+ih+64)}
@@ -1642,13 +1642,13 @@ addScene(sample(),null,'サンプル',true);setBg();
  /* the tile is larger than what the lens can show, so a card never meets its own copy on screen */
  const TH=2600,G=9,ASP=SH/SW,cols=[];let TW=0;
   /* 列ごとに1列の枚数を変えて、カードの大きさにばらつきを出す（枚数が少ない列ほど大きい） */
- {let i=0,prev=0;while(TW<4200){let n;do{n=[6,7,8,8,9,10,11][Math.floor(rnd()*7)]}while(n===prev);prev=n;
-   const bh=TH/n-G,w=bh/ASP;cols.push({n,bh,w,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=w+G;i++}
+ {const ns=[];let tot=0,prev=0;while(tot<4200){let n;do{n=[8,8,9,10,10,11,12][Math.floor(rnd()*7)]}while(n===prev);prev=n;ns.push(n);tot+=(TH/n-G)/ASP+G}
+  ns.forEach((n,i)=>{const bh=TH/n-G,w=bh/ASP;cols.push({n,bh,w,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=w+G})
   /* 最初の画面のバランス：開いたときに中央へ来る列を軸に、左右の列の大きさを鏡写しにする（大きい列が片側に寄らない）。
-     その外側は元のばらつきのまま。隣どうしが同じ大きさにならない並び */
-  const m=Math.floor(cols.length/2),SYM=[7,9,6,10,8,11,7];
+     中央の列がいちばん大きく（1列8枚）、外へ行くほど小さめ。その外側は元のばらつきのまま。隣どうしが同じ大きさにならない並び */
+  const m=Math.floor(cols.length/2),SYM=[8,10,9,11,10,12,11];
   SYM.forEach((n,d)=>{for(const ci of d?[m-d,m+d]:[m])if(cols[ci])cols[ci].n=n});
-  for(const ci of [m-SYM.length,m+SYM.length]){const c=cols[ci],nb=cols[ci<m?ci-1:ci+1];if(c)while(c.n===SYM[SYM.length-1]||(nb&&c.n===nb.n))c.n=[6,8,9,10][Math.floor(rnd()*4)]}
+  for(const ci of [m-SYM.length,m+SYM.length]){const c=cols[ci],nb=cols[ci<m?ci-1:ci+1];if(c)while(c.n===SYM[SYM.length-1]||(nb&&c.n===nb.n))c.n=[8,9,10,11,12][Math.floor(rnd()*5)]}
   TW=0;for(const c of cols){c.bh=TH/c.n-G;c.w=c.bh/ASP;c.x=TW;TW+=c.w+G}}
  const cards=[];
  /* the column under the opening view shows リッチーとの1日 and もう一度ここで only, alternating */
