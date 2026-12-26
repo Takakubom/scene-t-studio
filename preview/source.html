@@ -400,10 +400,11 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
   .shell .pane .sub{margin:14px 0 8px}
 }
 
-#imgbtn{display:none!important} /* 一旦非表示 */
 /* ---- 着用イメージ（WEAR）: FRONT / BACK と同じ切り替えで、モデル写真にプリントを重ねて見せる ---- */
-#wear{position:absolute;inset:0;width:100%;height:100%;z-index:4;cursor:zoom-in}
-.view.wear .stage>:not(#wear){visibility:hidden}
+#wear{position:absolute;inset:0;width:100%;height:100%;z-index:4;object-fit:cover;cursor:zoom-in}
+.view.wear .stage{visibility:hidden}
+.shell .view .imgbtn{top:14px;right:14px;bottom:auto;left:auto;font-size:11px;padding:6px 11px;min-height:28px}
+@media (max-width:900px){.shell .view .imgbtn{top:auto;right:auto;bottom:12px;left:12px;font-size:10.5px}.view .wearnote{bottom:48px}}
 .sidesw [hidden]{display:none}
 .wearnote{position:absolute;left:14px;bottom:14px;z-index:5;margin:0;max-width:calc(100% - 68px);padding:4px 9px;border-radius:8px;background:rgba(26,26,26,.72);color:#f2f0ec;font-size:10.5px;line-height:1.5}
 @media (max-width:900px){.wearnote{left:12px;bottom:12px;font-size:10px}}
@@ -912,7 +913,8 @@ let VIEW='front';
 /* the WEAR button, its canvas and its note are made here, not in the markup, so the live store needs only the stt-app.js / stt-app.css swap */
 {const sw=$('#sidesw'),st=$('#stage'),vw=document.querySelector('.view');
  if(sw&&!sw.querySelector('[data-side=wear]'))sw.insertAdjacentHTML('beforeend','<button data-side="wear">WEAR</button>');
- if(st&&!$('#wear'))st.insertAdjacentHTML('beforeend','<canvas id="wear" hidden aria-label="着用イメージ"></canvas>');
+ if(vw&&!$('#wear'))vw.insertAdjacentHTML('beforeend','<canvas id="wear" hidden aria-label="着用イメージ"></canvas>');
+ {const b=$('#imgbtn');if(b)b.hidden=false}
  if(vw&&!$('#wearnote'))vw.insertAdjacentHTML('beforeend','<p class="wearnote" id="wearnote" hidden></p>')}
 const BACK_W={neck:{logo:9,logocr:9,scene:10},center:{logo:24,logocr:24,scene:26}},BACK_TOP={neck:3,center:10};
 const backSrc=()=>it().back.src[P.color]||it().back.src.white;
@@ -1154,7 +1156,7 @@ on('#logocols','data-lc',v=>{P.logoCol=v;render()});
 $('#logocolor').addEventListener('input',e=>{P.logoHex=e.target.value.toLowerCase();P.logoCol='custom';render()});
 $('#logohex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.logoHex=v.toLowerCase();P.logoCol='custom';render()}});on('#logoals','data-la',v=>{P.logoAl=v;VIEW='front';render()});
 on('#backposs','data-bp',v=>{P.backPos=v;P.backW=BACK_PRESET[v].w;P.backY=BACK_PRESET[v].y;VIEW='back';render()});
-on('#sidesw','data-side',v=>{VIEW=v;render()});
+on('#sidesw','data-side',v=>{if(v==='wear')closeSZ();VIEW=v;render()});
 $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){P.capColor=b.dataset.cc;render()}});
 
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
@@ -1395,50 +1397,88 @@ $('#doneclose').onclick=()=>$('#dlg').close();
    model/look35-*.jpg: one AI-generated model shot (1280×1280) in each body colour, pixel-aligned with each other
    (black / fade are recolours of the white shot; fadew is the white shot tinted). look35-mask.png is the shirt
    (alpha), so hair, arms and hands stay in front of the print.
-   MQ is a 30×35cm frame on the chest whose top sits 7cm below the collar (10.84px per cm, 3% narrower across for
-   the curve of the body); the print is placed in it by cm, the same numbers as the flat view.
    One 半袖T shot serves every item (ロンT / スウェット show it with a note). */
 const WEAR={white:'model/look35-white.jpg',black:'model/look35-black.jpg',fade:'model/look35-fade.jpg',fadew:'model/look35-fadew.jpg'},WEARMASK='model/look35-mask.png';
-const MQ={tl:[512,612],tr:[828,612],br:[828,992],bl:[512,992],w:30,h:35,neck:7};
-const mPt=(u,v)=>{const s=u/MQ.w,t=v/MQ.h,f=(a,b,c,d)=>(1-s)*(1-t)*a+s*(1-t)*b+s*t*c+(1-s)*t*d;
-  return [f(MQ.tl[0],MQ.tr[0],MQ.br[0],MQ.bl[0]),f(MQ.tl[1],MQ.tr[1],MQ.br[1],MQ.bl[1])]};
-function tri(g,img,s0,s1,s2,d0,d1,d2){
-  const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,ex=p=>{const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return [p[0]+dx/l*1.6,p[1]+dy/l*1.6]};
-  const [a,b,c]=[ex(d0),ex(d1),ex(d2)];
-  g.save();g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.closePath();g.clip();
-  const den=s0[0]*(s1[1]-s2[1])+s1[0]*(s2[1]-s0[1])+s2[0]*(s0[1]-s1[1]);
-  const m11=(d0[0]*(s1[1]-s2[1])+d1[0]*(s2[1]-s0[1])+d2[0]*(s0[1]-s1[1]))/den,
-        m12=(d0[0]*(s2[0]-s1[0])+d1[0]*(s0[0]-s2[0])+d2[0]*(s1[0]-s0[0]))/den,
-        m13=(d0[0]*(s1[0]*s2[1]-s2[0]*s1[1])+d1[0]*(s2[0]*s0[1]-s0[0]*s2[1])+d2[0]*(s0[0]*s1[1]-s1[0]*s0[1]))/den,
-        m21=(d0[1]*(s1[1]-s2[1])+d1[1]*(s2[1]-s0[1])+d2[1]*(s0[1]-s1[1]))/den,
-        m22=(d0[1]*(s2[0]-s1[0])+d1[1]*(s0[0]-s2[0])+d2[1]*(s1[0]-s0[0]))/den,
-        m23=(d0[1]*(s1[0]*s2[1]-s2[0]*s1[1])+d1[1]*(s2[0]*s0[1]-s0[0]*s2[1])+d2[1]*(s0[0]*s1[1]-s1[0]*s0[1]))/den;
-  g.transform(m11,m21,m12,m22,m13,m23);g.drawImage(img,0,0);g.restore();
-}
-function warp(g,img,u0,v0,wc,hc,N=8){
-  const W0=img.width,H0=img.height;
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
-    const sx0=W0*i/N,sx1=W0*(i+1)/N,sy0=H0*j/N,sy1=H0*(j+1)/N;
-    const p=(a,b)=>mPt(u0+wc*a,v0+hc*b),a=p(i/N,j/N),b=p((i+1)/N,j/N),c=p((i+1)/N,(j+1)/N),d=p(i/N,(j+1)/N);
-    tri(g,img,[sx0,sy0],[sx1,sy0],[sx1,sy1],a,b,c);tri(g,img,[sx0,sy0],[sx1,sy1],[sx0,sy1],a,c,d);
-  }
+/* where the shirt is in the shot, so that cm mean the same as on the real garment. The model wears an S:
+   cx = centre line of the chest (sk: it leans a little toward the hem, with her hips), neckY = bottom edge of the
+   collar rib (the same point the flat view measures 首元 from),
+   s = px per cm, from the S chart: 肩幅 47cm is 498px seam to seam but drops over the shoulders (11.0–11.3),
+       身丈 66cm is 753px from the shoulder point to the hem but runs out over the chest first (11.4–11.9),
+       the neck opening is 237px across (11.3) → 11.3, good to about ±5%,
+   R = how round the chest is (cm): the print wraps on a cylinder of that radius, so its sides narrow as they do on a body,
+   bow = how much a level line dips in the middle, seen from a camera a little above the chest (cm). */
+const WQ={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:1.6},MQ={w:30,h:35,neck:7};
+const mPt=(u,v)=>{const a=(u-MQ.w/2)/WQ.R,y=WQ.neckY+(MQ.neck+v)*WQ.s-WQ.bow*(1-Math.cos(a))*WQ.s;return [WQ.cx+WQ.sk*(y-WQ.neckY)+WQ.R*Math.sin(a)*WQ.s,y]};
+/* what is shown in the preview box: from just above the head to just below the hem */
+const WCROP={y:66,h:1170,cx:676};
+/* the cloth, read once from the white shot: how light each point of the shirt is against the shirt as a whole
+   (folds, creases, the weave) and which way it slopes; skin, hair and jeans next to the shirt are kept out of it */
+let FOLD=null;
+async function foldMap(){
+  if(FOLD)return FOLD;
+  const [im,mk]=await Promise.all([load(WEAR.white),load(WEARMASK)]),X=320,Y=430,w=720,h=810,n=w*h;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});
+  g.drawImage(im,-X,-Y);const d=g.getImageData(0,0,w,h).data;
+  g.clearRect(0,0,w,h);g.drawImage(mk,-X,-Y,im.naturalWidth,im.naturalHeight);const md=g.getImageData(0,0,w,h).data;
+  const L=new Float32Array(n),M=new Float32Array(n),LM=new Float32Array(n);let sum=0,cnt=0;
+  for(let i=0,q=0;i<n;i++,q+=4){L[i]=d[q]*.3+d[q+1]*.59+d[q+2]*.11;M[i]=md[q+3]/255;LM[i]=L[i]*M[i];if(M[i]>.99){sum+=L[i];cnt++}}
+  const ref=sum/(cnt||1);
+  const blur=(a,r)=>{const t=new Float32Array(n),o=new Float32Array(n),k=1/(2*r+1);
+    for(let y=0;y<h;y++){const b=y*w;let v=0;for(let x=-r;x<=r;x++)v+=a[b+clamp(x,0,w-1)];for(let x=0;x<w;x++){t[b+x]=v*k;v+=a[b+Math.min(w-1,x+r+1)]-a[b+Math.max(0,x-r)]}}
+    for(let x=0;x<w;x++){let v=0;for(let y=-r;y<=r;y++)v+=t[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){o[y*w+x]=v*k;v+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}
+    return o};
+  const bl=blur(blur(LM,4),4),bm=blur(blur(M,4),4),mid=new Float32Array(n);
+  for(let i=0;i<n;i++)mid[i]=bm[i]>.05?bl[i]/bm[i]:ref;
+  const sh=new Float32Array(n).fill(1),dx=new Float32Array(n),dy=new Float32Array(n);let a=0,c=0;
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(M[i]<=0)continue;
+    sh[i]=clamp(L[i]/ref,.5,1.12);const e=clamp((bm[i]-.9)/.1,0,1);
+    dx[i]=(mid[i+1]-mid[i-1])*e;dy[i]=(mid[i+w]-mid[i-w])*e;if(e===1){a+=Math.abs(dx[i])+Math.abs(dy[i]);c+=2}}
+  const k=a?.8/(a/c):0; /* an ordinary slope moves the print under a pixel, a deep fold a few */
+  for(let i=0;i<n;i++){dx[i]=clamp(dx[i]*k,-4,4);dy[i]=clamp(dy[i]*k,-4,4)}
+  return FOLD={X,Y,w,h,sh,dx,dy};
 }
 async function modelImage(){
   const sc=scenes[sel],light=!!BODY[P.color].light;
-  const [base,mask,shade]=await Promise.all([load(WEAR[P.color]||WEAR[light?'white':'black']),load(WEARMASK),light?null:load(WEAR.white)]);
+  const [base,mask,F]=await Promise.all([load(WEAR[P.color]||WEAR[light?'white':'black']),load(WEARMASK),foldMap()]);
   const c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const g=c.getContext('2d');
   g.drawImage(base,0,0);
   if(!sc)return c;
-  const s=slot(),wc=s.w*CM,pr=makePrint(sc,1200),hc=wc*pr.height/pr.width,u0=MQ.w/2-wc/2,v0=P.neck-MQ.neck;
-  const lay=document.createElement('canvas');lay.width=c.width;lay.height=c.height;const lg=lay.getContext('2d');
-  lg.imageSmoothingQuality='high';warp(lg,pr,u0,v0,wc,hc);
-  lg.globalCompositeOperation='destination-in';lg.drawImage(mask,0,0,c.width,c.height); /* only on the shirt */
-  if(light){g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(lay,0,0)}
-  else{g.globalAlpha=P.op/100;g.drawImage(lay,0,0);g.globalAlpha=1;
-    /* let the folds of the fabric show through the print */
-    const sh=document.createElement('canvas');sh.width=c.width;sh.height=c.height;const sg=sh.getContext('2d');
-    sg.drawImage(lay,0,0);sg.globalCompositeOperation='source-in';sg.drawImage(shade,0,0);
-    g.globalCompositeOperation='multiply';g.drawImage(sh,0,0)}
+  const s=slot(),wc=s.w*CM,p2=makePrint(sc,clamp(wc*WQ.s*2,300,1400)),hc=wc*p2.height/p2.width,u0=MQ.w/2-wc/2,v0=P.neck-MQ.neck;
+  /* the print at the size it has in the photo (drawn at twice that first, so it comes down smoothly) */
+  const PW=Math.max(2,Math.round(wc*WQ.s)),PH=Math.max(2,Math.round(hc*WQ.s)),pc=document.createElement('canvas');pc.width=PW;pc.height=PH;
+  const pg=pc.getContext('2d',{willReadFrequently:true});pg.imageSmoothingQuality='high';pg.drawImage(p2,0,0,PW,PH);const a=pg.getImageData(0,0,PW,PH).data;
+  /* 1. wrap it round the chest and make it part of the cloth, point by point: where on the print each point of the
+        shirt looks (round the cylinder, then a little along the folds), the cloth's own light and shade on top
+        (folds, creases, weave), and no pure black, the way ink sits in cotton */
+  const lay=document.createElement('canvas');lay.width=F.w;lay.height=F.h;const lg=lay.getContext('2d');
+  const cs=[mPt(u0,v0),mPt(u0+wc,v0),mPt(u0,v0+hc),mPt(u0+wc,v0+hc),mPt(MQ.w/2,v0),mPt(MQ.w/2,v0+hc)];
+  const x0=clamp(Math.floor(Math.min(...cs.map(q=>q[0]))-F.X-6),1,F.w-2),x1=clamp(Math.ceil(Math.max(...cs.map(q=>q[0]))-F.X+6),1,F.w-2),
+        y0=clamp(Math.floor(Math.min(...cs.map(q=>q[1]))-F.Y-6),1,F.h-2),y1=clamp(Math.ceil(Math.max(...cs.map(q=>q[1]))-F.Y+6),1,F.h-2);
+  if(x1>x0&&y1>y0){
+    const bw=x1-x0,bh=y1-y0,o=new Uint8ClampedArray(bw*bh*4),Rs=WQ.R*WQ.s,kx=PW/wc,ky=PH/hc;
+    const G=light?.8:1.6,LIFT=light?9:14,K=1-LIFT/255; /* on light bodies the multiply below already shades once */
+    const at=(x,y)=>x<0||y<0||x>=PW||y>=PH?-1:(y*PW+x)*4;
+    for(let y=0;y<bh;y++){const Y=y+y0+F.Y-WQ.neckY,xc=WQ.cx+WQ.sk*Y;for(let x=0;x<bw;x++){
+      const fi=(y+y0)*F.w+x+x0,t=(x+x0+F.X-xc)/Rs;if(t<=-.97||t>=.97)continue;
+      const an=Math.asin(t),u=MQ.w/2+an*WQ.R,v=Y/WQ.s+WQ.bow*(1-Math.cos(an))-MQ.neck;
+      const fx=(u-u0)*kx-.5+F.dx[fi],fy=(v-v0)*ky-.5+F.dy[fi],xi=Math.floor(fx),yi=Math.floor(fy);
+      if(xi<-1||yi<-1||xi>=PW||yi>=PH)continue;
+      const tx=fx-xi,ty=fy-yi,p0=at(xi,yi),p1=at(xi+1,yi),p4=at(xi,yi+1),p3=at(xi+1,yi+1);
+      const w0=p0<0?0:(1-tx)*(1-ty)*a[p0+3],w1=p1<0?0:tx*(1-ty)*a[p1+3],w2=p4<0?0:(1-tx)*ty*a[p4+3],w3=p3<0?0:tx*ty*a[p3+3],ws=w0+w1+w2+w3;
+      if(ws<1)continue;
+      const f=Math.pow(F.sh[fi],G)/ws,q=(y*bw+x)*4;
+      for(let k=0;k<3;k++)o[q+k]=(LIFT*ws+((p0<0?0:a[p0+k]*w0)+(p1<0?0:a[p1+k]*w1)+(p4<0?0:a[p4+k]*w2)+(p3<0?0:a[p3+k]*w3))*K)*f;
+      o[q+3]=ws;
+    }}
+    lg.putImageData(new ImageData(o,bw,bh),x0,y0);
+    /* 2. no sharper than the photo it sits in: mix in a softened copy (also takes the hard edge off the print) */
+    const sf=document.createElement('canvas');sf.width=Math.ceil(F.w/2);sf.height=Math.ceil(F.h/2);const sg=sf.getContext('2d');
+    sg.imageSmoothingQuality='high';sg.drawImage(lay,0,0,sf.width,sf.height);
+    lg.globalAlpha=.3;lg.imageSmoothingQuality='high';lg.drawImage(sf,0,0,F.w,F.h);lg.globalAlpha=1;
+  }
+  /* 3. only on the shirt: hair, arms and hands stay in front */
+  lg.globalCompositeOperation='destination-in';lg.drawImage(mask,-F.X,-F.Y,c.width,c.height);
+  g.globalAlpha=P.op/100;if(light)g.globalCompositeOperation='multiply';g.drawImage(lay,F.X,F.Y);
   g.globalCompositeOperation='source-over';g.globalAlpha=1;return c;
 }
 function wearNote(){return (P.item!=='short'?'着用イメージは半袖Tで表示しています。':'')+'プリントの大きさ・位置は目安です。'}
@@ -1447,8 +1487,15 @@ function wearSoon(){clearTimeout(wearSoon.t);wearSoon.t=setTimeout(drawWear,60)}
 async function drawWear(){
   const q=drawWear.q=(drawWear.q||0)+1;let c;try{c=await modelImage()}catch(e){return}
   if(q!==drawWear.q||VIEW!=='wear')return;
-  const cv=$('#wear');if(cv.width!==c.width||cv.height!==c.height){cv.width=c.width;cv.height=c.height}cv.getContext('2d').drawImage(c,0,0);
+  /* the photo fills the whole preview box, whatever its shape, head to hem; where the box is wider than the photo,
+     the plain backdrop is continued outward from the photo's edge columns */
+  const cv=$('#wear'),vw=cv.parentElement,H=WCROP.h,W=Math.round(H*clamp((vw.clientWidth||1)/(vw.clientHeight||1),.6,2.4)),sx=Math.round(WCROP.cx-W/2);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=cv.getContext('2d');
+  if(sx<0)g.drawImage(c,0,WCROP.y,1,H,0,0,1-sx,H);
+  if(sx+W>c.width)g.drawImage(c,c.width-1,WCROP.y,1,H,c.width-sx-1,0,sx+W-c.width+1,H);
+  g.drawImage(c,0,WCROP.y,c.width,H,-sx,0,c.width,H);
 }
+if(window.ResizeObserver)new ResizeObserver(()=>{if(VIEW==='wear')wearSoon()}).observe(document.querySelector('.view'));
 async function openWear(){if($('#mdlg').open)return;const c=await modelImage();$('#mimg').src=c.toDataURL('image/jpeg',.92);$('#mnote').textContent=wearNote();$('#mdlg').showModal()}
 $('#imgbtn').onclick=openWear;$('#wear').addEventListener('click',openWear);
 $('#mclose').onclick=()=>$('#mdlg').close();
