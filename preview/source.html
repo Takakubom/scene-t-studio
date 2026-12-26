@@ -1451,11 +1451,11 @@ $('#doneclose').onclick=()=>$('#dlg').close();
    collar and chest sit in the same place and WQ below serves both). スウェット has its own shots too (same model and pose, its own
    collar position in q): white and black after United Athle 5399-01, faded black after 5267-01, each made with that product's
    flat photo as the reference. A colour with no shot would fall back to the ロンT with a note. */
-const WEARS={short:{white:'model/look35-white.jpg',black:'model/look35-black.jpg',fade:'model/look35-fade.jpg',fadew:'model/look35-fadew.jpg',mask:'model/look35-mask.png',q:{cx:658}},
+const WEARS={short:{white:'model/look35-white.jpg',black:'model/look35-black.jpg',fade:'model/look35-fade.jpg',fadew:'model/look35-fadew.jpg',mask:'model/look35-mask.png',q:{cx:664}},
   long:{white:'model/look35-long-white.jpg',black:'model/look35-long-black.jpg',fade:'model/look35-long-fade.jpg',fadew:'model/look35-long-fadew.jpg',mask:'model/look35-long-mask.png',q:{sk:-.015}},
-  sweat:{white:'model/look35-sweat-white.jpg',black:'model/look35-sweat-black.jpg',fade:'model/look35-sweat-fade.jpg',mask:'model/look35-sweat-mask.png',q:{cx:661,sk:-.015,neckY:531}}};
+  sweat:{white:'model/look35-sweat-white.jpg',black:'model/look35-sweat-black.jpg',fade:'model/look35-sweat-fade.jpg',mask:'model/look35-sweat-mask.png',q:{cx:655,sk:-.015,neckY:531}}};
 /* q.cx = centre line the print sits on. The collar centres measure 半袖T 677, ロンT 670, スウェット 668 (fit of the bottom curve of the
-   neck opening); the print sits 7px (about 0.6cm) to the viewer's left of that on every item (半袖T: 19px, on trial): right under the collar it read as
+   neck opening); the print sits 13px (about 1.2cm) to the viewer's left of that on every item (7px read as still right, 19px as too far): right under the collar it read as
    off to the right against her face and the frame (2026-12-26) */
 const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color]?'sweat':'long',wearSet=()=>WEARS[wearKey()];
 /* where the shirt is in the shot, so that cm mean the same as on the real garment. The model wears an S:
@@ -1467,7 +1467,7 @@ const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color
    R = how round the chest is (cm): the print wraps on a cylinder of that radius, so its sides narrow as they do on a body,
    bow = how much a level line dips in the middle, seen from a camera a little above the chest (cm). Kept small:
          at 1.6 the top edge of the print read as sagging. */
-const WQ0={cx:663,sk:-.025,neckY:536,s:11.3,R:26,bow:.8},WQ={...WQ0},MQ={w:30,h:35,neck:7};
+const WQ0={cx:657,sk:-.025,neckY:536,s:11.3,R:26,bow:.8},WQ={...WQ0},MQ={w:30,h:35,neck:7};
 const mPt=(u,v)=>{const a=(u-MQ.w/2)/WQ.R,y=WQ.neckY+(MQ.neck+v)*WQ.s-WQ.bow*(1-Math.cos(a))*WQ.s;return [WQ.cx+WQ.sk*(y-WQ.neckY)+WQ.R*Math.sin(a)*WQ.s,y]};
 /* what is shown in the preview box: from the forehead (the top of the head is cut) to the jeans below the hem, the model a touch right of centre */
 const WCROP={y:140,h:1140,cx:656};
