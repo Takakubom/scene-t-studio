@@ -641,10 +641,9 @@ $('#export').onclick=async()=>{
   out={mock:await blob(c),print:await blob(pp)};
   if(P.back!=='none'){const mb=await mockBack(2);out.mockBack=await blob(mb);const bp=makeBack(sc,Math.round(P.backW/2.54*300));if(bp)out.backPrint=await blob(bp)}
   out.guide=await blob(await guideCanvas('front',2));if(P.back!=='none')out.guideBack=await blob(await guideCanvas('back',2));
-  $('#outimg').src=c.toDataURL('image/png');$('#outprint').src=pp.toDataURL('image/png');
+  $('#outimg').src=c.toDataURL('image/png');
   if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png')}$('#othf').src=$('#outimg').src;$('#othb').src=$('#outback').src;$('#othumbs').hidden=P.back==='none';showFace('front');
-  $('#prinfo').textContent=`入稿用：${pp.width}×${pp.height}px（背景透明・元映像の解像度のまま・不透明度${P.op}%）`;
-  $('#saveMsg').textContent='';$('#dl').hidden=$('#dlp').hidden=false;
+  $('#saveMsg').textContent='';$('#dl').hidden=false;
   $('#osum').innerHTML=sttRows().map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');qty=1;$('#qv').textContent=qty;setTot();
   $('#ordform').hidden=false;$('#orddone').hidden=true;$('#dlg').showModal();
 };
@@ -653,7 +652,8 @@ const saveAs=async(b,name)=>{if(!b)return;if(!dls){const a=document.createElemen
   catch(err){$('#saveMsg').textContent=err&&err.code==='declined'?'保存をキャンセルしました':'ここでは保存できません。画像を右クリック（長押し）で保存してください'}};
 const base=()=>(scenes[sel]?.name||'photo-t').replace(/[\\/:*?"<>|]/g,'_');
 $('#dl').onclick=()=>saveAs(out.mock,base()+'_photot.png');
-$('#dlp').onclick=()=>saveAs(out.print,base()+'_print.png');
+/* 入稿用データ（背景透明）はお客さんに渡さない：保存ボタンと見本は置かない。古いテーマの画面に残っていても消す */
+document.querySelectorAll('#dlp,#prinfo,#outprint').forEach(e=>(e.id==='outprint'&&e.closest('.pr')||e).remove());
 $('#close').onclick=()=>$('#dlg').close();
 function showFace(f){$('#outimg').parentNode.hidden=f!=='front';$('#outbackf').hidden=f!=='back';document.querySelectorAll('#othumbs [data-of]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.of===f))}
 $('#othumbs').addEventListener('click',e=>{const b=e.target.closest('[data-of]');if(b)showFace(b.dataset.of)});
