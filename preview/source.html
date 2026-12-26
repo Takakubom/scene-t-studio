@@ -929,7 +929,8 @@ const setCM=()=>{if(!sizes().includes(P.tsize))P.tsize='M';CM=53/289};setCM();
 const LIMIT=492;
 /* 首元からの標準の距離は比率で変える：縦長ほど首元に近く（4:5は5.5cm、1:1は6cm、4:3は7cm、16:9は8cm、シネスコは9cm） */
 const NECK_BY={'239':9,'169':8,'43':7,'11':6,'45':5.5},neckStd=r=>NECK_BY[r||P.ratio]??8;
-const CR=2.24; /* copyright cap height in stage px (was 2.8, ×0.8) */
+const PT12=12*.035278; /* コピーライトの文字は実寸12pt（=12px、約4.23mm） */
+const CR=PT12/(53/289); /* copyright font size in stage px */
 /* film title logos (transparent PNGs); 'below' = centred under the scene, 'over' = laid on the scene's lower left */
 const LOGOS={};
 const logoImg=()=>{const w=work();if(!w)return null;let im=LOGOS[w.id];if(!im){im=LOGOS[w.id]=new Image();im.onload=()=>render();im.src=`brand/logos/${w.id}.png?v=1`}return im.complete&&im.naturalWidth?im:null};
@@ -948,7 +949,7 @@ const backSrc=()=>it().back.src[P.color]||it().back.src.white;
 const BACK_PRESET={neck:{w:9,y:3},center:{w:24,y:10}};
 const bslot=()=>{const b={...it().back,...((it().back.geo||{})[P.color]||{})};return {cx:b.cx,top:b.neck+P.backY/CM,w:P.backW/CM}};
 function makeBack(sc,IW){
-  IW=Math.round(IW);const cm=P.backW,cs=IW*.4/cm,C=credit();
+  IW=Math.round(IW);const cm=P.backW,cs=IW*PT12/cm,C=credit();
   const cv=document.createElement('canvas'),g=cv.getContext('2d');g.imageSmoothingQuality='high';
   if(P.back==='scene'){if(!sc)return null;const c=cropRect(sc),IH=Math.round(IW/ratio().r),capH=C?cs*2.1:0;cv.width=IW;cv.height=Math.round(IH+capH);
     g.drawImage(sc.cv,c.x,c.y,c.w,c.h,0,0,IW,IH);adjust(g,0,0,IW,IH);if(P.fin==='mono')tone(g,0,0,IW,IH);
