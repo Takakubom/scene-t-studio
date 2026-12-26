@@ -297,6 +297,7 @@ css+="""
 .intname input{flex:1;min-width:0;height:40px;border:0;background:none;color:#f0ede8;font-size:15px;text-align:right;outline:none}
 html.stt-int .pricebar b,html.stt-int .pricebar small,html.stt-int .otot,html.stt-int .policy,html.stt-int .ofoot>.note:not(#saveMsg),html.stt-int .sttnav,html.stt-int .sztab~.note{display:none!important}
 html.stt-int .sttmenu,html.stt-int .sttdrawer{display:none!important}   /* サンプル用はメニューも出さない */
+html.stt-int .shell .wiznav .pricebar>span{margin-bottom:0}   /* 値段が無いぶん下の余白をなくし、ボタンと上下中央をそろえる */
 html.stt-int .pricebar span{font-size:12px}html.stt-int .pricebar span::after{content:"・サンプル（無料）"}
 html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
 .intname span em{font-style:normal;font-size:10.5px;margin-left:6px;padding:2px 6px;border-radius:6px;background:rgba(255,138,128,.16);color:#ff9d94}
@@ -351,8 +352,8 @@ css+="""
   .shell .wiznav .btn{min-height:38px!important;font-size:13px!important}
   /* 下のバーの上下の余白を詰める */
   .shell .wiznav{padding-top:11px!important;margin-top:0!important;border-top:0!important;position:relative;z-index:0}
-  /* 区切り線から下は、白Tのときのプレビュー枠と同じ半透明の黒（画面の全幅・一番下まで） */
-  .shell .wiznav::after{content:"";position:absolute;z-index:-1;top:0;bottom:calc(-1*max(11px,env(safe-area-inset-bottom)));left:50%;width:100vw;margin-left:-50vw;background:rgba(0,0,0,.3);pointer-events:none}
+  /* 区切り線から下は黒背景（透けない黒。画面の全幅・一番下まで） */
+  .shell .wiznav::after{content:"";position:absolute;z-index:-1;top:0;bottom:calc(-1*max(11px,env(safe-area-inset-bottom)));left:50%;width:100vw;margin-left:-50vw;background:#000;pointer-events:none}
   .shell .wiznav::before{content:"";position:absolute;top:0;left:50%;width:100vw;height:1px;margin-left:-50vw;background:rgba(255,255,255,.2);pointer-events:none}   /* 値段の欄と上の操作パネルの間に、画面の全幅の区切り線 */
   .shell main{padding-bottom:max(11px,env(safe-area-inset-bottom))!important}
   .shell .pricebar span,.shell .pricebar small{font-size:11px!important}
