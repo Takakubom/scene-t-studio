@@ -706,8 +706,11 @@ const WQ={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:1.6},MQ={w:30,h:35,neck:7};
 const mPt=(u,v)=>{const a=(u-MQ.w/2)/WQ.R,y=WQ.neckY+(MQ.neck+v)*WQ.s-WQ.bow*(1-Math.cos(a))*WQ.s;return [WQ.cx+WQ.sk*(y-WQ.neckY)+WQ.R*Math.sin(a)*WQ.s,y]};
 /* what is shown in the preview box: from the forehead (the top of the head is cut) to the jeans below the hem, the model a touch right of centre */
 const WCROP={y:140,h:1140,cx:656};
-/* the cloth, read once from the white shot: how light each point of the shirt is against the shirt as a whole
-   (folds, creases, the weave) and which way it slopes; skin, hair and jeans next to the shirt are kept out of it */
+/* the cloth, read once from the white shot, at three scales (skin, hair and jeans next to the shirt are kept out):
+   sh  = the broad light and shade of the body and the big folds,
+   det = the creases and wrinkles themselves: each point against its own neighbourhood. A is how hard to press them
+         into the print: chosen per photo so the deepest creases darken the print by about an eighth (more reads as a filter, not as cloth),
+   dx,dy = which way the cloth slopes at wrinkle scale: the print is pulled along it, a px or two across a deep crease. */
 const FOLD={};
 async function foldMap(){
   const key=wearKey(),S=WEARS[key];if(FOLD[key])return FOLD[key];
@@ -722,15 +725,20 @@ async function foldMap(){
     for(let y=0;y<h;y++){const b=y*w;let v=0;for(let x=-r;x<=r;x++)v+=a[b+clamp(x,0,w-1)];for(let x=0;x<w;x++){t[b+x]=v*k;v+=a[b+Math.min(w-1,x+r+1)]-a[b+Math.max(0,x-r)]}}
     for(let x=0;x<w;x++){let v=0;for(let y=-r;y<=r;y++)v+=t[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){o[y*w+x]=v*k;v+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}
     return o};
-  const bl=blur(blur(LM,4),4),bm=blur(blur(M,4),4),mid=new Float32Array(n);
-  for(let i=0;i<n;i++)mid[i]=bm[i]>.05?bl[i]/bm[i]:ref;
-  const sh=new Float32Array(n).fill(1),dx=new Float32Array(n),dy=new Float32Array(n);let a=0,c=0;
+  /* the shirt's own average at a given scale (r, twice), ignoring what is not shirt */
+  const scale=r=>{const a=blur(blur(LM,r),r),m=blur(blur(M,r),r),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=m[i]>.05?a[i]/m[i]:ref;return [o,m]};
+  const [fine]=scale(1),[slope,inm]=scale(3),[broad]=scale(11);
+  const pct=(a,c,q)=>c?a.subarray(0,c).slice().sort()[Math.floor((c-1)*q)]:0;
+  const sh=new Float32Array(n).fill(1),det=new Float32Array(n).fill(1),dx=new Float32Array(n),dy=new Float32Array(n),tmp=new Float32Array(n),tm2=new Float32Array(n);let c=0;
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(M[i]<=0)continue;
-    sh[i]=clamp(L[i]/ref,.5,1.12);const e=clamp((bm[i]-.9)/.1,0,1);
-    dx[i]=(mid[i+1]-mid[i-1])*e;dy[i]=(mid[i+w]-mid[i-w])*e;if(e===1){a+=Math.abs(dx[i])+Math.abs(dy[i]);c+=2}}
-  const k=a?.8/(a/c):0; /* an ordinary slope moves the print under a pixel, a deep fold a few */
-  for(let i=0;i<n;i++){dx[i]=clamp(dx[i]*k,-4,4);dy[i]=clamp(dy[i]*k,-4,4)}
-  return FOLD[key]={X,Y,w,h,sh,dx,dy};
+    const e=clamp((inm[i]-.9)/.1,0,1);
+    sh[i]=clamp(broad[i]/ref,.5,1.15);det[i]=1+(clamp(fine[i]/broad[i],.5,1.3)-1)*e;
+    dx[i]=(slope[i+1]-slope[i-1])*e;dy[i]=(slope[i+w]-slope[i-w])*e;
+    if(e===1){tmp[c]=det[i];tm2[c]=Math.hypot(dx[i],dy[i]);c++}}
+  const lo=pct(tmp,c,.02),A=lo>0&&lo<1?clamp(Math.log(.88)/Math.log(lo),1.2,4.5):1.2;
+  const k=1.1/(pct(tm2,c,.97)||1); /* kept gentle: a strong slope moves the print about 1px, the deepest crease 2; flat cloth not at all */
+  for(let i=0;i<n;i++){dx[i]=clamp(dx[i]*k,-2,2);dy[i]=clamp(dy[i]*k,-2,2)}
+  return FOLD[key]={X,Y,w,h,sh,det,A,dx,dy};
 }
 async function modelImage(){
   const sc=scenes[sel],light=!!BODY[P.color].light;
@@ -745,13 +753,13 @@ async function modelImage(){
   /* 1. wrap it round the chest and make it part of the cloth, point by point: where on the print each point of the
         shirt looks (round the cylinder, then a little along the folds), the cloth's own light and shade on top
         (folds, creases, weave), and no pure black, the way ink sits in cotton */
-  const lay=document.createElement('canvas');lay.width=F.w;lay.height=F.h;const lg=lay.getContext('2d');
+  const lay=document.createElement('canvas');lay.width=F.w;lay.height=F.h;const lg=lay.getContext('2d',{willReadFrequently:true});
   const cs=[mPt(u0,v0),mPt(u0+wc,v0),mPt(u0,v0+hc),mPt(u0+wc,v0+hc),mPt(MQ.w/2,v0),mPt(MQ.w/2,v0+hc)];
   const x0=clamp(Math.floor(Math.min(...cs.map(q=>q[0]))-F.X-6),1,F.w-2),x1=clamp(Math.ceil(Math.max(...cs.map(q=>q[0]))-F.X+6),1,F.w-2),
         y0=clamp(Math.floor(Math.min(...cs.map(q=>q[1]))-F.Y-6),1,F.h-2),y1=clamp(Math.ceil(Math.max(...cs.map(q=>q[1]))-F.Y+6),1,F.h-2);
   if(x1>x0&&y1>y0){
     const bw=x1-x0,bh=y1-y0,o=new Uint8ClampedArray(bw*bh*4),Rs=WQ.R*WQ.s,kx=PW/wc,ky=PH/hc;
-    const G=light?.8:1.6,LIFT=light?9:14,K=1-LIFT/255; /* on light bodies the multiply below already shades once */
+    const LIFT=light?9:14,K=1-LIFT/255;
     const at=(x,y)=>x<0||y<0||x>=PW||y>=PH?-1:(y*PW+x)*4;
     for(let y=0;y<bh;y++){const Y=y+y0+F.Y-WQ.neckY,xc=WQ.cx+WQ.sk*Y;for(let x=0;x<bw;x++){
       const fi=(y+y0)*F.w+x+x0,t=(x+x0+F.X-xc)/Rs;if(t<=-.97||t>=.97)continue;
@@ -761,15 +769,23 @@ async function modelImage(){
       const tx=fx-xi,ty=fy-yi,p0=at(xi,yi),p1=at(xi+1,yi),p4=at(xi,yi+1),p3=at(xi+1,yi+1);
       const w0=p0<0?0:(1-tx)*(1-ty)*a[p0+3],w1=p1<0?0:tx*(1-ty)*a[p1+3],w2=p4<0?0:(1-tx)*ty*a[p4+3],w3=p3<0?0:tx*ty*a[p3+3],ws=w0+w1+w2+w3;
       if(ws<1)continue;
-      const f=Math.pow(F.sh[fi],G)/ws,q=(y*bw+x)*4;
-      for(let k=0;k<3;k++)o[q+k]=(LIFT*ws+((p0<0?0:a[p0+k]*w0)+(p1<0?0:a[p1+k]*w1)+(p4<0?0:a[p4+k]*w2)+(p3<0?0:a[p3+k]*w3))*K)*f;
+      const q=(y*bw+x)*4;
+      for(let k=0;k<3;k++)o[q+k]=LIFT+((p0<0?0:a[p0+k]*w0)+(p1<0?0:a[p1+k]*w1)+(p4<0?0:a[p4+k]*w2)+(p3<0?0:a[p3+k]*w3))*K/ws;
       o[q+3]=ws;
     }}
     lg.putImageData(new ImageData(o,bw,bh),x0,y0);
     /* 2. no sharper than the photo it sits in: mix in a softened copy (also takes the hard edge off the print) */
     const sf=document.createElement('canvas');sf.width=Math.ceil(F.w/2);sf.height=Math.ceil(F.h/2);const sg=sf.getContext('2d');
     sg.imageSmoothingQuality='high';sg.drawImage(lay,0,0,sf.width,sf.height);
-    lg.globalAlpha=.3;lg.imageSmoothingQuality='high';lg.drawImage(sf,0,0,F.w,F.h);lg.globalAlpha=1;
+    lg.globalAlpha=.25;lg.imageSmoothingQuality='high';lg.drawImage(sf,0,0,F.w,F.h);lg.globalAlpha=1;
+    /* 2b. then the cloth's light on top, at full sharpness, so every crease reads in the ink: the broad shade, and the
+           wrinkles pressed in harder than they show on the bare cloth (on light bodies the multiply further down
+           already lays the photo's own shade over the print once, so less is added here) */
+    const GS=light?.5:1.4,GD=light?Math.max(0,F.A-1):F.A,id=lg.getImageData(x0,y0,bw,bh),pd=id.data;
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const q=(y*bw+x)*4;if(!pd[q+3])continue;
+      const fi=(y+y0)*F.w+x+x0,f=Math.min(1.22,Math.pow(F.sh[fi],GS)*Math.pow(F.det[fi],GD));
+      pd[q]*=f;pd[q+1]*=f;pd[q+2]*=f}
+    lg.putImageData(id,x0,y0);
   }
   /* 3. only on the shirt: hair, arms and hands stay in front */
   lg.globalCompositeOperation='destination-in';lg.drawImage(mask,-F.X,-F.Y,c.width,c.height);
