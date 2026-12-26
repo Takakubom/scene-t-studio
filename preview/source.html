@@ -1631,9 +1631,9 @@ addScene(sample(),null,'サンプル',true);setBg();
  /* ---- endless masonry tile: columns of different widths, each wrapping exactly at TH ---- */
  /* the tile is larger than what the lens can show, so a card never meets its own copy on screen */
  const TH=2600,G=9,ASP=SH/SW,cols=[];let TW=0;
- /* 列はすべて同じ幅。1列は「大きいカード1枚」と「半分の大きさのカード2枚の横並び」を混ぜて積む（高さは半段単位） */
+ /* 列はすべて同じ幅で、同じ大きさのカードを縦に積む（半分サイズの2枚並びは使わない） */
  const U=16,HU=TH/U-G,BH=2*HU+G,CW=BH/ASP;
- {let i=0;while(TW<4200){const seq=[];let s=0;while(s<U){const big=s<U-1&&rnd()<.62;seq.push(big?2:1);s+=big?2:1}
+ {let i=0;while(TW<4200){const seq=new Array(U/2).fill(2);
    cols.push({n:seq.length,seq,w:CW,x:TW,off:rnd()*TH,sp:(i%2?1:-1)*(10+rnd()*22),y:0});TW+=CW+G;i++}}
  const cards=[];
  /* the column under the opening view shows リッチーとの1日 and もう一度ここで only, alternating */
@@ -1675,7 +1675,7 @@ addScene(sample(),null,'サンプル',true);setBg();
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)}
  const g2=gl?null:cv.getContext('2d');
  function size(){dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-   Rn=Math.hypot(W,H)/2;Rs=Rn*.9;z=clamp(W/1440*.8,.6,1.05);if(gl)gl.viewport(0,0,cv.width,cv.height)}
+   Rn=Math.hypot(W,H)/2;Rs=Rn*.9;z=clamp(W/1440*.96,.72,1.26);if(gl)gl.viewport(0,0,cv.width,cv.height)}
  size();addEventListener('resize',size);
  const G_=7;let verts=new Float32Array(0);
  function frame(){
