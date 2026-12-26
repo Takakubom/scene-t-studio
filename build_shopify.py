@@ -64,6 +64,7 @@ js_lang_fix=True
 # ---- JS: assets
 js='const STTA=p=>((window.STT&&STT.base)||"")+"stt-"+p.replace(/\\//g,"-");\n'+js
 js=re.sub(r"'(tees/[^'?]+)(\?v=\d+)?'",r"STTA('\1')",js)
+js=re.sub(r"'(model/[^'?]+)(\?v=\d+)?'",r"STTA('\1')",js)
 js=re.sub(r"'\.\./trailers/(\w+)\.mp4(\?v=\w+)?'",lambda m:"STTA('trailers/%s.mp4')"%m.group(1)+("+'%s'"%m.group(2) if m.group(2) else ""),js)
 js=one(js,'im.src=`brand/logos/${w.id}.png?v=1`','im.src=STTA(`brand/logos/${w.id}.png`)')
 js=one(js,'im.src=`picks/${w.id}-${i+1}.jpg?v=11`','im.src=STTA(`picks/${w.id}-${i+1}.jpg`)')

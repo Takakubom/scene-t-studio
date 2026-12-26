@@ -389,6 +389,12 @@ html[lang=en] .fv-lead{white-space:normal;font-size:12px;letter-spacing:0}
 }
 
 #imgbtn{display:none!important} /* 一旦非表示 */
+/* ---- 着用イメージ（WEAR）: FRONT / BACK と同じ切り替えで、モデル写真にプリントを重ねて見せる ---- */
+#wear{position:absolute;inset:0;width:100%;height:100%;z-index:4;cursor:zoom-in}
+.view.wear .stage>:not(#wear){visibility:hidden}
+.sidesw [hidden]{display:none}
+.wearnote{position:absolute;left:14px;bottom:14px;z-index:5;margin:0;max-width:calc(100% - 68px);padding:4px 9px;border-radius:8px;background:rgba(26,26,26,.72);color:#f2f0ec;font-size:10.5px;line-height:1.5}
+@media (max-width:900px){.wearnote{left:12px;bottom:12px;font-size:10px}}
 
 @media (min-width:901px){.sbrand{transform:scale(.9);transform-origin:top left}}
 @media (min-width:901px){.langsw{transform:scale(.85);transform-origin:top right}}
