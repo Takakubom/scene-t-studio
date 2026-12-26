@@ -199,7 +199,8 @@ js=one(js,'"税抜": "excl. tax"','"税抜": "excl. tax", "税込": "incl. tax",
 js=one(js,"$('#osum').innerHTML=orderRows().map(","$('#osum').innerHTML=sttRows().map(")
 js=one(js,"const orderRows=()=>",r"""/* 確認画面に出す行（お客様が見て分かる項目だけ） */
 const sttRows=()=>{const w=work(),sc=scenes[sel],r=[['作品',w?w.t:'—'],['アイテム',item()],['サイズ',P.tsize],['プリント',sizeTxt().replace('（縦に収まる最大）','')]];
-  if(P.logo!=='none')r.push(['作品ロゴ','オモテ（+'+yen(PRICE.logo)+'）']);else if(P.back!=='none')r.push(['作品ロゴ','ウラ（+'+yen(backFee())+'）']);return r};
+  const fee=v=>(window.STT&&STT.internal&&STT.internal.endpoint)?'':'（+'+v+'）';/* サンプル用ページでは追加料金を出さない */
+  if(P.logo!=='none')r.push(['作品ロゴ','オモテ'+fee(yen(PRICE.logo))]);else if(P.back!=='none')r.push(['作品ロゴ','ウラ'+fee(yen(backFee()))]);return r};
 const orderRows=()=>""")
 css+="""
 /* ---- order review = simple modal ---- */
