@@ -39,7 +39,6 @@ mk=one(mk,'<div class="pricebar"><span>合計</span><b id="pricev"></b><small>�
 mk=one(mk,'<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>','<div class="otot"><span>合計</span><b id="ototv"></b><small>税込</small></div>\n        <p class="shipnote" id="shipv2"></p>')
 mk=one(mk,'※全て税抜表示です','※価格はすべて税込です',2)
 mk=one(mk,'<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>','<p class="note" style="margin:8px 0 0;text-align:center">※価格はすべて税込です</p>\n        <p class="note policy">ご注文ごとにプリントする受注生産のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。</p>')
-mk=one(mk,'<button data-side="front">オモテ</button><button data-side="back">ウラ</button>','<button data-side="front">FRONT</button><button data-side="back">BACK</button>')
 mk+='''
 <nav class="sttnav" aria-label="カート">
   <a href="{{ routes.cart_url }}" title="カート" aria-label="カート"><svg class="cart" viewBox="-0.6 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h2.6l2.3 10.6h10.1l2.1-7.4H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="16.4" cy="19" r="1.4"/></svg><span class="cc" id="sttcc">{% if cart.item_count > 0 %}{{ cart.item_count }}{% endif %}</span></a>
@@ -303,19 +302,26 @@ html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
 .intname input::placeholder{color:#6f6c66}.intname input.err::placeholder{color:#ff8a80}
 """
 css+="""
+/* ---- オモテ／ウラの裏返しボタン（右下・1つだけ） ---- */
+.view .sidesw{top:auto!important;left:auto!important;right:14px!important;bottom:14px!important;transform:none!important;padding:0!important;gap:0!important;background:none!important;border-radius:0!important}
+.view #flipbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px 0 11px!important;border:0;border-radius:999px;background:rgba(20,20,20,.62);color:#f2f0ec;font:500 11.5px/1 "Noto Sans JP",sans-serif!important;letter-spacing:.04em!important;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s}
+.view #flipbtn svg{width:14px;height:14px;flex:none}
+@media (hover:hover){.view #flipbtn:hover{background:rgba(20,20,20,.8)}}
+.view:has(.sidesw:not([hidden])) .wearnote{max-width:calc(100% - 120px)!important}
 /* ---- スマホ：使いやすさの仕上げ（2026-12-26）。押す所は40px前後、文字は11px以上 ---- */
 @media (max-width:900px){
   /* プレビュー枠：上の段の左に「戻す・やり直す・最初から」、右に「イメージを見る」。注意書きは下 */
-  .shell .view .hbtns{top:6px!important;left:6px!important;gap:0!important}
-  .shell .view .hbtns button,.shell .view #tosample{width:40px!important;height:40px!important;min-width:40px!important}
-  .shell .view .hbtns svg{width:16px!important;height:16px!important}
-  .shell .view .imgbtn{top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;height:36px!important;min-height:36px!important;padding:0 14px!important;font-size:12px!important;width:auto!important;min-width:0!important}
+  .shell .view .hbtns{top:10px!important;left:10px!important;gap:6px!important}
+  .shell .view .hbtns button,.shell .view #tosample{width:30px!important;height:30px!important;min-width:30px!important;position:relative}
+  .shell .view .hbtns button::after{content:"";position:absolute;inset:-4px}   /* 見た目は小さく、押せる範囲は広く */
+  .shell .view .hbtns svg{width:14px!important;height:14px!important}
+  .shell .view .imgbtn{top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;height:30px!important;min-height:30px!important;padding:0 12px!important;font-size:11.5px!important;width:auto!important;min-width:0!important}
   .shell .view .wearnote{left:8px!important;right:auto!important;bottom:8px!important;max-width:calc(100% - 16px)!important;font-size:10.5px!important;line-height:1.35;letter-spacing:0!important}
-  .shell .view .sidesw{top:auto!important;bottom:8px!important;right:10px!important;left:auto!important;transform:none!important}
-  .shell .view .sidesw button{min-height:30px;padding:0 12px!important;font-size:11px!important}
-  .shell .view:has(.sidesw:not([hidden])) .wearnote{right:auto!important;max-width:calc(100% - 132px)!important}
-  /* 背の低いスマホは、プレビューを少し小さくして操作する所を広く */
-  @media (max-height:700px){.shell .stage{width:min(100%,32dvh)!important}}
+  .shell .view .sidesw{bottom:8px!important;right:8px!important}
+  .shell .view #flipbtn{height:30px!important;font-size:11.5px!important}
+  /* Tシャツの見本はできるだけ大きく（背の低いスマホでも幅いっぱい近くまで） */
+  .shell .stage{width:min(100%,50dvh)!important}
+  @media (max-height:700px){.shell .stage{width:min(100%,47dvh)!important}}
   /* 手順のタブ */
   .shell .stepnav button{min-height:42px!important;font-size:12px!important}
   /* 選ぶボタン・チップ */
@@ -328,7 +334,7 @@ css+="""
   .shell #capcolor{width:36px!important;height:36px!important}
   /* 下のバー（合計・戻る・次へ） */
   .shell .wiznav{padding-bottom:env(safe-area-inset-bottom)}
-  .shell .wiznav .btn{min-height:44px!important;font-size:13.5px!important}
+  .shell .wiznav .btn{min-height:40px!important;font-size:13px!important}
   .shell .pricebar span,.shell .pricebar small{font-size:11px!important}
   /* 左上のメニュー・右上のカート：見た目はそのまま、押せる範囲を広げる */
   .sttmenu::after,.sttnav a::after{content:"";position:absolute;inset:-7px}

@@ -332,12 +332,12 @@ function render(){
   applyLock();
   setCM();
   /* FRONT/BACK only matters when something is printed on the back (the title logo on the back); otherwise show the front and hide the switch */
-  if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none';
+  if(P.back==='none'&&VIEW==='back')VIEW='front';$('#sidesw').hidden=P.back==='none'||VIEW==='wear';
   {const w=VIEW==='wear',n=$('#wearnote'),ib=$('#imgbtn');if(ib){ib.textContent=w?'デザインを見る':'イメージを見る';ib.setAttribute('aria-pressed',w)}document.querySelector('.view').classList.toggle('wear',w);$('#wear').hidden=!w;n.hidden=false;n.textContent=matchMedia('(max-width:900px)').matches?'※あくまでイメージです。'+(w&&P.item==='sweat'&&wearKey()!=='sweat'?'着用イメージはロンTで表示しています。':''):(w?wearNote():'※あくまでイメージです。実際の仕上がりとは異なる場合があります。')}
   document.querySelector('.view').classList.toggle('onblack',dark());
   const B=BODY[P.color];
   {const src=VIEW==='back'?backSrc():bodySrc();if($('#base').getAttribute('src')!==src)$('#base').src=src}
-  document.querySelectorAll('#sidesw [data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===VIEW));
+  {const fb=$('#flipbtn');if(fb){const to=VIEW==='back'?'オモテ':'ウラ';fb.querySelector('span').textContent=to;fb.setAttribute('aria-label',to+'を見る')}}
   $('#base').alt=item();
   $('#items').innerHTML=Object.entries(ITEMS).map(([k,v])=>`<button class="opt optrow" data-it="${k}" ${pressed(k===P.item)}>${TEEICON[k]}${v.name}${itFee(k)?`<span class="ptag">+${yen(itFee(k))}</span>`:''}</button>`).join('');
   $('#stage').classList.toggle('light',!!B.light);
@@ -410,7 +410,10 @@ on('#logocols','data-lc',v=>{P.logoCol=v;render()});
 $('#logocolor').addEventListener('input',e=>{P.logoHex=e.target.value.toLowerCase();P.logoCol='custom';render()});
 $('#logohex').addEventListener('input',e=>{let v=e.target.value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){P.logoHex=v.toLowerCase();P.logoCol='custom';render()}});
 on('#backposs','data-bp',v=>{P.backPos=v;P.backW=BACK_PRESET[v].w;P.backY=BACK_PRESET[v].y;VIEW='back';render()});
-on('#sidesw','data-side',v=>{VIEW=v;render()});
+/* オモテ／ウラ：ボタン1つで裏返す（ウラにプリントがあるときだけ出る。ウラのロゴを選ぶと自動でウラを表示） */
+$('#flipbtn').onclick=()=>{VIEW=VIEW==='back'?'front':'back';render()};
+/* 画面幅がスマホ／PCで切り替わったら注意書きの長さも合わせる */
+try{matchMedia('(max-width:900px)').addEventListener('change',()=>render())}catch(_){}
 $('#capc').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b){P.capColor=b.dataset.cc;render()}});
 
 $('#capcolor').addEventListener('input',e=>{P.capColor=e.target.value.toLowerCase();render()});
