@@ -1838,10 +1838,10 @@ addScene(sample(),null,'サンプル',true);setBg();
     PCはポスターで、スマホは横スワイプで切り替え。「この作品でつくる」で、見えているデザインのままスタジオへ。FVのカードから入った人には出さない。
     モデルの切り抜きは look/作品.webp（tools は使わず Claude が作成。デザインは LKS の d と同じ設定） */
  const LKS=[
-  {id:'curfew',m:'look/curfew.webp',p:'look/poster-curfew.jpg',l:'brand/logos/curfew.png',s:'picks/curfew-5.jpg',t:37.5,vx:'47%',x:'60%',i:2,d:{ratio:'45',neck:5.5,kb:25,fe:45,logo:'over'}},
-  {id:'stilldark',m:'look/stilldark.webp',p:'look/poster-stilldark.jpg',l:'brand/logos/stilldark.png',s:'picks/stilldark-6.jpg',x:'20%',i:0,d:{ratio:'11',neck:6,kb:15,fe:45,logo:'below',logoPos:'below'}},
-  {id:'sandwitch',m:'look/sandwitch.webp',p:'look/poster-sandwitch.jpg',l:'brand/logos/sandwitch.png',s:'picks/sandwitch-1.jpg',x:'57%',i:0,d:{ratio:'45',neck:5.5,kb:35,fe:45,logo:'over'}},
-  {id:'strange',m:'look/strange.webp',p:'look/poster-strange.jpg',l:'brand/logos/strange.png',s:'picks/strange-1.jpg',x:'50%',i:0,whole:1,d:{neck:5.5,logo:'below',logoPos:'below',logoW:32}}];
+  {id:'curfew',m:'look/curfew-2.webp',p:'look/poster-curfew.jpg',l:'brand/logos/curfew.png',s:'picks/curfew-5.jpg',t:37.5,vx:'47%',x:'60%',i:2,d:{ratio:'45',neck:5.5,kb:25,fe:45,logo:'over'}},
+  {id:'stilldark',m:'look/stilldark-2.webp',p:'look/poster-stilldark.jpg',l:'brand/logos/stilldark.png',s:'picks/stilldark-6.jpg',x:'20%',i:0,d:{ratio:'11',neck:6,kb:15,fe:45,logo:'below',logoPos:'below'}},
+  {id:'sandwitch',m:'look/sandwitch-2.webp',p:'look/poster-sandwitch.jpg',l:'brand/logos/sandwitch.png',s:'picks/sandwitch-1.jpg',x:'57%',i:0,d:{ratio:'45',neck:5.5,kb:35,fe:45,logo:'over'}},
+  {id:'strange',m:'look/strange-2.webp',p:'look/poster-strange.jpg',l:'brand/logos/strange.png',s:'picks/strange-1.jpg',x:'50%',i:0,whole:1,d:{neck:5.5,logo:'below',logoPos:'below',logoW:32}}];
  let lk=null,lki=0,lkt=0;const lkmq=matchMedia('(max-width:900px)');
  const lkw=i=>WORKS.find(w=>w.id===LKS[i].id);
  function buildLook(){if(lk)return;lk=document.createElement('section');lk.className='lkb';lk.id='lkb';lk.hidden=true;lk.setAttribute('aria-label','作品をえらぶ');
