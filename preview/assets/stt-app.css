@@ -722,6 +722,8 @@ html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
 .view #flipbtn svg{width:14px;height:14px;flex:none}
 @media (hover:hover){.view #flipbtn:hover{background:rgba(20,20,20,.8)}}
 .view:has(.sidesw:not([hidden])) .wearnote{max-width:calc(100% - 120px)!important}
+/* ---- もっと調整する（トーン・質感）の項目名も白に（ほかのスライダーとそろえる） ---- */
+.adj .row,.shell .pane .adj .row{color:var(--ink)!important}
 /* ---- 「※あくまでイメージです。」は箱に入れず文字だけ ---- */
 .view .wearnote{background:none!important;padding:0!important;border-radius:0!important;color:rgba(255,255,255,.72)!important;text-shadow:0 1px 3px rgba(0,0,0,.45);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .view.wear .wearnote{color:rgba(20,20,20,.55)!important;text-shadow:none}
