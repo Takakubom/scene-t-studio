@@ -1032,10 +1032,16 @@ addScene(sample(),null,'サンプル',true);setBg();
  let drag=null,moved=0,last=performance.now(),raf=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
    if(!drag){vel.x*=.94;vel.y*=.94;cam.x+=vel.x*dt;cam.y+=vel.y*dt}
-   if(!still)for(const c of cols)c.y+=c.sp*dt*boost;   /* every column scrolls on its own, alternating up and down */
+   if(spin){const p=Math.min(1,(now-spin.t0)/SPIN_MS),e=Math.pow(p,2.4);cam.x=spin.x0+spin.dist*e;vel={x:0,y:0};
+     if(!spin.went&&p>=SPIN_GO){spin.went=1;spin.fn()}if(p>=1)spin=null}
+   if(!still)for(const c of cols)c.y+=c.sp*dt*boost*(spin?1+14*Math.min(1,(now-spin.t0)/SPIN_MS):1);   /* every column scrolls on its own, alternating up and down */
    intro(now);frame();raf=fv.hidden?0:requestAnimationFrame(loop)};
+ /* 「はじめる」：背景の壁が一気に横へ回ってから、そのままスタジオへ（回りきる前に薄れていく） */
+ const SPIN_MS=1200,SPIN_GO=.5;let spin=null;
+ const spinThen=fn=>{if(still||spin||fv.hidden){if(!spin)fn();return}drag=null;fv.classList.add('spin');spin={t0:performance.now(),x0:cam.x,dist:5*W/K(),fn,went:0};
+   if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
  const K=()=>z;
- stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointerdown',e=>{if(spin)return;drag={x:e.clientX,y:e.clientY,t:performance.now()};moved=0;stage.setPointerCapture(e.pointerId)});
  stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,t=performance.now(),dt=Math.max(1,t-drag.t)/1000;
    moved+=Math.abs(dx)+Math.abs(dy);cam.x-=dx/K();cam.y-=dy/K();vel={x:-dx/K()/dt,y:-dy/K()/dt};drag={x:e.clientX,y:e.clientY,t}});
  stage.addEventListener('pointerup',e=>{const was=drag;drag=null;if(!was||moved>6)return;
@@ -1056,8 +1062,8 @@ addScene(sample(),null,'サンプル',true);setBg();
    if(!cache[w.v]){const b=await (await fetch(w.v)).blob();cache[w.v]=URL.createObjectURL(b)}v.src=cache[w.v];
    await once(v,'loadeddata');v.currentTime=t;await once(v,'seeked');const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c}catch(e){return null}}
  function startWith(wid,i){if(P.work!==wid){P.work=wid;setBg()}P.mode='pick';loadPick(i);render();enter();go(1)}
- const resume=()=>{enter();const R=restoreToast();go(R&&R.step>0?R.step:0)};$('#fvgo').onclick=resume;$('#fvdown').onclick=resume;
-   const back=()=>{fv.hidden=false;scrollTo(0,0);document.body.classList.add('fvon');requestAnimationFrame(()=>fv.classList.remove('out'));if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
+ const resume=()=>spinThen(()=>{enter();const R=restoreToast();go(R&&R.step>0?R.step:0)});$('#fvgo').onclick=resume;$('#fvdown').onclick=resume;
+   const back=()=>{fv.hidden=false;fv.classList.remove('spin');scrollTo(0,0);document.body.classList.add('fvon');requestAnimationFrame(()=>fv.classList.remove('out'));if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
  addEventListener('popstate',()=>{if(fv.hidden||fv.classList.contains('out'))back()});
  /* ページを更新しても、スタジオにいたならトップ画面に戻さずスタジオのまま（前回のステップから） */
  if(history.state&&history.state.studio){window.sttIn=1;document.body.classList.remove('fvon');fv.classList.add('out');fv.hidden=true;if(raf){cancelAnimationFrame(raf);raf=0}let R=null;try{R=JSON.parse(localStorage.getItem('stt-scene'))}catch(_){}go(R&&R.step>0?R.step:0)}
