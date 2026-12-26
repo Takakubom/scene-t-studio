@@ -292,7 +292,7 @@ function sttShip(){const S=(window.STT&&STT.ship)||{days:7,cutoff:12};if(!(S.day
   const ymd=x=>x.toISOString().slice(0,10),md=x=>ymd(x).slice(5),off=x=>{const w=x.getUTCDay();return w===0||w===6||STT_HOL.has(ymd(x))||md(x)>='12-29'||md(x)<='01-03'};
   let n=S.days;while(n>0){d.setUTCDate(d.getUTCDate()+1);if(!off(d))n--}
   const en=document.documentElement.lang==='en',W='日月火水木金土'[d.getUTCDay()],M=d.getUTCMonth()+1,D=d.getUTCDate();
-  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷<span style="display:block">（土日祝・年末年始を除いて数えます）</span>`;
+  const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷`;
   ['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e&&e.innerHTML!==h)e.innerHTML=h})}
 const bodyKey=()=>it().name+'・'+BODY[P.color].name,logoKey=()=>P.logo!=='none'?'オモテ':P.back!=='none'?'ウラ':'なし',curVar=()=>STTV[bodyKey()+'|'+P.tsize+'|'+logoKey()];
 const vp=(b,l)=>{const v=STTV[b+'|M|'+l];return v?v.price:NaN};
