@@ -530,6 +530,14 @@ body.fvon .sttbg{display:none}
   html body .shell main{padding:0!important;gap:56px!important;grid-template-columns:minmax(0,1fr) 384px!important}
 }
 @media (max-width:900px){.sttbg{display:none}}
+/* スクロールバーは細い線だけ（溝の背景なし） */
+/* Chrome/Safari は ::-webkit-scrollbar で細く。scrollbar-width を指定するとそちらが無視されるので、Firefoxだけに指定 */
+.panes,.wdlg{scrollbar-width:auto!important}
+@supports not selector(::-webkit-scrollbar){.panes,.wdlg{scrollbar-width:thin!important;scrollbar-color:rgba(255,255,255,.22) transparent}}
+.panes::-webkit-scrollbar,.wdlg::-webkit-scrollbar{width:3px}
+.panes::-webkit-scrollbar-track,.wdlg::-webkit-scrollbar-track{background:transparent}
+.panes::-webkit-scrollbar-thumb,.wdlg::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
+.panes::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.4)}
 /* 作品名はやや小さく（2026-12-24） */
 @media (max-width:900px){.wk b{font-size:14px}}
 /* アイテムと色のボタンを縦に大きく（2026-12-24） */
