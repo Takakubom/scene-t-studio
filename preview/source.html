@@ -1439,10 +1439,12 @@ $('#doneclose').onclick=()=>$('#dlg').close();
    (alpha), so hair, arms and hands stay in front of the print.
    One 半袖T shot serves every item (ロンT / スウェット show it with a note). */
 /* the same model, pose and framing in a 半袖T and in a ロンT (the ロンT shots are the 半袖T shot with the sleeves redrawn, so the
-   collar and chest sit in the same place and WQ below serves both). スウェット has no shot of its own yet and shows the ロンT. */
+   collar and chest sit in the same place and WQ below serves both). スウェット has a white shot (United Athle 5399-01, same model and
+   pose, with its own collar position in q); its black and faded black have no shot yet and show the ロンT with a note. */
 const WEARS={short:{white:'model/look35-white.jpg',black:'model/look35-black.jpg',fade:'model/look35-fade.jpg',fadew:'model/look35-fadew.jpg',mask:'model/look35-mask.png'},
-  long:{white:'model/look35-long-white.jpg',black:'model/look35-long-black.jpg',fade:'model/look35-long-fade.jpg',fadew:'model/look35-long-fadew.jpg',mask:'model/look35-long-mask.png'}};
-const wearKey=()=>P.item==='short'?'short':'long',wearSet=()=>WEARS[wearKey()];
+  long:{white:'model/look35-long-white.jpg',black:'model/look35-long-black.jpg',fade:'model/look35-long-fade.jpg',fadew:'model/look35-long-fadew.jpg',mask:'model/look35-long-mask.png'},
+  sweat:{white:'model/look35-sweat-white.jpg',mask:'model/look35-sweat-mask.png',q:{cx:675,neckY:531}}};
+const wearKey=()=>P.item==='short'?'short':P.item==='sweat'&&WEARS.sweat[P.color]?'sweat':'long',wearSet=()=>WEARS[wearKey()];
 /* where the shirt is in the shot, so that cm mean the same as on the real garment. The model wears an S:
    cx = centre line of the chest (sk: it leans a little toward the hem, with her hips), neckY = bottom edge of the
    collar rib (the same point the flat view measures 首元 from),
@@ -1451,7 +1453,7 @@ const wearKey=()=>P.item==='short'?'short':'long',wearSet=()=>WEARS[wearKey()];
        the neck opening is 237px across (11.3) → 11.3, good to about ±5%,
    R = how round the chest is (cm): the print wraps on a cylinder of that radius, so its sides narrow as they do on a body,
    bow = how much a level line dips in the middle, seen from a camera a little above the chest (cm). */
-const WQ={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:1.6},MQ={w:30,h:35,neck:7};
+const WQ0={cx:670,sk:-.025,neckY:536,s:11.3,R:26,bow:1.6},WQ={...WQ0},MQ={w:30,h:35,neck:7};
 const mPt=(u,v)=>{const a=(u-MQ.w/2)/WQ.R,y=WQ.neckY+(MQ.neck+v)*WQ.s-WQ.bow*(1-Math.cos(a))*WQ.s;return [WQ.cx+WQ.sk*(y-WQ.neckY)+WQ.R*Math.sin(a)*WQ.s,y]};
 /* what is shown in the preview box: from the forehead (the top of the head is cut) to the jeans below the hem, the model a touch right of centre */
 const WCROP={y:140,h:1140,cx:656};
@@ -1491,7 +1493,8 @@ async function foldMap(){
 }
 async function modelImage(){
   const sc=scenes[sel],light=!!BODY[P.color].light;
-  const S=wearSet(),[base,mask,F]=await Promise.all([load(S[P.color]||S[light?'white':'black']),load(S.mask),foldMap()]);
+  const S=wearSet();Object.assign(WQ,WQ0,S.q||{});
+  const [base,mask,F]=await Promise.all([load(S[P.color]||S[light?'white':'black']),load(S.mask),foldMap()]);
   const c=document.createElement('canvas');c.width=base.naturalWidth;c.height=base.naturalHeight;const g=c.getContext('2d');
   g.drawImage(base,0,0);
   if(!sc)return c;
@@ -1541,7 +1544,7 @@ async function modelImage(){
   g.globalAlpha=P.op/100;if(light)g.globalCompositeOperation='multiply';g.drawImage(lay,F.X,F.Y);
   g.globalCompositeOperation='source-over';g.globalAlpha=1;return c;
 }
-function wearNote(){return '※あくまでイメージです。実際の仕上がりとは異なる場合があります。'+(P.item==='sweat'?'着用イメージはロンTで表示しています。':'')}
+function wearNote(){return '※あくまでイメージです。実際の仕上がりとは異なる場合があります。'+(P.item==='sweat'&&wearKey()!=='sweat'?'着用イメージはロンTで表示しています。':'')}
 /* redraw the wearing view a moment after the last change (sliders fire many times a second) */
 function wearSoon(){clearTimeout(wearSoon.t);wearSoon.t=setTimeout(drawWear,60)}
 async function drawWear(){
