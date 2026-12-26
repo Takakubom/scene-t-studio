@@ -230,7 +230,7 @@ js+=r'''
 '''
 open(f'{OUT}/stt-app.css','w').write(css)
 js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
-js=one(js,"$('#zdlg').showModal();","$('#zdlg').style.background=mockBg();$('#zdlg').showModal();")
+# （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
 open(f'{OUT}/stt-app.js','w').write(js)
 section=r'''{%- comment -%}
   Scene T Studio（映画のワンシーンでTシャツを作る特設ページ）

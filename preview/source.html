@@ -545,8 +545,15 @@ html,body{overscroll-behavior-x:none}
 .panes::-webkit-scrollbar-track,.wdlg::-webkit-scrollbar-track{background:transparent}
 .panes::-webkit-scrollbar-thumb,.wdlg::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
 .panes::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.4)}
-/* Tシャツの枠は角丸なし（お試し 2026-12-26） */
+/* Tシャツの枠と外側の大きな箱は角丸なし（2026-12-26） */
 .shell .view,.shell .stage{border-radius:0!important}
+@media (min-width:901px){.shell{border-radius:0!important}}
+/* その場で拡大（虫眼鏡） */
+.szoom{position:absolute;inset:0;z-index:4;overflow:hidden;cursor:zoom-out;touch-action:none;opacity:0;transition:opacity .18s}
+.szoom.on{opacity:1}
+.szoom img{width:100%;height:100%;display:block;transform:scale(1);transition:transform .25s cubic-bezier(.2,.7,.2,1);will-change:transform;pointer-events:none;user-select:none}
+.szoom.on img{transform:scale(2.5)}
+.zoombtn.on{background:#f0ede8;color:#111}
 /* 作品名はやや小さく（2026-12-24） */
 @media (max-width:900px){.wk b{font-size:14px}}
 /* アイテムと色のボタンを縦に大きく（2026-12-24） */
@@ -1308,8 +1315,28 @@ function setZoom(i,cx=.5,cy=.5){const w=$('#zwrap'),im=$('#zimg');
   zi=clamp(i,0,ZL.length-1);im.style.width=Math.floor(Math.min(w.clientWidth,w.clientHeight)*ZL[zi])+'px';$('#zlv').textContent=Math.round(ZL[zi]*100)+'%';
   $('#zout').disabled=zi===0;$('#zin').disabled=zi===ZL.length-1;
   w.scrollLeft=ox*w.scrollWidth-w.clientWidth*cx;w.scrollTop=oy*w.scrollHeight-w.clientHeight*cy}
-async function openZoom(){if(VIEW==='wear')return openWear();if($('#zdlg').open)return;await document.fonts.ready;const c=await mockCanvas(4);$('#zimg').src=c.toDataURL('image/jpeg',.92);
-  $('#zdlg').showModal();zi=0;setZoom(0)}
+/* 虫眼鏡：よくある商品画像の拡大と同じく、その場で約2.5倍に。マウスを動かすとその辺りが見える。
+   スマホは指でなぞって移動。クリック／タップ・虫眼鏡・Escで元に戻る。（以前の拡大ウィンドウ #zdlg は使わない） */
+let SZ=null;
+function closeSZ(){if(!SZ)return;const z=SZ;SZ=null;z.classList.remove('on');$('#zoombtn').classList.remove('on');$('#zoombtn').setAttribute('aria-label','拡大して見る');setTimeout(()=>z.remove(),200)}
+async function openZoom(){if(VIEW==='wear')return openWear();if(SZ)return closeSZ();
+  await document.fonts.ready;const c=await mockCanvas(4),st=$('#stage');
+  const z=document.createElement('div');z.className='szoom';z.innerHTML='<img alt="">';const img=z.firstChild;img.src=c.toDataURL('image/jpeg',.92);st.append(z);SZ=z;
+  $('#zoombtn').classList.add('on');$('#zoombtn').setAttribute('aria-label','拡大をやめる');
+  let ox=.5,oy=.42;const set=()=>{img.style.transformOrigin=(ox*100)+'% '+(oy*100)+'%'};set();requestAnimationFrame(()=>z.classList.add('on'));
+  const rel=e=>{const r=z.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  let d=null;
+  z.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,ox,oy,moved:false,touch:e.pointerType!=='mouse'};z.setPointerCapture(e.pointerId)});
+  z.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'&&!d){[ox,oy]=rel(e).map(v=>Math.min(1,Math.max(0,v)));set();return}
+    if(!d)return;const r=z.getBoundingClientRect(),dx=(e.clientX-d.x)/r.width,dy=(e.clientY-d.y)/r.height;
+    if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>6)d.moved=true;
+    if(d.touch){ox=Math.min(1,Math.max(0,d.ox-dx*1.6));oy=Math.min(1,Math.max(0,d.oy-dy*1.6));set()}
+    else{[ox,oy]=rel(e).map(v=>Math.min(1,Math.max(0,v)));set()}});
+  z.addEventListener('pointerup',()=>{const o=d;d=null;if(o&&!o.moved)closeSZ()});
+  z.addEventListener('pointercancel',()=>{d=null})}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&SZ)closeSZ()});
+{const w=document.querySelector('.wiz');if(w)w.addEventListener('pointerdown',()=>{if(SZ)closeSZ()})}
 $('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
 /* phones: "pull to expand" — hold the T-shirt box and pull down: the box grows with your finger
    (the shirt gets bigger), and if you pull far enough it opens the large view (same as the magnifier) */
