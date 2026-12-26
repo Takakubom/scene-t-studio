@@ -1007,25 +1007,40 @@ function cropRect(sc){
 /* もっと調整する: brightness, contrast and saturation, each −50…+50 (0 = untouched), applied to the cropped scene before the finish */
 /* 黒を抜く／白を抜く：明るさがしきい値より暗い（明るい）ところを透明にする（境目は少しぼかす）。
    ノイズ：フィルムの粒子。プリント幅を900マスに割った決まった模様なので、画面と入稿データで同じ粒になる */
-const CRKM={K:.8,KL:.5,p:null};
+/* ひび割れ加工の素材。
+   tees/cracks.png：ひびの模様（白い所がひび）。実寸で作ってある：横36cm×縦46cm（0.15mm/px）。プリントの実際の幅(cm)ぶんだけ中央から切り出して使うので、
+     プリントを大きくしても小さくしても、ひびの間隔と太さは実物で同じ。画面と入稿データでも同じ場所に入る
+   tees/cracks-wear.png：インクのうすれ（ゆるいムラ）。同じ36×46cm
+   K：ひびの抜け（黒系ボディ）、KL：白系ボディ（白い線が目立つので弱め）、M：うすれ、G：生地の目のかすれ */
+const CRKM={K:.95,KL:.45,M:.12,G:.2,cm:36,p:null};
 function crkLoad(){if(CRKM.p)return CRKM.p;
-  return CRKM.p=new Promise(res=>{const im=new Image();im.onerror=()=>{CRKM.p=null;res(false)};
-    im.onload=()=>{const lv=[];let c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);lv.push(c);
-      while(c.width>260){const n=document.createElement('canvas');n.width=Math.round(c.width/2);n.height=Math.round(c.height/2);const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);lv.push(n);c=n}
-      CRKM.lv=lv;CRKM.k='';res(true)};im.src='tees/crack.png?v=1'})}
+  const ld=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+  const inv=im=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='difference';g.drawImage(im,0,0);return c};
+  return CRKM.p=Promise.all([ld('tees/cracks.png?v=1'),ld('tees/cracks-wear.png?v=1')]).then(([a,b])=>{
+    const lv=[inv(a)];while(lv[lv.length-1].width>300)lv.push(crkHalf(lv[lv.length-1]));CRKM.lv=lv;CRKM.wear=inv(b);CRKM.k='';return true}).catch(()=>{CRKM.p=null;return false})}
+function crkHalf(c){const n=document.createElement('canvas');n.width=Math.max(1,Math.round(c.width/2));n.height=Math.max(1,Math.round(c.height/2));const g=n.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);return n}
+/* 生地の目のかすれ：決まった乱数の粒（1粒＝mm ミリ）。プリントの実寸で粒の数が決まるので、画面と入稿データで同じ粒になる。白＝そのまま、暗い所ほどインクがうすい */
+function crkGrain(gw,gh,seed){const c=document.createElement('canvas');c.width=gw;c.height=gh;const g=c.getContext('2d'),id=g.createImageData(gw,gh),d=id.data;let s=seed>>>0;
+  for(let i=0;i<d.length;i+=4){s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;const v=((t^(t>>>14))>>>0)/4294967296,k=255-clamp((v-.5)*1.6+.5,0,1)*255;d[i]=d[i+1]=d[i+2]=k;d[i+3]=255}
+  g.putImageData(id,0,0);return c}
 function finish(g,x,y,w,h){
   if(!(P.kb||P.kw||P.gr||P.fe||(P.cr&&CRKM.lv)))return;
   const im=g.getImageData(x,y,w,h),d=im.data,S=28,tb=P.kb*1.7,tw=255-P.kw*1.7,amp=P.gr*.35,cell=Math.max(w/900,1e-6);
   /* フチをなじませる：四辺から内側へ、短い辺の最大35%の幅でなめらかに透明にする（四隅は丸く抜ける） */
   const F=P.fe/100*Math.min(w,h)*.35,ss=v=>v>=1?1:v<=0?0:v*v*(3-2*v);
-  /* ひび割れ加工（古着のプリントの縦ひび）。オン／オフだけ。
-     模様は写真から作ったマスク（tees/crack.png：白い所がひび、横1600×縦2397）。マスクの横幅をプリントの横幅に合わせ、縦は中央を使うので、
-     画面と入稿データで同じ場所に同じひびが入る。ひびの所はインクが抜けて、ボディの色が見える */
-  const CRK=P.cr&&CRKM.lv?(()=>{const k=w+'x'+h;
-    if(CRKM.k!==k){const L=CRKM.lv.find(c=>c.width<=w*2)||CRKM.lv[CRKM.lv.length-1],t=document.createElement('canvas');t.width=w;t.height=h;
-      const tg=t.getContext('2d',{willReadFrequently:true});tg.imageSmoothingQuality='high';
-      const sh=Math.min(L.height,h/w*L.width);tg.drawImage(L,0,(L.height-sh)/2,L.width,sh,0,0,w,h);CRKM.md=tg.getImageData(0,0,w,h).data;CRKM.k=k}
-    const md=CRKM.md,K=(BODY[P.color].light?CRKM.KL:CRKM.K)/255; /* 白系のボディは白い線が目立つので弱め */return (px,py)=>1-md[(py*w+px)*4]*K})():null;
+  /* ひび割れ加工（古着のプリント）。オン／オフだけ。ひび・うすれ・かすれを1枚に重ねて（白＝そのまま）、その明るさをインクの濃さに掛ける。
+     ひびの所はインクが抜けて、ボディの色が見える */
+  const CRK=P.cr&&CRKM.lv?(()=>{const light=!!BODY[P.color].light,cmw=clamp(slot().w*CM,5,CRKM.cm),k=[w,h,cmw.toFixed(2),light].join();
+    if(CRKM.k!==k){const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});tg.imageSmoothingQuality='high';
+      tg.fillStyle='#fff';tg.fillRect(0,0,w,h);tg.globalCompositeOperation='multiply';
+      const f=cmw/CRKM.cm,win=c=>{const sw=c.width*f,sh=Math.min(c.height,sw*h/w);return [(c.width-sw)/2,(c.height-sh)/2,sw,sh]};
+      let L=CRKM.lv[0];for(const c of CRKM.lv)if(c.width*f>=w)L=c;
+      tg.globalAlpha=light?CRKM.KL:CRKM.K;tg.drawImage(L,...win(L),0,0,w,h);
+      tg.globalAlpha=CRKM.M;tg.drawImage(CRKM.wear,...win(CRKM.wear),0,0,w,h);
+      for(const [mm,wt,sd] of [[.45,.6,7],[1.4,.4,19]]){const gw=Math.max(2,Math.round(cmw*10/mm));let c=crkGrain(gw,Math.max(2,Math.round(gw*h/w)),sd);while(c.width>w*2)c=crkHalf(c);
+        tg.globalAlpha=CRKM.G*wt;tg.drawImage(c,0,0,c.width,c.height,0,0,w,h)}
+      CRKM.md=tg.getImageData(0,0,w,h).data;CRKM.k=k}
+    const md=CRKM.md;return (px,py)=>md[(py*w+px)*4]/255})():null;
   for(let yy=0,i=0;yy<h;yy++){const cy=Math.floor(yy/cell),fy=F?ss(Math.min(yy+.5,h-yy-.5)/F):1;
     for(let xx=0;xx<w;xx++,i+=4){const r=d[i],gg=d[i+1],b=d[i+2],l=r*.299+gg*.587+b*.114;
       if(amp){let s=(Math.floor(xx/cell)*374761393+cy*668265263)|0;s=Math.imul(s^(s>>>13),1274126177);s^=s>>>16;
