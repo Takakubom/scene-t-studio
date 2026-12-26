@@ -546,16 +546,22 @@ html,body{overscroll-behavior-x:none}
 .panes::-webkit-scrollbar-track,.wdlg::-webkit-scrollbar-track{background:transparent}
 .panes::-webkit-scrollbar-thumb,.wdlg::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:3px}
 .panes::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.4)}
-/* 拡大表示（プレビュー風） */
-.ql{position:fixed;inset:0;z-index:200;background:rgba(12,12,12,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .2s}
+/* 拡大表示（アップル風）：白い全画面、左右で切り替え */
+.ql{position:fixed;inset:0;z-index:200;background:#f5f5f7;color:#1d1d1f;opacity:0;transition:opacity .25s;overflow:hidden}
 .ql.on{opacity:1}
-.qlstage{position:absolute;inset:56px 40px 48px;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:zoom-in}
-.ql.zoomed .qlstage{cursor:grab}.ql.zoomed .qlstage:active{cursor:grabbing}
-.qlstage img{max-width:100%;max-height:100%;display:block;border-radius:6px;user-select:none;-webkit-user-drag:none;transform-origin:center center;will-change:transform}
-.qlx{position:absolute;top:14px;right:16px;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
-.qlx:hover{background:rgba(255,255,255,.22)}.qlx svg{width:15px;height:15px}
-.qlhint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:12px;color:rgba(255,255,255,.55);pointer-events:none}
-@media (max-width:900px){.qlstage{inset:56px 0 44px}.qlstage img{border-radius:0}.qlhint{font-size:11px}}
+.qltrack{position:absolute;inset:0;display:flex;touch-action:pan-y}
+.qlslide{flex:0 0 100%;margin:0;display:grid;place-items:center;padding:72px 96px 96px;box-sizing:border-box}
+.qlslide img{max-width:100%;max-height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.qlslide.wear img{border-radius:18px}
+.qlx{position:absolute;top:18px;right:20px;z-index:2;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.08);color:#1d1d1f;display:grid;place-items:center;cursor:pointer}
+.qlx:hover{background:rgba(0,0,0,.14)}.qlx svg{width:13px;height:13px}
+.qlnav{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.06);color:#1d1d1f;display:grid;place-items:center;cursor:pointer}
+.qlnav:hover{background:rgba(0,0,0,.12)}.qlnav svg{width:16px;height:16px}.qlnav.prev{left:24px}.qlnav.next{right:24px}
+.qlfoot{position:absolute;left:0;right:0;bottom:28px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qlcap{font-size:13px;color:#6e6e73}
+.qldots{display:flex;gap:10px}.qldots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.22);cursor:pointer}
+.qldots button[aria-current=true]{background:#1d1d1f}
+@media (max-width:900px){.qlslide{padding:64px 0 88px}.qlnav{display:none}.qlx{top:12px;right:12px}}
 /* その場で拡大（虫眼鏡・旧） */
 .szoom{position:absolute;inset:0;z-index:4;overflow:hidden;cursor:zoom-out;touch-action:none;opacity:0;transition:opacity .18s}
 .szoom.on{opacity:1}
@@ -1321,7 +1327,7 @@ const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);
 const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 let out={},dls=null;
 if(window.claude&&claude.use)claude.use('downloads').then(n=>{dls=n}).catch(()=>{});
-const mockBg=()=>dark()?'#d6d4d0':'#2b2927';
+const mockBg=()=>window.__mbg||(dark()?'#d6d4d0':'#2b2927');
 async function mockBack(k){
   const sc=scenes[sel],c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
   g.fillStyle=mockBg();g.fillRect(0,0,W*k,H*k);g.drawImage(await load(backSrc()),0,0,W*k,H*k);
@@ -1342,34 +1348,35 @@ function setZoom(i,cx=.5,cy=.5){const w=$('#zwrap'),im=$('#zimg');
   zi=clamp(i,0,ZL.length-1);im.style.width=Math.floor(Math.min(w.clientWidth,w.clientHeight)*ZL[zi])+'px';$('#zlv').textContent=Math.round(ZL[zi]*100)+'%';
   $('#zout').disabled=zi===0;$('#zin').disabled=zi===ZL.length-1;
   w.scrollLeft=ox*w.scrollWidth-w.clientWidth*cx;w.scrollTop=oy*w.scrollHeight-w.clientHeight*cy}
-/* 虫眼鏡：Macの「プレビュー」のように、画面いっぱいの暗い背景にTシャツを大きく表示。
-   ピンチ（トラックパッド・2本指）やスクロールで拡大、ドラッグで移動、ダブルクリックで2倍⇔全体。×・背景クリック・Escで閉じる */
+/* 虫眼鏡：アップルの商品ページのように、白い全画面に大きく表示。オモテ・ウラ・着用イメージを左右で切り替え
+   （矢印・下の点・スワイプ・キーボードの←→）。×・Escで閉じる */
 let QL=null;
-function closeQL(){if(!QL)return;const q=QL;QL=null;q.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>q.remove(),220)}
-async function openZoom(){if(VIEW==='wear')return openWear();if(QL)return;
-  await document.fonts.ready;const c=await mockCanvas(4);
+function closeQL(){if(!QL)return;const q=QL;QL=null;q.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>q.remove(),260)}
+async function openZoom(){if(QL)return;await document.fonts.ready;
+  const BG='#f5f5f7';window.__mbg=BG;let front,back;try{front=await mockCanvas(4);back=await mockBack(4)}finally{window.__mbg=null}
+  const slides=[{k:'オモテ',src:front.toDataURL('image/jpeg',.92)},{k:'ウラ',src:back.toDataURL('image/jpeg',.92)}];
+  try{const m=await modelImage();slides.push({k:'着用イメージ',src:m.toDataURL('image/jpeg',.92),wear:true})}catch(e){}
   const q=document.createElement('div');q.className='ql';q.setAttribute('role','dialog');q.setAttribute('aria-label','拡大表示');
-  q.innerHTML='<div class="qlstage"><img alt="プレビュー"></div><button class="qlx" aria-label="閉じる"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button><div class="qlhint">ピンチ・スクロールで拡大／ダブルクリックで2倍</div>';
+  q.innerHTML=`<button class="qlx" aria-label="閉じる"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
+   <div class="qltrack">${slides.map(s=>`<figure class="qlslide${s.wear?' wear':''}"><img alt="${s.k}" src="${s.src}"></figure>`).join('')}</div>
+   <button class="qlnav prev" aria-label="前へ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <button class="qlnav next" aria-label="次へ"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <div class="qlfoot"><span class="qlcap"></span><span class="qldots">${slides.map((s,i)=>`<button aria-label="${s.k}" data-i="${i}"></button>`).join('')}</span></div>`;
   document.body.append(q);QL=q;document.documentElement.style.overflow='hidden';
-  const st=q.querySelector('.qlstage'),img=st.firstChild;img.src=c.toDataURL('image/jpeg',.92);
-  let k=1,x=0,y=0;const apply=(anim)=>{img.style.transition=anim?'transform .25s cubic-bezier(.2,.7,.2,1)':'none';img.style.transform=`translate(${x}px,${y}px) scale(${k})`;q.classList.toggle('zoomed',k>1.01)};
-  const clampXY=()=>{const r=st.getBoundingClientRect(),w=img.offsetWidth*k,h=img.offsetHeight*k,mx=Math.max(0,(w-r.width)/2),my=Math.max(0,(h-r.height)/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y))};
-  const zoomAt=(nk,cx,cy,anim)=>{nk=Math.min(6,Math.max(1,nk));const r=st.getBoundingClientRect(),ox=cx-(r.left+r.width/2),oy=cy-(r.top+r.height/2);x=ox-(ox-x)*nk/k;y=oy-(oy-y)*nk/k;k=nk;if(k===1){x=y=0}clampXY();apply(anim)};
-  requestAnimationFrame(()=>q.classList.add('on'));apply(false);
-  st.addEventListener('wheel',e=>{e.preventDefault();zoomAt(k*Math.exp(-e.deltaY*(e.ctrlKey?.012:.0025)),e.clientX,e.clientY,false)},{passive:false});
-  st.addEventListener('dblclick',e=>{zoomAt(k>1.01?1:2.2,e.clientX,e.clientY,true)});
-  const P2=new Map();let pan=null,pin=null,tapT=0;
-  st.addEventListener('pointerdown',e=>{st.setPointerCapture(e.pointerId);P2.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(P2.size===2){const[a,b]=[...P2.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y),k};pan=null}else pan={x:e.clientX,y:e.clientY,x0:x,y0:y,moved:false,onImg:e.target===img}});
-  st.addEventListener('pointermove',e=>{if(!P2.has(e.pointerId))return;P2.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pin&&P2.size>=2){const[a,b]=[...P2.values()];zoomAt(pin.k*Math.hypot(a.x-b.x,a.y-b.y)/pin.d,(a.x+b.x)/2,(a.y+b.y)/2,false);return}
-    if(pan){const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(Math.abs(dx)+Math.abs(dy)>5)pan.moved=true;if(k>1.01){x=pan.x0+dx;y=pan.y0+dy;clampXY();apply(false)}}});
-  const up=e=>{P2.delete(e.pointerId);if(P2.size<2)pin=null;
-    if(pan&&!pan.moved){if(!pan.onImg&&k<=1.01)closeQL();else if(e.pointerType!=='mouse'){const n=Date.now();if(n-tapT<300){zoomAt(k>1.01?1:2.2,e.clientX,e.clientY,true);tapT=0}else tapT=n}}
-    if(P2.size===0)pan=null};
-  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
-  q.querySelector('.qlx').onclick=closeQL;q.querySelector('.qlx').focus()}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&QL)closeQL()});
+  const tr=q.querySelector('.qltrack'),n=slides.length;let i=VIEW==='back'?1:VIEW==='wear'?Math.min(2,n-1):0;
+  const show=(j,anim=true)=>{i=(j+n)%n;tr.style.transition=anim?'transform .45s cubic-bezier(.25,.8,.25,1)':'none';tr.style.transform=`translateX(${-i*100}%)`;
+    q.querySelectorAll('.qldots button').forEach((b,k)=>b.setAttribute('aria-current',k===i));q.querySelector('.qlcap').textContent=slides[i].k};
+  show(i,false);requestAnimationFrame(()=>q.classList.add('on'));
+  q.querySelector('.prev').onclick=()=>show(i-1);q.querySelector('.next').onclick=()=>show(i+1);
+  q.querySelectorAll('.qldots button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+  q.querySelector('.qlx').onclick=closeQL;
+  /* スワイプ（スマホ・トラックパッドの横スクロール） */
+  let sx=null,dx=0;tr.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;sx=e.clientX;dx=0;tr.style.transition='none'});
+  tr.addEventListener('pointermove',e=>{if(sx==null)return;dx=e.clientX-sx;tr.style.transform=`translateX(calc(${-i*100}% + ${dx}px))`});
+  const end=()=>{if(sx==null)return;sx=null;if(Math.abs(dx)>50)show(i+(dx<0?1:-1));else show(i)};tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end);
+  let wl=0;q.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<Math.abs(e.deltaY))return;e.preventDefault();const now=Date.now();if(now-wl<500)return;if(Math.abs(e.deltaX)>20){wl=now;show(i+(e.deltaX>0?1:-1))}},{passive:false});
+  q.querySelector('.qlx').focus()}
+addEventListener('keydown',e=>{if(!QL)return;if(e.key==='Escape')closeQL();else if(e.key==='ArrowRight')QL.querySelector('.next').click();else if(e.key==='ArrowLeft')QL.querySelector('.prev').click()});
 $('#zoombtn').onclick=openZoom;$('#base').addEventListener('click',openZoom);
 /* phones: "pull to expand" — hold the T-shirt box and pull down: the box grows with your finger
    (the shirt gets bigger), and if you pull far enough it opens the large view (same as the magnifier) */
