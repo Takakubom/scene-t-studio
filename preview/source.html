@@ -1421,22 +1421,33 @@ async function openZoom(){if(QL)return;await document.fonts.ready;
   q.querySelector('.qlx').focus()}
 addEventListener('keydown',e=>{if(!QL)return;if(e.key==='Escape')closeQL();else if(e.key==='ArrowRight')QL.querySelector('.next').click();else if(e.key==='ArrowLeft')QL.querySelector('.prev').click()});
 /* 拡大表示は使わない（ボタンも隠す）。openZoom は残しておく */
-/* phones: "pull to expand" — hold the T-shirt box and pull down: the box grows with your finger
-   (the shirt gets bigger), and if you pull far enough it opens the large view (same as the magnifier) */
+/* phones: "pull to expand" — hold the T-shirt box and pull down: the box grows with your finger and the shirt gets bigger.
+   Let go after pulling far enough and it STAYS big (the controls below get shorter and scroll). Pull up (or tap the little bar) to make it small again. (2026-12-26) */
 (()=>{const v=document.querySelector('.view'),st=$('#stage');if(!v||!st)return;
- const mq=matchMedia('(max-width:900px)');let s=null;
- const clear=()=>{v.style.height=v.style.transition=st.style.width=st.style.transition=''};
- const back=()=>{v.style.transition='height .32s cubic-bezier(.2,.7,.2,1)';st.style.transition='width .32s cubic-bezier(.2,.7,.2,1)';v.style.height=s.h0+'px';st.style.width=s.w0+'px';setTimeout(clear,340)};
+ const mq=matchMedia('(max-width:900px)');let s=null,big=false,base=null;
+ v.insertAdjacentHTML('beforeend','<button type="button" class="vgrip" id="vgrip" aria-label="プレビューを大きくする"><i></i></button>');const grip=$('#vgrip');
+ const ease='cubic-bezier(.2,.7,.2,1)';
+ const W=(el,val)=>val?el.style.setProperty('width',val,'important'):el.style.removeProperty('width');
+ const measure=()=>{const was=[v.style.height,st.style.width];v.style.height='';W(st,'');const pn=document.querySelector('.shell .panes'),b={h:v.offsetHeight,w:st.offsetWidth,p:pn?pn.offsetHeight:300};v.style.height=was[0];W(st,was[1]);return b};
+ const bigSize=()=>{const b=base||measure(),H=Math.round(b.h+Math.max(60,Math.min(innerHeight*.3,b.p-96)));return {h:H,w:Math.round(Math.min(b.w*1.6,H-16))}};   /* 下の操作パネルは最低96px残す */
+ const setSize=(h,w,anim)=>{v.style.transition=st.style.transition=anim?`height .34s ${ease}`:'none';if(anim)st.style.transition=`width .34s ${ease},margin .34s ${ease}`;v.style.height=h+'px';W(st,w+'px');const m=Math.min(0,(v.clientWidth-w)/2)+'px';st.style.marginLeft=st.style.marginRight=m};   /* 枠より広いときは左右に同じだけはみ出させて中央に */
+ const sync=()=>{v.classList.toggle('big',big);grip.setAttribute('aria-label',big?'プレビューを小さくする':'プレビューを大きくする')};
+ const expand=()=>{base=base||measure();const z=bigSize();big=true;sync();setSize(z.h,z.w,true)};
+ const collapse=()=>{const b=base||measure();big=false;sync();setSize(b.h,b.w,true);setTimeout(()=>{if(!big){v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight='';W(st,'');base=null}},360)};
+ grip.onclick=()=>{if(!mq.matches)return;big?collapse():expand()};
  v.addEventListener('touchstart',e=>{s=null;if(!mq.matches||e.touches.length!==1||e.target.closest('#print,button,.sidesw,.hbtns'))return;const t=e.touches[0];
-   s={x:t.clientX,y:t.clientY,on:false,d:0,h0:v.offsetHeight,w0:st.offsetWidth,maxW:v.clientWidth-16}},{passive:true});
+   if(!base)base=measure();s={x:t.clientX,y:t.clientY,on:false,d:0,h0:v.offsetHeight,w0:st.offsetWidth}},{passive:true});
  v.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
-  if(!s.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){s=null;return}if(dy>6&&dy>Math.abs(dx))s.on=true;else return}
-  e.preventDefault();s.d=Math.max(0,dy);
-  const g=s.d<160?s.d:160+(s.d-160)*.4;                 /* follows the finger, then gets heavier */
-  v.style.transition=st.style.transition='none';v.style.height=(s.h0+g)+'px';st.style.width=Math.min(s.maxW,s.w0+g)+'px'},{passive:false});
- v.addEventListener('touchend',async()=>{if(!s)return;const o=s;s=null;
-  if(o.on){s=o;back();s=null}});
- v.addEventListener('touchcancel',()=>{if(s&&s.on){back()}s=null});
+  if(!s.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){s=null;return}
+    if((!big&&dy>6&&dy>Math.abs(dx))||(big&&dy<-6&&-dy>Math.abs(dx)))s.on=true;else return}
+  e.preventDefault();s.d=dy;const z=bigSize(),b=base;
+  if(!big){const g=Math.max(0,dy),k=g<z.h-b.h?g:(z.h-b.h)+(g-(z.h-b.h))*.25;setSize(b.h+k,Math.min(z.w+20,b.w+k*(z.w-b.w)/(z.h-b.h)),false)}
+  else{const g=Math.max(0,-dy);setSize(Math.max(b.h,z.h-g),Math.max(b.w,z.w-g*(z.w-b.w)/(z.h-b.h)),false)}},{passive:false});
+ const end=()=>{if(!s)return;const o=s;s=null;if(!o.on)return;
+  if(!big){o.d>70?expand():collapse()}else{-o.d>60?collapse():expand()}};
+ v.addEventListener('touchend',end);v.addEventListener('touchcancel',end);
+ addEventListener('resize',()=>{base=null;if(big){base=measure();const z=bigSize();setSize(z.h,z.w,false)}});
+ mq.addEventListener&&mq.addEventListener('change',()=>{if(!mq.matches&&(big||v.style.height)){big=false;sync();v.style.height=v.style.transition=st.style.transition=st.style.marginLeft=st.style.marginRight='';W(st,'');base=null}});
 })();
 $('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);
 $('#zimg').addEventListener('dblclick',e=>{const w=$('#zwrap').getBoundingClientRect();setZoom(zi===0?2:0,(e.clientX-w.left)/w.width,(e.clientY-w.top)/w.height)});

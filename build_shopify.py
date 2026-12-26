@@ -310,6 +310,7 @@ css+="""
 .view:has(.sidesw:not([hidden])) .wearnote{max-width:calc(100% - 120px)!important}
 /* ---- もっと調整する（トーン・質感）の項目名も白に（ほかのスライダーとそろえる） ---- */
 .adj .row,.shell .pane .adj .row{color:var(--ink)!important}
+.vgrip{display:none}
 /* ---- 「※あくまでイメージです。」は箱に入れず文字だけ ---- */
 .view .wearnote{background:none!important;padding:0!important;border-radius:0!important;color:rgba(255,255,255,.72)!important;text-shadow:0 1px 3px rgba(0,0,0,.45);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .view.wear .wearnote{color:rgba(20,20,20,.55)!important;text-shadow:none}
@@ -373,6 +374,11 @@ css+="""
   .wdlg{width:calc(100vw - 28px)!important;max-height:calc(100dvh - 56px)!important;margin:auto!important;border-radius:20px!important}
   .wdlg .winfo{padding:18px 18px 18px!important}
   .wdlg .wvid{margin:14px 0!important}
+  /* プレビューを下に引っぱると大きくなって、そのまま大きいまま（上に引くか、下の小さなバーで戻る） */
+  .shell .view{overflow:hidden!important}
+  .shell .view .vgrip{display:block;position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:64px;height:22px;border:0;background:none;padding:0;z-index:6;cursor:pointer}
+  .shell .view .vgrip i{display:block;width:36px;height:4px;margin:9px auto;border-radius:2px;background:rgba(255,255,255,.38);transition:background .2s}
+  .shell .view.big .vgrip i{background:rgba(255,255,255,.6)}
   /* 作品ロゴの見本は低めに */
   .shell .logoprev{height:50px!important;margin-top:8px!important}
   .shell .logoprev canvas{max-height:64%!important;width:auto!important;max-width:80%!important}
