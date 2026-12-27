@@ -97,7 +97,7 @@ function sttShip(){const S=(window.STT&&STT.ship)||{days:7,cutoff:12};if(!(S.day
   const h=en?`<b>Ships by ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][M-1]} ${D}</b>Orders by ${S.cutoff}:00 (JST) ship in ${S.days} business days`:`<b>出荷予定 ${M}/${D}（${W}）</b>当日${S.cutoff}時までのご注文で${S.days}営業日後に出荷`;
   ['shipv','shipv2'].forEach(i=>{const e=document.getElementById(i);if(e&&e.innerHTML!==h)e.innerHTML=h})}''')
 # ---- JS: export also renders the back print, keeps blobs for the cart
-a="  out={mock:await blob(c),print:await blob(pp)};"
+a="  out={mock:await blob(c),print:await printFile(sc)};"
 js=one(js,a,a+"\n  if(P.back!=='none'){const mb=await mockBack(2);out.mockBack=await blob(mb);const bp=makeBack(sc,Math.round(P.backW/2.54*300));if(bp)out.backPrint=await blob(bp)}\n  out.guide=await blob(await guideCanvas('front',2));if(P.back!=='none')out.guideBack=await blob(await guideCanvas('back',2));")
 # ---- JS: placement guide for the work sheet (dashed print area + cm from collar / width / height)
 a="async function mockCanvas(k){"

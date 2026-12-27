@@ -1405,6 +1405,18 @@ $('#grab').onclick=()=>{if(!vid.videoWidth)return;vid.pause();const c=document.c
 const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
 const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 let out={},dls=null;
+/* 入稿データ（オモテ）：プリントの実寸（幅cm）で 300dpi。元の写真の画素数のままだとロゴやコピーライトの文字まで粗くなる（2026-12-27）
+   大きすぎて作れない・送れない（1ファイル20MBまで）ときだけ、解像度を順に下げる */
+async function printFile(sc){const cm=slot().w*CM;let b=null;
+  for(const dpi of [300,250,200,150]){const w=Math.round(clamp(cm/2.54*dpi,200,4000));if(dpi>150&&w*w/ratio().r*1.15>16.5e6)continue;
+    try{const p0=makePrint(sc,w),pp=document.createElement('canvas');pp.width=p0.width;pp.height=p0.height;const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0);p0.width=p0.height=0;
+      b=await blob(pp);pp.width=pp.height=0;if(b&&b.size<16e6)return await pngDpi(b,w/cm*2.54)}catch(e){}}
+  if(!b)throw new Error('print');return b}
+/* PNGに解像度（pHYs）を書き込む。画像ソフトで開いたとき、そのままプリントの実寸になる */
+async function pngDpi(b,dpi){try{const u=new Uint8Array(await b.arrayBuffer());if(u[12]!==73||u[13]!==72)return b;
+  const c=new Uint8Array(21),v=new DataView(c.buffer),m=Math.round(dpi/.0254);v.setUint32(0,9);c.set([112,72,89,115],4);v.setUint32(8,m);v.setUint32(12,m);c[16]=1;
+  let r=-1;for(let i=4;i<17;i++){r^=c[i];for(let k=0;k<8;k++)r=r>>>1^(r&1?0xEDB88320:0)}v.setUint32(17,(r^-1)>>>0);
+  return new Blob([u.subarray(0,33),c,u.subarray(33)],{type:'image/png'})}catch(e){return b}}
 if(window.claude&&claude.use)claude.use('downloads').then(n=>{dls=n}).catch(()=>{});
 const mockBg=()=>window.__mbg||(dark()?'#d6d4d0':'#2b2927');
 async function mockBack(k){
@@ -1496,9 +1508,7 @@ $('#zclose').onclick=()=>$('#zdlg').close();
 $('#export').onclick=async()=>{
   const sc=scenes[sel];if(!sc)return;await document.fonts.ready;if(P.cr&&!CRKM.lv)await crkLoad();
   const c=await mockCanvas(2);
-  const crop=cropRect(sc),IW=Math.round(clamp(crop.w,200,4000)),p0=makePrint(sc,IW),pp=document.createElement('canvas');
-  pp.width=p0.width;pp.height=p0.height;{const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0)}
-  out={mock:await blob(c),print:await blob(pp)};
+  out={mock:await blob(c),print:await printFile(sc)};
   $('#outimg').src=c.toDataURL('image/png');
   if(P.back!=='none'){$('#outback').src=(await mockBack(2)).toDataURL('image/png')}$('#othf').src=$('#outimg').src;$('#othb').src=$('#outback').src;$('#othumbs').hidden=P.back==='none';showFace('front');
   $('#saveMsg').textContent='';$('#dl').hidden=false;
