@@ -199,8 +199,21 @@ function crkHalf(c){const n=document.createElement('canvas');n.width=Math.max(1,
 function crkGrain(gw,gh,seed){const c=document.createElement('canvas');c.width=gw;c.height=gh;const g=c.getContext('2d'),id=g.createImageData(gw,gh),d=id.data;let s=seed>>>0;
   for(let i=0;i<d.length;i+=4){s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;const v=((t^(t>>>14))>>>0)/4294967296,k=255-clamp((v-.5)*1.6+.5,0,1)*255;d[i]=d[i+1]=d[i+2]=k;d[i+3]=255}
   g.putImageData(id,0,0);return c}
-function finish(g,x,y,w,h){
+/* 黒系ボディの入稿データには半透明を残さない（2026-12-27）。濃色のインクジェットは半透明の下にも白インクを敷くので、
+   「フチをなじませる」などで薄くした所が、生地の黒ではなく白っぽく浮く。入稿データを作るときだけ：
+   ・透明度は細かい点（刷る／刷らない）に置きかえる。点は 0.17mm（300dpi で 2px）。SMP-0003 の試し刷りで確認した大きさ
+   ・濃さは透かさず、色をボディの色に寄せて入れる（黒の上に重ねた見た目は同じ）
+   ・文字とロゴのふちは点にせず、半分を境にくっきり切る
+   画面の見た目と、白系ボディの入稿データは変えない。DOT.b は 64×64 のしきい値表（ブルーノイズ。模様が出ない並び） */
+const DOT={mm:.17,t:null,b:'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'};
+const dotT=()=>DOT.t||(DOT.t=Uint8Array.from(atob(DOT.b),c=>c.charCodeAt(0)));
+function inkOnly(g,w,h){
+  const im=g.getImageData(0,0,w,h),d=im.data,k=P.op/100,m=parseInt(BODY[P.color].body.slice(1),16),br=(m>>16)*(1-k),bg=(m>>8&255)*(1-k),bb=(m&255)*(1-k);
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<128)d[i+3]=0;else{d[i]=d[i]*k+br;d[i+1]=d[i+1]*k+bg;d[i+2]=d[i+2]*k+bb;d[i+3]=255}}
+  g.putImageData(im,0,0)}
+function finish(g,x,y,w,h,dot){
   if(!(P.kb||P.kw||P.gr||P.fe||(P.cr&&CRKM.lv)))return;
+  const T=dot?dotT():null;
   const im=g.getImageData(x,y,w,h),d=im.data,S=28,tb=P.kb*1.7,tw=255-P.kw*1.7,amp=P.gr*.35,cell=Math.max(w/900,1e-6);
   /* フチをなじませる：四辺から内側へ、短い辺の最大35%の幅でなめらかに透明にする（四隅は丸く抜ける） */
   const F=P.fe/100*Math.min(w,h)*.35,ss=v=>v>=1?1:v<=0?0:v*v*(3-2*v);
@@ -217,11 +230,11 @@ function finish(g,x,y,w,h){
         tg.globalAlpha=Math.min(1,CRKM.G*wt*sv);tg.drawImage(c,0,0,c.width,c.height,0,0,w,h)}
       CRKM.md=tg.getImageData(0,0,w,h).data;CRKM.k=k}
     const md=CRKM.md;return (px,py)=>md[(py*w+px)*4]/255})():null;
-  for(let yy=0,i=0;yy<h;yy++){const cy=Math.floor(yy/cell),fy=F?ss(Math.min(yy+.5,h-yy-.5)/F):1;
+  for(let yy=0,i=0;yy<h;yy++){const cy=Math.floor(yy/cell),fy=F?ss(Math.min(yy+.5,h-yy-.5)/F):1,ty=dot?(Math.floor(yy/dot)&63)<<6:0;
     for(let xx=0;xx<w;xx++,i+=4){const r=d[i],gg=d[i+1],b=d[i+2],l=r*.299+gg*.587+b*.114;
       if(amp){let s=(Math.floor(xx/cell)*374761393+cy*668265263)|0;s=Math.imul(s^(s>>>13),1274126177);s^=s>>>16;
         const n=(((s&1023)+((s>>>10)&1023))/1023-1)*amp;d[i]=r+n;d[i+1]=gg+n;d[i+2]=b+n}
-      let a=fy;if(F)a*=ss(Math.min(xx+.5,w-xx-.5)/F);if(CRK)a*=CRK(xx,yy);if(P.kb)a*=clamp((l-tb)/S,0,1);if(P.kw)a*=clamp((tw-l)/S,0,1);if(a<1)d[i+3]=d[i+3]*a}}
+      let a=fy;if(F)a*=ss(Math.min(xx+.5,w-xx-.5)/F);if(CRK)a*=CRK(xx,yy);if(P.kb)a*=clamp((l-tb)/S,0,1);if(P.kw)a*=clamp((tw-l)/S,0,1);if(a<1)d[i+3]=dot?(a*255>T[ty|(Math.floor(xx/dot)&63)]?255:0):d[i+3]*a}}
   g.putImageData(im,x,y);
 }
 function adjust(g,x,y,w,h){
@@ -237,7 +250,7 @@ function tone(g,x,y,w,h){
   for(let i=0;i<d.length;i+=4){const l=clamp(((d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255-.5)*1.12+.5,0,1)*255;d[i]=d[i+1]=d[i+2]=l}
   g.putImageData(im,x,y);
 }
-function makePrint(sc,IW){
+function makePrint(sc,IW,hard){
   IW=Math.round(IW);
   const c=cropRect(sc),IH=Math.round(IW/ratio().r),C=credit();
   const cs=CR*IW/slot().w,capH=C?cs*2.1:0,L=P.logo!=='none'?logoImg():null,out=L&&P.logo!=='over';
@@ -248,7 +261,7 @@ function makePrint(sc,IW){
   g.drawImage(sc.cv,c.x,c.y,c.w,c.h,0,oy,IW,IH);
   adjust(g,0,oy,IW,IH);
   if(P.fin==='mono')tone(g,0,oy,IW,IH);
-  finish(g,0,oy,IW,IH);
+  finish(g,0,oy,IW,IH,hard?Math.max(1,Math.round(DOT.mm*IW/(slot().w*CM*10))):0);
   if(C){g.fillStyle=ink();g.textBaseline='alphabetic';g.font=`500 ${cs}px ${CAPFONT}`;
     if('letterSpacing' in g)g.letterSpacing='0px';
     g.textAlign='right';g.fillText(C,IW,oy+IH+cs*1.55)}
@@ -258,6 +271,7 @@ function makePrint(sc,IW){
     const m=P.logo==='over'?IW*.045:0,lx=m+(IW-2*m-t.width)*P.logoX/100;
     const om=IW*.045,oyy=IH-om-t.height-(IH-2*om-t.height)*P.logoY/100;
     g.drawImage(t,lx,P.logo==='above'?0:P.logo==='below'?IH+capH+lgap:oy+Math.max(om,oyy))}
+  if(hard)inkOnly(g,cv.width,cv.height);
   return cv;
 }
 
@@ -560,14 +574,15 @@ const load=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);
 const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 let out={},dls=null;
 /* 入稿データ（オモテ）：プリントの実寸（幅cm）で 300dpi。元の写真の画素数のままだとロゴやコピーライトの文字まで粗くなる（2026-12-27）
-   大きすぎて作れない・送れない（1ファイル20MBまで）ときだけ、解像度を順に下げる */
+   大きすぎて作れない・送れない（1ファイル20MBまで）ときだけ、解像度を順に下げる
+   黒系ボディは半透明を残さない（makePrint の hard。濃さもその中で色に入れるので、ここでは透かさない） */
 /* おすすめシーンは、入稿データを作るときだけ高画質版（hd/・横4800px前後）に差し替える。読めないときは元の写真のまま。ストレンジと、映像から選んだシーンは対象外 */
 async function hdScene(sc){const m=/^(curfew|stilldark|sandwitch)-([0-5])$/.exec(sc.key||'');if(!m)return sc;
   try{const f=`hd/${m[1]}-${+m[2]+1}.jpg`,im=await Promise.race([load(typeof STTA==='function'?STTA(f):'../'+f),new Promise((_,n)=>setTimeout(()=>n(new Error('timeout')),15000))]);
     const k=im.naturalWidth/sc.cv.width,q=sc.rect;if(!(k>1))return sc;return {...sc,cv:im,rect:{x:q.x*k,y:q.y*k,w:q.w*k,h:q.h*k}}}catch(e){return sc}}
 async function printFile(sc){const cm=slot().w*CM;let b=null;sc=await hdScene(sc);
   for(const dpi of [300,250,200,150]){const w=Math.round(clamp(cm/2.54*dpi,200,4000));if(dpi>150&&w*w/ratio().r*1.15>16.5e6)continue;
-    try{const p0=makePrint(sc,w),pp=document.createElement('canvas');pp.width=p0.width;pp.height=p0.height;const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0);p0.width=p0.height=0;
+    try{const hard=dark(),p0=makePrint(sc,w,hard),pp=document.createElement('canvas');pp.width=p0.width;pp.height=p0.height;const q=pp.getContext('2d');q.globalAlpha=hard?1:P.op/100;q.drawImage(p0,0,0);p0.width=p0.height=0;
       b=await blob(pp);pp.width=pp.height=0;if(b&&b.size<16e6)return await pngDpi(b,w/cm*2.54)}catch(e){}}
   if(!b)throw new Error('print');return b}
 /* PNGに解像度（pHYs）を書き込む。画像ソフトで開いたとき、そのままプリントの実寸になる */
