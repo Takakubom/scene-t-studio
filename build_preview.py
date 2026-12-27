@@ -58,6 +58,8 @@ for w in set(works):
   need.add(f'brand/logos/{w}.png')
   for i in range(0,12): need.add(f'fvpics/{w}-{i}.jpg')
   for i in range(1,7): need.add(f'picks/{w}-{i}.jpg')
+  if w!='strange':
+    for i in range(1,7): need.add(f'hd/{w}-{i}.jpg')
 copied=0
 for p in sorted(need):
   for src in (f'{R}/preview/{p}',f'{R}/{p}'):

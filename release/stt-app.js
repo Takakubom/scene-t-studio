@@ -561,7 +561,11 @@ const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 let out={},dls=null;
 /* 入稿データ（オモテ）：プリントの実寸（幅cm）で 300dpi。元の写真の画素数のままだとロゴやコピーライトの文字まで粗くなる（2026-12-27）
    大きすぎて作れない・送れない（1ファイル20MBまで）ときだけ、解像度を順に下げる */
-async function printFile(sc){const cm=slot().w*CM;let b=null;
+/* おすすめシーンは、入稿データを作るときだけ高画質版（hd/・横4800px前後）に差し替える。読めないときは元の写真のまま。ストレンジと、映像から選んだシーンは対象外 */
+async function hdScene(sc){const m=/^(curfew|stilldark|sandwitch)-([0-5])$/.exec(sc.key||'');if(!m)return sc;
+  try{const f=`hd/${m[1]}-${+m[2]+1}.jpg`,im=await Promise.race([load(typeof STTA==='function'?STTA(f):'../'+f),new Promise((_,n)=>setTimeout(()=>n(new Error('timeout')),15000))]);
+    const k=im.naturalWidth/sc.cv.width,q=sc.rect;if(!(k>1))return sc;return {...sc,cv:im,rect:{x:q.x*k,y:q.y*k,w:q.w*k,h:q.h*k}}}catch(e){return sc}}
+async function printFile(sc){const cm=slot().w*CM;let b=null;sc=await hdScene(sc);
   for(const dpi of [300,250,200,150]){const w=Math.round(clamp(cm/2.54*dpi,200,4000));if(dpi>150&&w*w/ratio().r*1.15>16.5e6)continue;
     try{const p0=makePrint(sc,w),pp=document.createElement('canvas');pp.width=p0.width;pp.height=p0.height;const q=pp.getContext('2d');q.globalAlpha=P.op/100;q.drawImage(p0,0,0);p0.width=p0.height=0;
       b=await blob(pp);pp.width=pp.height=0;if(b&&b.size<16e6)return await pngDpi(b,w/cm*2.54)}catch(e){}}
