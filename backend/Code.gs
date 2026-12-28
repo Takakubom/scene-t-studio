@@ -353,12 +353,12 @@ function invoiceHtml_(order, cfg) {
     .filter(Boolean).map(esc_).join('<br>');
   const rows = items.map(x => '<tr><td>' + esc_(x.name) + (x.variant ? '<br>' + esc_(x.variant).replace(/\n/g, '<br>') : '') + '</td><td class="r">' + x.qty + '</td><td class="r">' + yen_(x.price) + '</td><td class="r">' + yen_(x.amount) + '</td></tr>').join('');
   // A4（余白を除いて幅 約650px・高さ 約1000px）に合わせた大きさ。表は大きさを引き継がないので td/th にも指定する
-  return '<html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=block"><style>' +
+  return '<html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=block"><style>' +
     '@page{size:A4;margin:0.5in}' +
     'body,h1,p,th,td{font-family:Inter,"Noto Sans JP",sans-serif}' + // 英数字は Inter、日本語は Noto Sans JP
     'body{color:#000;margin:0;padding:0 24px;font-size:13px}' +
     '.page{position:relative;min-height:985px;padding:20px 0 80px;box-sizing:border-box}' +
-    'h1{font-size:26px;letter-spacing:.3em;text-indent:.3em;text-align:center;margin:0 0 48px}' +
+    'h1{font-size:26px;font-weight:500;letter-spacing:.3em;text-indent:.3em;text-align:center;margin:0 0 48px}' +
     '.top{display:flex;justify-content:space-between;margin-bottom:36px}.to{font-size:18px;border-bottom:1px solid #000;padding-bottom:6px;margin:0 0 16px;min-width:280px}' +
     '.from{text-align:right;line-height:1.8}.meta{line-height:1.9;margin:0}' +
     'table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #000;padding:11px 12px;font-size:13px;line-height:1.6}th{font-weight:400}' +
