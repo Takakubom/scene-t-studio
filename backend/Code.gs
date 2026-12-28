@@ -356,7 +356,7 @@ function invoiceHtml_(order, cfg) {
   return '<html><head><meta charset="utf-8"><style>' +
     '@page{size:A4;margin:0.5in}' +
     'body{font-family:"Noto Sans JP",sans-serif;color:#000;margin:0;padding:0 24px;font-size:13px}' +
-    '.page{position:relative;min-height:910px;padding:20px 0 80px;box-sizing:border-box}' +
+    '.page{position:relative;min-height:985px;padding:20px 0 80px;box-sizing:border-box}' +
     'h1{font-size:26px;letter-spacing:.3em;text-indent:.3em;text-align:center;margin:0 0 48px}' +
     '.top{display:flex;justify-content:space-between;margin-bottom:36px}.to{font-size:18px;border-bottom:1px solid #000;padding-bottom:6px;margin:0 0 16px;min-width:280px}' +
     '.from{text-align:right;line-height:1.8}.meta{line-height:1.9;margin:0}' +
