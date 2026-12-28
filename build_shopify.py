@@ -156,6 +156,8 @@ sttCount();
    カート・決済は通らない。パスワードはシート側（Apps Script）で確かめる */
 if(window.STT&&STT.internal&&STT.internal.endpoint){(()=>{
   const EP=STT.internal.endpoint,html=document.documentElement;html.classList.add('stt-int');
+  /* 短いURLは転送されるので、再読み込みしてもスタジオの続きから始まるように覚えておく */
+  try{if((performance.getEntriesByType('navigation')[0]||{}).type==='reload'&&sessionStorage.getItem('stt-in')&&!history.state)history.replaceState({studio:1},'');addEventListener('pagehide',()=>{try{history.state&&history.state.studio?sessionStorage.setItem('stt-in','1'):sessionStorage.removeItem('stt-in')}catch(e){}})}catch(e){}
   const post=o=>fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
   let PW='';try{PW=sessionStorage.getItem('stt-int-pw')||''}catch(_){}
   const gate=document.createElement('div');gate.className='sttgate';gate.setAttribute('role','dialog');gate.setAttribute('aria-label','サンプル');
@@ -417,10 +419,10 @@ css+="""
 """
 open(f'{OUT}/stt-app.css','w').write(css)
 # 英語はサンプル用ページだけ（?lang=en で開くか、右上の JP / EN で切り替え）。お店のページは日本語のまま（2026-12-28）
-js=one(js,"LANG=localStorage.getItem('stlang')==='en'?'en':'ja'","LANG=window.STT&&STT.internal&&STT.internal.endpoint?((/^(en|ja)$/.exec(new URLSearchParams(location.search).get('lang')||'')||[])[0]||(localStorage.getItem('stlang-int')==='en'?'en':'ja')):'ja'")
-js=one(js,"localStorage.setItem('stlang',l)","localStorage.setItem(window.STT&&STT.internal&&STT.internal.endpoint?'stlang-int':'stlang',l)")
-# 英語用の短いURLから来たとき、アドレスの ?lang= を消す（言語はブラウザに残る）
-js=one(js,' set(LANG);\n})();'," set(LANG);try{if(window.STT&&STT.internal&&STT.internal.endpoint){const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}}catch(e){}\n})();")
+# サンプル用ページの言語はURLだけで決める（/scenetstudio/en＝英語、/scenetstudio/sample＝日本語）。アドレス欄も短いURLにそろえる
+js=one(js,"LANG=localStorage.getItem('stlang')==='en'?'en':'ja'","LANG=window.STT&&STT.internal&&STT.internal.endpoint&&(new URLSearchParams(location.search).get('lang')||(/^\\/scenetstudio\\/en\\/?$/.test(location.pathname)?'en':''))==='en'?'en':'ja'")
+js=one(js,'function set(l){LANG=l;',"addEventListener('popstate',()=>{if(window.STT&&STT.internal&&STT.internal.endpoint)set(LANG)});\n function set(l){LANG=l;")
+js=one(js,"localStorage.setItem('stlang',l)","if(window.STT&&STT.internal&&STT.internal.endpoint){const u=new URL(location.href),p=/^\\/(pages\\/scenetstudio-sample|scenetstudio\\/(en|sample))\\/?$/.test(u.pathname);if(p){u.pathname='/scenetstudio/'+(l==='en'?'en':'sample');u.searchParams.delete('lang')}else u.searchParams.set('lang',l);history.replaceState(history.state,'',u.pathname+u.search+u.hash)}else localStorage.setItem('stlang',l)")
 # （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
 js+="""
 /* スマホ：操作パネルの右端に細いスクロールの目印（どこまで続くか分かるように） */
