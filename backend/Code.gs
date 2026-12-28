@@ -270,7 +270,7 @@ function clickpostCsv() {
   at.forEach(i => m.getRange(i, 10).copyTo(m.getRange(i, CP_COL), { formatOnly: true }));
   const file = rootFolder_(book, cfg).createFile(blob);
   m.getRange(1, CP_COL).setValue('クリックポスト');
-  const url = 'https://drive.google.com/uc?export=download&id=' + file.getId();
+  const url = file.getUrl(); // 直接ダウンロードのリンクは、複数アカウントでログインしていると403になる
   at.forEach(i => m.getRange(i, CP_COL).setValue(link_(url, 'CSV ' + stamp.slice(0, 2) + '/' + stamp.slice(2, 4))));
   toast_(rows.length + '件のCSVを作りました。「クリックポスト」の列から開けます' + (bad.length ? '／入れなかったもの：' + bad.join('、') : ''));
 }
