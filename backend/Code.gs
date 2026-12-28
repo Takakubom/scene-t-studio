@@ -536,20 +536,22 @@ function applyDesign() {
 
   // 受注管理
   const m = book.getSheetByName(TAB.manage);
-  const mr = base(m, 12);
+  const mc = Math.min(m.getMaxColumns(), CP_COL); // 13列目は「クリックポスト」（あるときだけ残す）
+  const mr = base(m, mc);
   m.setHiddenGridlines(true);
   m.setRowHeights(2, mr - 1, 44);
-  [106, 106, 138, 53, 266, 106, 120, 80, 88, 80, 97, 190].forEach((w, i) => m.setColumnWidth(i + 1, w));
-  const al = ['left', 'center', 'left', 'center', 'left', 'center', 'center', 'center', 'center', 'center', 'center', 'left'];
+  [106, 106, 138, 53, 266, 106, 120, 80, 88, 80, 97, 190, 110].slice(0, mc).forEach((w, i) => m.setColumnWidth(i + 1, w));
+  const al = ['left', 'center', 'left', 'center', 'left', 'center', 'center', 'center', 'center', 'center', 'center', 'left', 'center'].slice(0, mc);
   al.forEach((a, i) => m.getRange(1, i + 1, mr, 1).setHorizontalAlignment(a));
   m.getRange(2, 1, mr - 1, 1).setFontWeight('bold');
   m.getRange(2, 5, mr - 1, 1).setWrap(true).setFontSize(9);
   m.getRange(2, 12, mr - 1, 1).setWrap(true).setFontSize(9).setFontColor(SUB);
   m.getRange(2, 8, mr - 1, 3).setFontColor('#1a73e8').setFontLine('none');
+  if (mc >= CP_COL) m.getRange(2, CP_COL, mr - 1, 1).setFontColor('#1a73e8').setFontLine('none');
   m.getRange(2, 2, mr - 1, 1).setNumberFormat('m/d H:mm');
   m.getRange(2, 6, mr - 1, 1).setNumberFormat('m/d(ddd)');
   m.getRange(2, 11, mr - 1, 1).setNumberFormat('m/d');
-  m.getRange(2, 1, mr - 1, 12).setBorder(false, false, true, false, false, true, LINE, solid);
+  m.getRange(2, 1, mr - 1, mc).setBorder(false, false, true, false, false, true, LINE, solid);
   // 工程のプルダウンは注文がある行だけ
   m.getRange(2, 7, mr - 1, 1).clearDataValidations();
   const last = m.getLastRow();
