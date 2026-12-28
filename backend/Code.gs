@@ -29,6 +29,7 @@ function onOpen() {
     .addItem('自動処理をオンにする（5分ごと）', 'installTrigger')
     .addSeparator()
     .addItem('選んだ行の納品書を作り直す', 'remakeInvoices')
+    .addItem('選んだ行のクリックポスト用CSVを作る', 'clickpostCsv')
     .addSeparator()
     .addItem('テスト用の注文を1件入れる', 'addTestOrder')
     .addItem('テスト注文で作業指示書を確認する（メールなし）', 'previewWorkSheet')
@@ -186,6 +187,90 @@ function remakeInvoices() {
     done.push(no);
   }
   toast_('納品書を作り直しました：' + (done.join('、') || 'なし') + (bad.length ? '／できなかったもの：' + bad.join('、') : ''));
+}
+
+/* ------------------------------------------------------------------ クリックポスト
+   受注管理で選んだ行のお届け先を、クリックポストの「まとめ申込」用CSVにする。
+   決まり（https://clickpost.jp/create_csv_manual_yahoo.pdf）：8列・Shift-JIS・1回40件まで、
+   氏名と住所の各行は全角20文字（半角40）まで、内容品は全角15文字まで。 */
+
+const CP_HEAD = ['お届け先郵便番号', 'お届け先氏名', 'お届け先敬称', 'お届け先住所1行目', 'お届け先住所2行目', 'お届け先住所3行目', 'お届け先住所4行目', '内容品'];
+const CP_COL = 13; // 受注管理の「クリックポスト」列
+// Shopify は都道府県をローマ字で送ってくるので漢字に直す
+const PREF_ = { 'Hokkaidō': '北海道', 'Aomori': '青森県', 'Iwate': '岩手県', 'Miyagi': '宮城県', 'Akita': '秋田県', 'Yamagata': '山形県', 'Fukushima': '福島県', 'Ibaraki': '茨城県', 'Tochigi': '栃木県', 'Gunma': '群馬県', 'Saitama': '埼玉県', 'Chiba': '千葉県', 'Tōkyō': '東京都', 'Kanagawa': '神奈川県', 'Niigata': '新潟県', 'Toyama': '富山県', 'Ishikawa': '石川県', 'Fukui': '福井県', 'Yamanashi': '山梨県', 'Nagano': '長野県', 'Gifu': '岐阜県', 'Shizuoka': '静岡県', 'Aichi': '愛知県', 'Mie': '三重県', 'Shiga': '滋賀県', 'Kyōto': '京都府', 'Ōsaka': '大阪府', 'Hyōgo': '兵庫県', 'Nara': '奈良県', 'Wakayama': '和歌山県', 'Tottori': '鳥取県', 'Shimane': '島根県', 'Okayama': '岡山県', 'Hiroshima': '広島県', 'Yamaguchi': '山口県', 'Tokushima': '徳島県', 'Kagawa': '香川県', 'Ehime': '愛媛県', 'Kōchi': '高知県', 'Fukuoka': '福岡県', 'Saga': '佐賀県', 'Nagasaki': '長崎県', 'Kumamoto': '熊本県', 'Ōita': '大分県', 'Miyazaki': '宮崎県', 'Kagoshima': '鹿児島県', 'Okinawa': '沖縄県' };
+
+/** 半角を1、全角を2として数えた長さ */
+function width_(s) { return Array.from(String(s)).reduce((n, c) => n + (/[\x20-\x7e\uff61-\uff9f]/.test(c) ? 1 : 2), 0); }
+
+/** 長さ max（半角換算）ごとに区切る。数字の途中では切らない */
+function chunk_(s, max) {
+  const out = []; let cur = '';
+  (String(s).match(/[0-9０-９A-Za-z\-－−ー]+|[\s\S]/gu) || []).forEach(t => {
+    if (width_(cur + t) > max && cur) { out.push(cur.trim()); cur = ''; }
+    if (width_(t) > max) Array.from(t).forEach(c => { if (width_(cur + c) > max) { out.push(cur); cur = ''; } cur += c; });
+    else cur += t;
+  });
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+/** 「Tōkyō架空区見本町1-2-3 建物名」→ クリックポストの住所1〜4行目 */
+function cpAddress_(addr) {
+  let a = String(addr || '').normalize('NFC').replace(/[\s\u3000]+/g, ' ').trim();
+  const k = Object.keys(PREF_).find(x => a.toLowerCase().indexOf(x.toLowerCase()) === 0);
+  if (k) a = PREF_[k] + a.slice(k.length).replace(new RegExp('^\\s*' + PREF_[k]), '').trim();
+  a = a.replace(/^(東京都|北海道|京都府|大阪府|.{2,3}県)\1/, '$1'); // 都道府県が二重に入っていることがある
+  const i = a.indexOf(' '), main = i < 0 ? a : a.slice(0, i), bldg = i < 0 ? '' : a.slice(i + 1);
+  let head = [main];
+  if (width_(main) > 40) {
+    const m = main.match(/^(東京都|北海道|(?:京都|大阪)府|.{2,3}県)?(.+?郡.+?[町村]|.+?市.+?区|.+?[市区町村])(.+)$/);
+    head = m && width_((m[1] || '') + m[2]) <= 40 ? [(m[1] || '') + m[2], ...chunk_(m[3], 40)] : chunk_(main, 40);
+  }
+  return head.concat(bldg ? chunk_(bldg, 40) : []);
+}
+
+function cpContents_(order) {
+  const kinds = order.lines.map(l => /^スウェット/.test(l.variant) ? 'スウェット' : /^ロンT/.test(l.variant) ? '長袖Tシャツ' : /^半袖T/.test(l.variant) ? 'Tシャツ' : '')
+    .filter((x, i, a) => x && a.indexOf(x) === i);
+  const t = '衣類（' + (kinds.length === 1 ? kinds[0] : 'Tシャツなど') + '）';
+  return width_(t) <= 30 ? t : '衣類';
+}
+
+/** 1注文 → CSVの1行と、直してほしい点 */
+function cpRow_(order) {
+  const zip = order.zip.normalize('NFKC').replace(/[^0-9]/g, ''), name = order.name.normalize('NFC').replace(/[\s\u3000]+/g, ' ').trim(), ad = cpAddress_(order.addr);
+  const bad = [];
+  if (zip.length !== 7) bad.push('郵便番号');
+  if (!name || width_(name) > 40) bad.push('氏名');
+  if (!ad.length || ad.length > 4 || !/^(東京都|北海道|(京都|大阪)府|.{2,3}県)/.test(ad[0] || '')) bad.push('住所');
+  return { row: [zip, name, '様', ad[0] || '', ad[1] || '', ad[2] || '', ad[3] || '', cpContents_(order)], bad: bad };
+}
+
+function clickpostCsv() {
+  const book = book_(), cfg = settings_(book), m = book.getSheetByName(TAB.manage), sh = book.getSheetByName(TAB.lines);
+  if (book.getActiveSheet().getName() !== TAB.manage) { toast_('受注管理のタブで、発送する注文の行を選んでください'); return; }
+  const r = m.getActiveRange(), from = Math.max(2, r.getRow()), to = Math.min(m.getLastRow(), r.getLastRow());
+  const last = sh.getLastRow(), all = last >= 2 ? sh.getRange(2, 1, last - 1, L.done).getValues() : [];
+  const rows = [], at = [], bad = [];
+  for (let i = from; i <= to; i++) {
+    const no = String(m.getRange(i, 1).getValue()).trim();
+    if (!no || String(m.getRange(i, 7).getValue()) === 'キャンセル') continue;
+    const g = all.filter(x => String(x[L.no - 1]).trim() === no).map(r0 => ({ v: r0.map(c => String(c).trim() === '-' || String(c).trim() === '(blank)' ? '' : c) }));
+    if (!g.length) { bad.push(no + '（明細がない）'); continue; }
+    const c = cpRow_(readOrder_(no, g));
+    if (c.bad.length) { bad.push(no + '（' + c.bad.join('・') + '）'); continue; }
+    rows.push(c.row); at.push(i);
+  }
+  if (!rows.length || rows.length > 40) { toast_(rows.length ? '一度に作れるのは40件までです' : 'CSVにできる注文がありません' + (bad.length ? '：' + bad.join('、') : '')); return; }
+  const csv = [CP_HEAD].concat(rows).map(x => x.map(v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(',')).join('\r\n') + '\r\n';
+  const stamp = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MMdd_HHmm');
+  const blob = Utilities.newBlob('', 'text/csv', 'クリックポスト_' + stamp + '.csv').setDataFromString(csv, 'windows-31j');
+  const file = rootFolder_(book, cfg).createFile(blob);
+  if (!m.getRange(1, CP_COL).getValue()) m.getRange(1, 12).copyTo(m.getRange(1, CP_COL), { formatOnly: true });
+  m.getRange(1, CP_COL).setValue('クリックポスト');
+  const url = 'https://drive.google.com/uc?export=download&id=' + file.getId();
+  at.forEach(i => m.getRange(i, CP_COL).setValue(link_(url, 'CSV ' + stamp.slice(0, 2) + '/' + stamp.slice(2, 4))));
+  toast_(rows.length + '件のCSVを作りました。「クリックポスト」の列から開けます' + (bad.length ? '／入れなかったもの：' + bad.join('、') : ''));
 }
 
 /* ------------------------------------------------------------------ キャンセル */
