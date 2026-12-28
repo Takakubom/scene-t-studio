@@ -419,6 +419,8 @@ open(f'{OUT}/stt-app.css','w').write(css)
 # 英語はサンプル用ページだけ（?lang=en で開くか、右上の JP / EN で切り替え）。お店のページは日本語のまま（2026-12-28）
 js=one(js,"LANG=localStorage.getItem('stlang')==='en'?'en':'ja'","LANG=window.STT&&STT.internal&&STT.internal.endpoint?((/^(en|ja)$/.exec(new URLSearchParams(location.search).get('lang')||'')||[])[0]||(localStorage.getItem('stlang-int')==='en'?'en':'ja')):'ja'")
 js=one(js,"localStorage.setItem('stlang',l)","localStorage.setItem(window.STT&&STT.internal&&STT.internal.endpoint?'stlang-int':'stlang',l)")
+# 英語用の短いURLから来たとき、アドレスの ?lang= を消す（言語はブラウザに残る）
+js=one(js,' set(LANG);\n})();'," set(LANG);try{if(window.STT&&STT.internal&&STT.internal.endpoint){const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}}catch(e){}\n})();")
 # （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
 js+="""
 /* スマホ：操作パネルの右端に細いスクロールの目印（どこまで続くか分かるように） */

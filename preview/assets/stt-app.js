@@ -1210,7 +1210,7 @@ document.fonts.ready.then(()=>draw());
  function set(l){LANG=l;try{localStorage.setItem(window.STT&&STT.internal&&STT.internal.endpoint?'stlang-int':'stlang',l)}catch(e){}document.documentElement.lang=l;sw.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
   document.documentElement.lang=l;if(l==='en')walk(document.body);else restore();try{window.fvRelabel&&window.fvRelabel()}catch(e){}try{if(typeof render==='function')render()}catch(e){}}
  sw.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)set(b.dataset.lang)});
- set(LANG);
+ set(LANG);try{if(window.STT&&STT.internal&&STT.internal.endpoint){const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}}catch(e){}
 })();
 
 /* ---- hamburger menu ---- */
