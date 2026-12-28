@@ -30,6 +30,7 @@ function onOpen() {
     .addSeparator()
     .addItem('選んだ行の納品書を作り直す', 'remakeInvoices')
     .addItem('選んだ行のクリックポスト用CSVを作る', 'clickpostCsv')
+    .addItem('選んだ行のボディ発注用CSVを作る（CAB）', 'cabCsv')
     .addSeparator()
     .addItem('テスト用の注文を1件入れる', 'addTestOrder')
     .addItem('テスト注文で作業指示書を確認する（メールなし）', 'previewWorkSheet')
@@ -273,6 +274,71 @@ function clickpostCsv() {
   const url = file.getUrl(); // 直接ダウンロードのリンクは、複数アカウントでログインしていると403になる
   at.forEach(i => m.getRange(i, CP_COL).setValue(link_(url, 'CSV ' + stamp.slice(0, 2) + '/' + stamp.slice(2, 4))));
   toast_(rows.length + '件のCSVを作りました。「クリックポスト」の列から開けます' + (bad.length ? '／入れなかったもの：' + bad.join('、') : ''));
+}
+
+/* ------------------------------------------------------------------ CAB（ボディの発注）
+   受注管理かサンプルで選んだ行のボディを、C.A.B. Web の「CSVアップロード注文」用CSVにする。
+   決まり（C.A.B. Web のCSVアップロード注文のページ）：品番,カラー番号,サイズ番号,数量。品番はハイフンなしの6桁、99行まで。
+   番号は 2026-12-28 に C.A.B. Web の読み込み画面で、下の全部の組み合わせを確認した。 */
+
+const CAB_HEAD = ['品番', 'カラーコード', 'サイズコード', '数量'];
+const CAB_COL = 14; // 受注管理の「CAB用CSV」列（サンプルのタブでは11列目）
+const CAB_BODY = {
+  '半袖T・ホワイト': ['530001', '0001'], '半袖T・ブラック': ['530001', '0002'],
+  '半袖T・フェードホワイト': ['423001', '0958'], '半袖T・フェードブラック': ['423001', '0959'],
+  'ロンT・ホワイト': ['451101', '0001'], 'ロンT・ブラック': ['451101', '0002'],
+  'ロンT・フェードホワイト': ['423101', '0958'], 'ロンT・フェードブラック': ['423101', '0959'],
+  'スウェット・ホワイト': ['539901', '0001'], 'スウェット・ブラック': ['539901', '0002'],
+  'スウェット・フェードブラック': ['526701', '0959']
+};
+const CAB_SIZE = { S: '2', M: '3', L: '4', XL: '5' };
+
+/** 「内容」の列（半袖T・ホワイト / M / ロゴ：オモテ ×1（作品名））→ [[品番, カラー, サイズ, 数量], …]。読めない行があれば null */
+function cabLines_(text) {
+  const out = [];
+  const ls = String(text || '').split('\n').map(x => x.trim()).filter(Boolean);
+  for (const x of ls) {
+    const a = x.match(/^(\S+?・\S+)\s*\/\s*([A-Z]+)(?=[\s/×])[^×]*×\s*(\d+)/);
+    const b = a && CAB_BODY[a[1]], z = a && CAB_SIZE[a[2]];
+    if (!b || !z || !Number(a[3]) || (b[0] === '526701' && a[2] === 'S')) return null;
+    out.push([b[0], b[1], z, Number(a[3])]);
+  }
+  return out.length ? out : null;
+}
+
+function cabCsv() {
+  const book = book_(), cfg = settings_(book), m = book.getActiveSheet(), tab = m.getName();
+  if (tab !== TAB.manage && tab !== INT_TAB) { toast_('受注管理かサンプルのタブで、ボディを発注する注文の行を選んでください'); return; }
+  const col = tab === TAB.manage ? CAB_COL : INT_HEAD.length + 1, from = tab === TAB.manage ? 10 : 8;
+  const list = m.getActiveRangeList(), at = [], bad = [], again = [], sum = {};
+  const picked = {};
+  (list ? list.getRanges() : [m.getActiveRange()]).forEach(r => { for (let i = Math.max(2, r.getRow()); i <= Math.min(m.getLastRow(), r.getLastRow()); i++) picked[i] = 1; });
+  Object.keys(picked).map(Number).sort((a, b) => a - b).forEach(i => {
+    const no = String(m.getRange(i, 1).getValue()).trim();
+    if (!no || String(m.getRange(i, 7).getValue()) === 'キャンセル') return;
+    const ls = cabLines_(m.getRange(i, 5).getValue());
+    if (!ls) { bad.push(no); return; }
+    if (m.getMaxColumns() >= col && String(m.getRange(i, col).getDisplayValue()).trim()) again.push(no);
+    ls.forEach(x => { const k = x.slice(0, 3).join(','); sum[k] = (sum[k] || 0) + x[3]; });
+    at.push(i);
+  });
+  const rows = Object.keys(sum).sort().map(k => k.split(',').concat(String(sum[k])));
+  if (!rows.length) { toast_('CSVにできる注文がありません' + (bad.length ? '：' + bad.join('、') : '')); return; }
+  const csv = [CAB_HEAD].concat(rows).map(x => x.join(',')).join('\r\n') + '\r\n';
+  const stamp = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MMdd_HHmm');
+  const blob = Utilities.newBlob('', 'text/csv', 'CAB発注_' + stamp + '.csv').setDataFromString(csv, 'windows-31j');
+  if (m.getMaxColumns() < col) m.insertColumnsAfter(m.getMaxColumns(), col - m.getMaxColumns());
+  m.setColumnWidth(col, 110);
+  m.getRange(1, from).copyTo(m.getRange(1, col), { formatOnly: true });
+  m.getRange(1, col).setValue('CAB用CSV');
+  const url = rootFolder_(book, cfg).createFile(blob).getUrl();
+  at.forEach(i => {
+    m.getRange(i, from).copyTo(m.getRange(i, col), { formatOnly: true });
+    m.getRange(i, col).setValue(link_(url, 'CSV ' + stamp.slice(0, 2) + '/' + stamp.slice(2, 4)));
+  });
+  const qty = rows.reduce((t, x) => t + Number(x[3]), 0);
+  toast_(at.length + '件・ボディ' + qty + '枚のCSVを作りました。「CAB用CSV」の列から開けます' +
+    (again.length ? '／前にも作った注文（二重発注に注意）：' + again.join('、') : '') + (bad.length ? '／入れなかったもの：' + bad.join('、') : ''));
 }
 
 /* ------------------------------------------------------------------ キャンセル */
@@ -536,18 +602,18 @@ function applyDesign() {
 
   // 受注管理
   const m = book.getSheetByName(TAB.manage);
-  const mc = Math.min(m.getMaxColumns(), CP_COL); // 13列目は「クリックポスト」（あるときだけ残す）
+  const mc = Math.min(m.getMaxColumns(), CAB_COL); // 13列目「クリックポスト」と14列目「CAB用CSV」（あるときだけ残す）
   const mr = base(m, mc);
   m.setHiddenGridlines(true);
   m.setRowHeights(2, mr - 1, 44);
-  [106, 106, 138, 53, 266, 106, 120, 80, 88, 80, 97, 190, 110].slice(0, mc).forEach((w, i) => m.setColumnWidth(i + 1, w));
-  const al = ['left', 'center', 'left', 'center', 'left', 'center', 'center', 'center', 'center', 'center', 'center', 'left', 'center'].slice(0, mc);
+  [106, 106, 138, 53, 266, 106, 120, 80, 88, 80, 97, 190, 110, 110].slice(0, mc).forEach((w, i) => m.setColumnWidth(i + 1, w));
+  const al = ['left', 'center', 'left', 'center', 'left', 'center', 'center', 'center', 'center', 'center', 'center', 'left', 'center', 'center'].slice(0, mc);
   al.forEach((a, i) => m.getRange(1, i + 1, mr, 1).setHorizontalAlignment(a));
   m.getRange(2, 1, mr - 1, 1).setFontWeight('bold');
   m.getRange(2, 5, mr - 1, 1).setWrap(true).setFontSize(9);
   m.getRange(2, 12, mr - 1, 1).setWrap(true).setFontSize(9).setFontColor(SUB);
   m.getRange(2, 8, mr - 1, 3).setFontColor('#1a73e8').setFontLine('none');
-  if (mc >= CP_COL) m.getRange(2, CP_COL, mr - 1, 1).setFontColor('#1a73e8').setFontLine('none');
+  if (mc >= CP_COL) m.getRange(2, CP_COL, mr - 1, mc - CP_COL + 1).setFontColor('#1a73e8').setFontLine('none');
   m.getRange(2, 2, mr - 1, 1).setNumberFormat('m/d H:mm');
   m.getRange(2, 6, mr - 1, 1).setNumberFormat('m/d(ddd)');
   m.getRange(2, 11, mr - 1, 1).setNumberFormat('m/d');
