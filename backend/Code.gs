@@ -345,13 +345,13 @@ function invoiceHtml_(order, cfg) {
     .filter(Boolean).map(esc_).join('<br>');
   const rows = items.map(x => '<tr><td>' + esc_(x.name) + '</td><td class="r">' + x.qty + '</td><td class="r">' + yen_(x.price) + '</td><td class="r">' + yen_(x.amount) + '</td></tr>').join('');
   return '<html><head><meta charset="utf-8"><style>' +
-    'body{font-family:"Noto Sans JP",sans-serif;color:#111;margin:0;padding:40px 46px;font-size:11px}' +
+    'body{font-family:"Noto Sans JP",sans-serif;color:#000;margin:0;padding:40px 46px;font-size:11px}' +
     'h1{font-size:22px;letter-spacing:.3em;text-align:center;margin:0 0 26px}' +
-    '.top{display:flex;justify-content:space-between;margin-bottom:20px}.to{font-size:15px;border-bottom:1px solid #111;padding-bottom:4px;min-width:260px}' +
+    '.top{display:flex;justify-content:space-between;margin-bottom:20px}.to{font-size:15px;border-bottom:1px solid #000;padding-bottom:4px;min-width:260px}' +
     '.from{text-align:right;line-height:1.7}.logo{text-align:center;margin-top:56px}.meta{line-height:1.8}' +
-    'table{border-collapse:collapse;width:100%;margin-top:14px}th{background:#f0eee9;font-weight:500}th,td{border:1px solid #ccc;padding:6px 8px}' +
+    'table{border-collapse:collapse;width:100%;margin-top:14px}th{font-weight:500}th,td{border:1px solid #000;padding:6px 8px}' +
     '.r{text-align:right;white-space:nowrap}.sum{width:46%;margin-left:auto}.sum th{text-align:left;width:50%}' +
-    '.total td,.total th{font-size:13px;font-weight:700}.foot{margin-top:26px;color:#555;line-height:1.7}' +
+    '.total td,.total th{font-size:13px;font-weight:700}.foot{margin-top:26px;line-height:1.7}' +
     '</style></head><body>' +
     '<h1>納品書</h1>' +
     '<div class="top"><div><p class="to">' + esc_(order.name) + ' 様</p>' +
