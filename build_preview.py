@@ -75,3 +75,13 @@ open(f'{R}/preview/cart/index.html','w',encoding='utf-8').write('''<!doctype htm
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111;color:#eee;font:15px/1.8 "Noto Sans JP",sans-serif;text-align:center}a{color:#fff;display:inline-block;margin-top:18px;padding:10px 22px;border:1px solid #666;border-radius:999px;text-decoration:none}</style></head>
 <body><div><p>ここはプレビューです。<br>本番（shop.samansa.com）では、このあとカートに移動して決済できます。</p><a href="../">スタジオに戻る</a></div></body></html>''')
 print('assets',copied,'variants',len(V))
+# 本番に出す候補だけのプレビュー（preview/next.html）。中身は release/stt-app.en.js / .en.css＝本番の版＋これから反映する分。作りかけの画面は入らない
+import os as _o,hashlib as _h
+_r='/home/claude/scene-t-studio/release/'
+if _o.path.exists(_r+'stt-app.en.js'):
+    t=open('/home/claude/scene-t-studio/preview/index.html',encoding='utf-8').read()
+    import re as _re
+    v=_h.md5(open(_r+'stt-app.en.js','rb').read()+open(_r+'stt-app.en.css','rb').read()).hexdigest()[:8]
+    t,a=_re.subn(r'assets/stt-app\.js(\?v=\w+)?','../release/stt-app.en.js?v='+v,t);t,b=_re.subn(r'assets/stt-app\.css(\?v=\w+)?','../release/stt-app.en.css?v='+v,t)
+    assert a>=1 and b>=1,(a,b)
+    open('/home/claude/scene-t-studio/preview/next.html','w',encoding='utf-8').write(t);print('next.html',a,b)
