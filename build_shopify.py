@@ -104,8 +104,8 @@ a="async function mockCanvas(k){"
 js=one(js,a,r"""async function guideCanvas(side,k){
   const back=side==='back',sc=scenes[sel],c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
   g.fillStyle='#ffffff';g.fillRect(0,0,W*k,H*k);
-  if(back){g.drawImage(await load(backSrc()),0,0,W*k,H*k);const t=bslot(),b0=makeBack(sc,t.w*k);if(b0){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(b0,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
-  else{g.drawImage(await load(bodySrc()),TOX*k,TOY*k,W*TS*k,H*TS*k);if(sc){const s=slot(),p0=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(p0,(TOX+(s.cx-s.w/2)*TS)*k,(TOY+s.top*TS)*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+  if(back){g.drawImage(await load(backSrc()),0,0,W*k,H*k);const t=bslot(),b0=makeBack(sc,t.w*k);if(b0){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.drawImage(b0,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+  else{g.drawImage(await load(bodySrc()),TOX*k,TOY*k,W*TS*k,H*TS*k);if(sc){const s=slot(),p0=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.drawImage(p0,(TOX+(s.cx-s.w/2)*TS)*k,(TOY+s.top*TS)*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
   let x,y,w,h,neckY,cx,wcm,ncm;
   if(back){const t=bslot(),b=makeBack(sc,t.w*k);if(!b)return c;w=b.width;h=b.height;x=(t.cx-t.w/2)*k;y=t.top*k;neckY=it().back.neck*k;cx=t.cx*k;wcm=P.backW;ncm=P.backY}
   else{if(!sc)return c;const s=slot(),p=makePrint(sc,s.w*TS*k);w=p.width;h=p.height;x=(TOX+(s.cx-s.w/2)*TS)*k;y=(TOY+s.top*TS)*k;neckY=(TOY+geo().neck*TS)*k;cx=(TOX+s.cx*TS)*k;wcm=Math.round(s.w*CM*2)/2;ncm=P.neck}

@@ -63,12 +63,12 @@ const WORKS=[
   {id:'strange',t:'ストレンジ',o:'Strange',c:'©ショートフィルム『ストレンジ』製作委員会　©つゆきゆるこ／リイド社',v:STTA('trailers/strange.mp4'),picks:[null,null,null,null,null,null],lock:true,pickOnly:true},
 ];
 const work=()=>WORKS.find(w=>w.id===P.work);
-const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:85,opv:5,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,cr:0,crv:2,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoX:50,logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
+const DEF={item:'short',iv:1,color:'white',slot:'L',ratio:'169',size:28,sv:2,neck:8,zoom:100,px:50,py:50,trim:true,fin:'color',op:90,opv:6,ccv:2,cv:2,rv:2,work:'curfew',mode:'pick',capColor:'',tsize:'M',br:0,ct:0,sat:0,kb:0,kw:0,gr:0,fe:0,cr:0,crv:2,logo:'none',logoCol:'orig',logoHex:'#1a1a1a',logoAl:'c',logoX:50,logoW:45,logoY:10,back:'none',backPos:'neck',logoPos:'over',lpv:1,backCr:true,backW:9,backY:3};
 /* the letterbox trim is no longer a choice: it is always on */
 let P={...DEF};
 try{const v=JSON.parse(localStorage.getItem('photot-studio'));if(v&&typeof v==='object'){for(const k in DEF)if(typeof v[k]===typeof DEF[k])P[k]=v[k];
   if(v.sv!==2){P.size=28;P.sv=2} /* default print width is now 28cm */
-  if(v.opv!==5){P.op=85;P.opv=5} /* default opacity is now 85% (range 70–100) */
+  if(v.opv!==6){if(v.opv!==5||P.op===85)P.op=90;P.opv=6} /* 写真の濃さの基本は90%（2026-12-28 高久保さん）。前の基本の85%のままの下書きは90%に。自分で変えた値はそのまま */
   P.op=Math.min(100,Math.max(70,P.op));
   if(v.crv!==2){P.cr=P.cr?70:0;P.crv=2} /* ひび割れ加工はオン／オフから強さ(0〜100)に。以前のオンは 70 */
   if(v.ccv!==2){P.capColor='';P.ccv=2} /* copyright colour no longer follows the work: back to the body default */
@@ -207,8 +207,8 @@ function crkGrain(gw,gh,seed){const c=document.createElement('canvas');c.width=g
    画面の見た目と、白系ボディの入稿データは変えない。DOT.b は 64×64 のしきい値表（ブルーノイズ。模様が出ない並び） */
 const DOT={mm:.17,t:null,b:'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'};
 const dotT=()=>DOT.t||(DOT.t=Uint8Array.from(atob(DOT.b),c=>c.charCodeAt(0)));
-function inkOnly(g,w,h){
-  const im=g.getImageData(0,0,w,h),d=im.data,k=P.op/100,m=parseInt(BODY[P.color].body.slice(1),16),br=(m>>16)*(1-k),bg=(m>>8&255)*(1-k),bb=(m&255)*(1-k);
+function inkOnly(g,w,h,k){
+  const im=g.getImageData(0,0,w,h),d=im.data,m=parseInt(BODY[P.color].body.slice(1),16),br=(m>>16)*(1-k),bg=(m>>8&255)*(1-k),bb=(m&255)*(1-k);
   for(let i=0;i<d.length;i+=4){if(d[i+3]<128)d[i+3]=0;else{d[i]=d[i]*k+br;d[i+1]=d[i+1]*k+bg;d[i+2]=d[i+2]*k+bb;d[i+3]=255}}
   g.putImageData(im,0,0)}
 function finish(g,x,y,w,h,dot){
@@ -262,6 +262,9 @@ function makePrint(sc,IW,hard){
   adjust(g,0,oy,IW,IH);
   if(P.fin==='mono')tone(g,0,oy,IW,IH);
   finish(g,0,oy,IW,IH,hard?Math.max(1,Math.round(DOT.mm*IW/(slot().w*CM*10))):0);
+  /* 濃さは写真だけにかける。作品ロゴとコピーライトはいつも100%（2026-12-28 高久保さん「ロゴは100%で」） */
+  if(hard)inkOnly(g,cv.width,cv.height,P.op/100);
+  else if(P.op<100){g.globalCompositeOperation='destination-in';g.fillStyle=`rgba(0,0,0,${P.op/100})`;g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over'}
   if(C){g.fillStyle=ink();g.textBaseline='alphabetic';g.font=`500 ${cs}px ${CAPFONT}`;
     if('letterSpacing' in g)g.letterSpacing='0px';
     g.textAlign='right';g.fillText(C,IW,oy+IH+cs*1.55)}
@@ -271,7 +274,7 @@ function makePrint(sc,IW,hard){
     const m=P.logo==='over'?IW*.045:0,lx=m+(IW-2*m-t.width)*P.logoX/100;
     const om=IW*.045,oyy=IH-om-t.height-(IH-2*om-t.height)*P.logoY/100;
     g.drawImage(t,lx,P.logo==='above'?0:P.logo==='below'?IH+capH+lgap:oy+Math.max(om,oyy))}
-  if(hard)inkOnly(g,cv.width,cv.height);
+  if(hard)inkOnly(g,cv.width,cv.height,1);
   return cv;
 }
 
@@ -388,12 +391,12 @@ function render(){
 function draw(){
   if(VIEW==='wear')wearSoon();
   for(const k of ['size','neck','op','zoom','px','py','br','ct','sat','kb','kw','gr','fe','cr','logoW','logoX','logoY','backW','backY'])$('#'+k).value=P[k];$('#backWv').textContent=P.backW+'cm';document.querySelectorAll('#backposs [data-bp]').forEach(b=>{const q=BACK_PRESET[b.dataset.bp];b.setAttribute('aria-pressed',q.w===P.backW&&q.y===P.backY)});$('#backYv').textContent=P.backY+'cm';$('#logoWv').textContent=P.logoW+'%';$('#logoXv').textContent=P.logoX+'%';$('#logoYl').textContent=P.logo==='over'?'上下':'間隔';$('#logoYv').textContent=P.logo==='over'?P.logoY+'%':logoGapCm().toFixed(1)+'cm';{const sg=v=>(v>0?'+':'')+v;$('#brv').textContent=sg(P.br);$('#ctv').textContent=sg(P.ct);$('#satv').textContent=sg(P.sat);$('#adjreset').hidden=!(P.br||P.ct||P.sat)}$('#neckv').textContent=P.neck+'cm';$('#neckdef').hidden=P.neck===neckStd();$('#neckdef').textContent='首元を標準（'+neckStd()+'cm）に戻す';/* 首元からの「標準」の目盛りは、比率で変わる標準値（neckStd）に合わせて動かす */try{const el=$('#neck');if(el&&el.parentNode.classList.contains('rng')){SNAP.neck=neckStd();el.parentNode.style.setProperty('--d',(SNAP.neck-el.min)/(el.max-el.min))}}catch(_){}
-  $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=P.op/100;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${neckStd()}cm）。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
+  $('#zoomv').textContent=P.zoom+'%';$('#opv').textContent=P.op+'%';$('#print').style.opacity=1;$('#sizev').textContent=Math.round(slot().w*CM*2)/2+'cm';$('#sizenote').textContent=`${sizeTxt()}・首元から${P.neck}cm（標準${neckStd()}cm）。`;$('#pxv').textContent=P.px;$('#pyv').textContent=P.py;
   const s=slot(),pr=$('#print'),gh=$('#ghost'),sc=scenes[sel];
   const pos=el=>{el.style.left=(TOX+(s.cx-s.w/2)*TS)/W*100+'%';el.style.top=(TOY+s.top*TS)/H*100+'%';el.style.width=s.w*TS/W*100+'%'};
   const bp=$('#bprint');
   if(VIEW==='back'){pr.hidden=true;gh.hidden=true;const b=P.back!=='none'&&makeBack(sc,bslot().w*2);
-    if(b){const t=bslot();bp.width=b.width;bp.height=b.height;bp.getContext('2d').drawImage(b,0,0);bp.style.left=(t.cx-t.w/2)/W*100+'%';bp.style.top=t.top/H*100+'%';bp.style.width=t.w/W*100+'%';bp.style.opacity=P.op/100;bp.hidden=false}else bp.hidden=true}
+    if(b){const t=bslot();bp.width=b.width;bp.height=b.height;bp.getContext('2d').drawImage(b,0,0);bp.style.left=(t.cx-t.w/2)/W*100+'%';bp.style.top=t.top/H*100+'%';bp.style.width=t.w/W*100+'%';bp.style.opacity=1;bp.hidden=false}else bp.hidden=true}
   else{bp.hidden=true;
   if(sc){const cv=makePrint(sc,s.w*2);pr.width=cv.width;pr.height=cv.height;pr.getContext('2d').drawImage(cv,0,0);pos(pr);pr.hidden=false;gh.hidden=true}
   else{pr.hidden=true;pos(gh);gh.style.height=s.w*TS/ratio().r/H*100+'%';gh.hidden=false}}
@@ -582,7 +585,7 @@ async function hdScene(sc){const m=/^(curfew|stilldark|sandwitch)-([0-5])$/.exec
     const k=im.naturalWidth/sc.cv.width,q=sc.rect;if(!(k>1))return sc;return {...sc,cv:im,rect:{x:q.x*k,y:q.y*k,w:q.w*k,h:q.h*k}}}catch(e){return sc}}
 async function printFile(sc){const cm=slot().w*CM;let b=null;sc=await hdScene(sc);
   for(const dpi of [300,250,200,150]){const w=Math.round(clamp(cm/2.54*dpi,200,4000));if(dpi>150&&w*w/ratio().r*1.15>16.5e6)continue;
-    try{const hard=dark(),p0=makePrint(sc,w,hard),pp=document.createElement('canvas');pp.width=p0.width;pp.height=p0.height;const q=pp.getContext('2d');q.globalAlpha=hard?1:P.op/100;q.drawImage(p0,0,0);p0.width=p0.height=0;
+    try{const hard=dark(),p0=makePrint(sc,w,hard),pp=document.createElement('canvas');pp.width=p0.width;pp.height=p0.height;const q=pp.getContext('2d');q.drawImage(p0,0,0);p0.width=p0.height=0;
       b=await blob(pp);pp.width=pp.height=0;if(b&&b.size<16e6)return await pngDpi(b,w/cm*2.54)}catch(e){}}
   if(!b)throw new Error('print');return b}
 /* PNGに解像度（pHYs）を書き込む。画像ソフトで開いたとき、そのままプリントの実寸になる */
@@ -595,13 +598,13 @@ const mockBg=()=>window.__mbg||(dark()?'#d6d4d0':'#2b2927');
 async function mockBack(k){
   const sc=scenes[sel],c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
   g.fillStyle=mockBg();g.fillRect(0,0,W*k,H*k);g.drawImage(await load(backSrc()),0,0,W*k,H*k);
-  const t=bslot(),b=makeBack(sc,t.w*k);if(b){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(b,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  const t=bslot(),b=makeBack(sc,t.w*k);if(b){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.drawImage(b,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}
   return c}
 async function guideCanvas(side,k){
   const back=side==='back',sc=scenes[sel],c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
   g.fillStyle='#ffffff';g.fillRect(0,0,W*k,H*k);
-  if(back){g.drawImage(await load(backSrc()),0,0,W*k,H*k);const t=bslot(),b0=makeBack(sc,t.w*k);if(b0){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(b0,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
-  else{g.drawImage(await load(bodySrc()),TOX*k,TOY*k,W*TS*k,H*TS*k);if(sc){const s=slot(),p0=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;g.drawImage(p0,(TOX+(s.cx-s.w/2)*TS)*k,(TOY+s.top*TS)*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+  if(back){g.drawImage(await load(backSrc()),0,0,W*k,H*k);const t=bslot(),b0=makeBack(sc,t.w*k);if(b0){if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.drawImage(b0,(t.cx-t.w/2)*k,t.top*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+  else{g.drawImage(await load(bodySrc()),TOX*k,TOY*k,W*TS*k,H*TS*k);if(sc){const s=slot(),p0=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.drawImage(p0,(TOX+(s.cx-s.w/2)*TS)*k,(TOY+s.top*TS)*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
   let x,y,w,h,neckY,cx,wcm,ncm;
   if(back){const t=bslot(),b=makeBack(sc,t.w*k);if(!b)return c;w=b.width;h=b.height;x=(t.cx-t.w/2)*k;y=t.top*k;neckY=it().back.neck*k;cx=t.cx*k;wcm=P.backW;ncm=P.backY}
   else{if(!sc)return c;const s=slot(),p=makePrint(sc,s.w*TS*k);w=p.width;h=p.height;x=(TOX+(s.cx-s.w/2)*TS)*k;y=(TOY+s.top*TS)*k;neckY=(TOY+geo().neck*TS)*k;cx=(TOX+s.cx*TS)*k;wcm=Math.round(s.w*CM*2)/2;ncm=P.neck}
@@ -622,7 +625,7 @@ async function mockCanvas(k){
   const sc=scenes[sel],s=slot(),c=document.createElement('canvas');c.width=W*k;c.height=H*k;const g=c.getContext('2d');
   g.fillStyle=mockBg();g.fillRect(0,0,W*k,H*k);
   g.drawImage(await load(bodySrc()),TOX*k,TOY*k,W*TS*k,H*TS*k);
-  if(sc){const p=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';g.globalAlpha=P.op/100;
+  if(sc){const p=makePrint(sc,s.w*TS*k);if(BODY[P.color].light)g.globalCompositeOperation='multiply';
     g.drawImage(p,(TOX+(s.cx-s.w/2)*TS)*k,(TOY+s.top*TS)*k);g.globalCompositeOperation='source-over';g.globalAlpha=1}
   return c;
 }
@@ -909,7 +912,7 @@ async function modelImage(){
   }
   /* 3. only on the shirt: hair, arms and hands stay in front */
   lg.globalCompositeOperation='destination-in';lg.drawImage(mask,-F.X,-F.Y,c.width,c.height);
-  g.globalAlpha=P.op/100;if(light)g.globalCompositeOperation='multiply';g.drawImage(lay,F.X,F.Y);
+  if(light)g.globalCompositeOperation='multiply';g.drawImage(lay,F.X,F.Y);
   g.globalCompositeOperation='source-over';g.globalAlpha=1;return c;
 }
 function wearNote(){return '※あくまでイメージです。実際の仕上がりとは異なる場合があります。'+(P.item==='sweat'&&wearKey()!=='sweat'?'着用イメージはロンTで表示しています。':'')}
