@@ -344,8 +344,16 @@ function kvImage_() {
   } catch (e) { console.error('KV', e); return ''; }
 }
 
+/** 納品書の明細。「半袖T・ホワイト / S / ウラ」の「ウラ」は作品ロゴの位置なので、何のことか分かる形にする */
+function itemDetail_(l) {
+  if (!l.props || !l.props['_デザインID']) return l.variant;
+  const v = String(l.variant || '').split(/\s*\/\s*/), logo = v[2] && v[2] !== 'なし' ? v[2] : '';
+  return ['作品：' + (l.props['作品'] || ''), 'ボディ：' + (v[0] || '') + ' / ' + (v[1] || ''),
+    'プリント：オモテにシーン' + (logo === 'オモテ' ? '＋作品ロゴ' : logo ? '、' + logo + 'に作品ロゴ' : '')].join('\n');
+}
+
 function invoiceHtml_(order, cfg) {
-  const items = order.lines.map(l => ({ name: l.title, variant: l.variant, qty: l.qty, price: l.price, amount: l.qty * l.price }));
+  const items = order.lines.map(l => ({ name: l.title, variant: itemDetail_(l), qty: l.qty, price: l.price, amount: l.qty * l.price }));
   const kv = kvImage_();
   const sub = items.reduce((s, x) => s + x.amount, 0);
   const total = order.total || (sub + order.shipFee);
@@ -353,7 +361,7 @@ function invoiceHtml_(order, cfg) {
   const tax = Math.floor(total * 10 / 110);
   const issuer = [cfg['発行者名'], ...String(cfg['発行者住所'] || '').replace(/^(〒[\d-]+)\s+/, '$1\n').split('\n'), cfg['発行者電話'] ? 'TEL ' + cfg['発行者電話'] : '', cfg['登録番号'] ? '登録番号 ' + cfg['登録番号'] : '']
     .filter(Boolean).map(esc_).join('<br>');
-  const rows = items.map(x => '<tr><td>' + esc_(x.name) + (x.variant ? '<br>' + esc_(x.variant) : '') + '</td><td class="r">' + x.qty + '</td><td class="r">' + yen_(x.price) + '</td><td class="r">' + yen_(x.amount) + '</td></tr>').join('');
+  const rows = items.map(x => '<tr><td>' + esc_(x.name) + (x.variant ? '<br>' + esc_(x.variant).replace(/\n/g, '<br>') : '') + '</td><td class="r">' + x.qty + '</td><td class="r">' + yen_(x.price) + '</td><td class="r">' + yen_(x.amount) + '</td></tr>').join('');
   // A4（余白を除いて幅 約650px・高さ 約1000px）に合わせた大きさ。表は大きさを引き継がないので td/th にも指定する
   return '<html><head><meta charset="utf-8"><style>' +
     '@page{size:A4;margin:0.5in}' +
