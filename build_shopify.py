@@ -419,10 +419,10 @@ css+="""
 """
 open(f'{OUT}/stt-app.css','w').write(css)
 # 英語はサンプル用ページだけ（?lang=en で開くか、右上の JP / EN で切り替え）。お店のページは日本語のまま（2026-12-28）
-# サンプル用ページの言語はURLだけで決める（/scenetstudio/en＝英語、/scenetstudio/sample＝日本語）。アドレス欄も短いURLにそろえる
-js=one(js,"LANG=localStorage.getItem('stlang')==='en'?'en':'ja'","LANG=window.STT&&STT.internal&&STT.internal.endpoint&&(new URLSearchParams(location.search).get('lang')||(/^\\/scenetstudio\\/en\\/?$/.test(location.pathname)?'en':''))==='en'?'en':'ja'")
+# サンプル用ページの言語はURLだけで決める（/scenetstudio-sample-en＝英語、/scenetstudio-sample＝日本語）。アドレス欄も短いURLにそろえる
+js=one(js,"LANG=localStorage.getItem('stlang')==='en'?'en':'ja'","LANG=window.STT&&STT.internal&&STT.internal.endpoint&&(new URLSearchParams(location.search).get('lang')||(/^\\/(scenetstudio-sample-en|scenetstudio\\/en)\\/?$/.test(location.pathname)?'en':''))==='en'?'en':'ja'")
 js=one(js,'function set(l){LANG=l;',"addEventListener('popstate',()=>{if(window.STT&&STT.internal&&STT.internal.endpoint)set(LANG)});\n function set(l){LANG=l;")
-js=one(js,"localStorage.setItem('stlang',l)","if(window.STT&&STT.internal&&STT.internal.endpoint){const u=new URL(location.href),p=/^\\/(pages\\/scenetstudio-sample|scenetstudio\\/(en|sample))\\/?$/.test(u.pathname);if(p){u.pathname='/scenetstudio/'+(l==='en'?'en':'sample');u.searchParams.delete('lang')}else u.searchParams.set('lang',l);history.replaceState(history.state,'',u.pathname+u.search+u.hash)}else localStorage.setItem('stlang',l)")
+js=one(js,"localStorage.setItem('stlang',l)","if(window.STT&&STT.internal&&STT.internal.endpoint){const u=new URL(location.href),p=/^\\/(pages\\/scenetstudio-sample|scenetstudio-sample(-en)?|scenetstudio\\/(en|sample))\\/?$/.test(u.pathname);if(p){u.pathname='/scenetstudio-sample'+(l==='en'?'-en':'');u.searchParams.delete('lang')}else u.searchParams.set('lang',l);history.replaceState(history.state,'',u.pathname+u.search+u.hash)}else localStorage.setItem('stlang',l)")
 # （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
 js+="""
 /* スマホ：操作パネルの右端に細いスクロールの目印（どこまで続くか分かるように） */
