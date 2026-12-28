@@ -297,9 +297,16 @@ css+="""
 .intname span{font-size:13px;color:#9a978f;flex:none}
 .intname input{flex:1;min-width:0;height:40px;border:0;background:none;color:#f0ede8;font-size:15px;text-align:right;outline:none}
 html.stt-int .pricebar b,html.stt-int .pricebar small,html.stt-int .otot,html.stt-int .policy,html.stt-int .ofoot>.note:not(#saveMsg),html.stt-int .sttnav,html.stt-int .sztab~.note{display:none!important}
+html.stt-int .langsw{display:flex!important;top:20px;right:22px;padding:0;gap:14px;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none!important;z-index:310}
+html.stt-int .langsw button{padding:8px 2px;margin:-4px 0;background:none!important;color:rgba(242,239,233,.5);font:500 13px/1 Inter,sans-serif;letter-spacing:.04em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+html.stt-int .langsw button[aria-pressed=true]{color:#f2efe9}
+@media (max-width:900px){html.stt-int .langsw{top:14px;right:16px;gap:12px}html.stt-int .langsw button{font-size:12.5px}}
 html.stt-int .sttmenu,html.stt-int .sttdrawer{display:none!important}   /* サンプル用はメニューも出さない */
 html.stt-int .shell .wiznav .pricebar>span{margin-bottom:0}   /* 値段が無いぶん下の余白をなくし、ボタンと上下中央をそろえる */
-html.stt-int .pricebar span{font-size:12px}html.stt-int .pricebar span::after{content:"・サンプル（無料）"}
+html.stt-int .pricebar span{font-size:12px}html.stt-int .pricebar span::after{content:"・サンプル（無料）"}html.stt-int[lang=en] .pricebar span::after{content:" · Sample (free)"}
+html.stt-int[lang=en] #worig,html.stt-int[lang=en] .lk-sub b{display:none}
+html.stt-int[lang=en] #items .opt{white-space:nowrap}
+@media (min-width:901px){html.stt-int[lang=en] #items .opt{font-size:12px;padding-left:4px;padding-right:4px}}
 html.stt-int .odlg .qty,html.stt-int .odlg .shipnote{display:none!important}
 .intname span em{font-style:normal;font-size:10.5px;margin-left:6px;padding:2px 6px;border-radius:6px;background:rgba(255,138,128,.16);color:#ff9d94}
 .intname input::placeholder{color:#6f6c66}.intname input.err::placeholder{color:#ff8a80}
@@ -409,7 +416,9 @@ css+="""
 }
 """
 open(f'{OUT}/stt-app.css','w').write(css)
-js=one(js,"localStorage.getItem('stlang')==='en'?'en':'ja'","'ja'")
+# 英語はサンプル用ページだけ（?lang=en で開くか、右上の JP / EN で切り替え）。お店のページは日本語のまま（2026-12-28）
+js=one(js,"LANG=localStorage.getItem('stlang')==='en'?'en':'ja'","LANG=window.STT&&STT.internal&&STT.internal.endpoint?((/^(en|ja)$/.exec(new URLSearchParams(location.search).get('lang')||'')||[])[0]||(localStorage.getItem('stlang-int')==='en'?'en':'ja')):'ja'")
+js=one(js,"localStorage.setItem('stlang',l)","localStorage.setItem(window.STT&&STT.internal&&STT.internal.endpoint?'stlang-int':'stlang',l)")
 # （拡大ウィンドウ #zdlg は使わなくなったので背景色の差し込みは不要）
 js+="""
 /* スマホ：操作パネルの右端に細いスクロールの目印（どこまで続くか分かるように） */

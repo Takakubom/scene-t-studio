@@ -37,6 +37,8 @@ head=f'''<!doctype html>
 <body>
 <script>
 window.STT={{base:"assets/",root:"./",ship:{{days:7,cutoff:12}},variants:{json.dumps(V,ensure_ascii=False)}}};
+/* プレビューだけ：?sample でサンプル用ページの表示を試せる（パスワードは何でも通り、注文はどこにも送られない） */
+if(/[?&]sample/.test(location.search))STT.internal={{endpoint:'data:application/json,{{"ok":true,"no":"SMP-TEST"}}'}};
 /* プレビューではShopifyのカートが無いので、カートの通信だけデモにする */
 (function(){{const f=window.fetch.bind(window);window.fetch=function(u,o){{const s=String(u);
   if(/cart\\/add\\.js/.test(s))return Promise.resolve(new Response(JSON.stringify({{items:[]}}),{{status:200,headers:{{'Content-Type':'application/json'}}}}));
