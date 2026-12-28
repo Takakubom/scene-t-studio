@@ -265,8 +265,10 @@ function clickpostCsv() {
   const csv = [CP_HEAD].concat(rows).map(x => x.map(v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(',')).join('\r\n') + '\r\n';
   const stamp = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MMdd_HHmm');
   const blob = Utilities.newBlob('', 'text/csv', 'クリックポスト_' + stamp + '.csv').setDataFromString(csv, 'windows-31j');
+  if (m.getMaxColumns() < CP_COL) { m.insertColumnsAfter(m.getMaxColumns(), CP_COL - m.getMaxColumns()); m.setColumnWidth(CP_COL, 110); }
+  m.getRange(1, 10).copyTo(m.getRange(1, CP_COL), { formatOnly: true });
+  at.forEach(i => m.getRange(i, 10).copyTo(m.getRange(i, CP_COL), { formatOnly: true }));
   const file = rootFolder_(book, cfg).createFile(blob);
-  if (!m.getRange(1, CP_COL).getValue()) m.getRange(1, 12).copyTo(m.getRange(1, CP_COL), { formatOnly: true });
   m.getRange(1, CP_COL).setValue('クリックポスト');
   const url = 'https://drive.google.com/uc?export=download&id=' + file.getId();
   at.forEach(i => m.getRange(i, CP_COL).setValue(link_(url, 'CSV ' + stamp.slice(0, 2) + '/' + stamp.slice(2, 4))));
