@@ -365,7 +365,7 @@ function invoiceHtml_(order, cfg) {
     '.from{text-align:right;line-height:1.8}.meta{line-height:1.9;margin:0}' +
     'table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #000;padding:11px 12px;font-size:13px;line-height:1.6}th{font-weight:500}' +
     '.r{text-align:right;white-space:nowrap}.sum{width:56%;margin-left:auto;margin-top:20px}.sum th{text-align:left;white-space:nowrap}' +
-    '.total td,.total th{font-size:18px;font-weight:700}.foot{margin-top:34px;font-size:11.5px;line-height:1.8}' +
+    '.total td,.total th{font-size:18px;font-weight:700}.foot{margin-top:34px;font-size:10.6px;line-height:1.8;margin-bottom:0}.one{white-space:nowrap;text-align:justify;text-align-last:justify}.mail{margin-top:2px}' +
     '.mock{margin:10px 0 2px}.mock img{-webkit-filter:grayscale(1);filter:grayscale(1)}.logo{position:absolute;left:0;right:0;bottom:0;text-align:center}' +
     '</style></head><body><div class="page">' +
     '<h1>納品書</h1>' +
@@ -381,8 +381,8 @@ function invoiceHtml_(order, cfg) {
       '<tr class="total"><th>合計（税込）</th><td class="r">' + yen_(total) + '</td></tr>' +
       '<tr><th>（うち消費税10%対象 ' + yen_(total) + '）</th><td class="r">消費税 ' + yen_(tax) + '</td></tr>' +
     '</table>' +
-    '<p class="foot">ご注文ごとにプリントする受注生産の商品のため、<br>お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。<br>' +
-      'お問い合わせ：' + esc_(cfg['問い合わせメール'] || '') + '</p>' +
+    '<p class="foot one">ご注文ごとにプリントする受注生産の商品のため、お客様都合による返品・交換・キャンセルはお受けできません（不良品を除く）。</p>' +
+    '<p class="foot mail">お問い合わせ：' + esc_(cfg['問い合わせメール'] || '') + '</p>' +
     '<div class="logo"><img src="' + LOGO_PNG + '" width="170"></div>' +
     '</div></body></html>';
 }
