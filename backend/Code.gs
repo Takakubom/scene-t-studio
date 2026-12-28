@@ -367,7 +367,7 @@ function invoiceHtml_(order, cfg) {
     '@page{size:A4;margin:0.5in}' +
     'body{font-family:"Noto Sans JP",sans-serif;color:#000;margin:0;padding:0 24px;font-size:13px}' +
     '.page{position:relative;min-height:910px;padding:0 0 80px}' +
-    'h1{font-size:26px;letter-spacing:.3em;text-indent:.3em;text-align:center;margin:0 0 34px}' +
+    'h1{font-size:26px;letter-spacing:.3em;text-indent:.3em;text-align:center;margin:0 0 24px}' +
     '.top{display:flex;justify-content:space-between;margin-bottom:26px}.to{font-size:18px;border-bottom:1px solid #000;padding-bottom:6px;margin:0 0 16px;min-width:280px}' +
     '.from{text-align:right;line-height:1.8}.meta{line-height:1.9;margin:0}' +
     'table{border-collapse:collapse;width:100%;margin-top:16px}th,td{border:1px solid #000;padding:8px 12px;font-size:13px;line-height:1.6}th{font-weight:500}' +
@@ -375,8 +375,8 @@ function invoiceHtml_(order, cfg) {
     '.total td,.total th{font-size:18px;font-weight:700}.foot{margin-top:26px;font-size:10.6px;line-height:1.8;margin-bottom:0}.one{white-space:nowrap;text-align:justify;text-align-last:justify}.mail{margin-top:2px}' +
     '.kv{display:block;width:100%;height:auto;margin:0 0 34px}.logo{position:absolute;left:0;right:0;bottom:0;text-align:center}' +
     '</style></head><body><div class="page">' +
-    (kv ? '<img class="kv" src="' + kv + '" width="650">' : '') +
     '<h1>納品書</h1>' +
+    (kv ? '<img class="kv" src="' + kv + '" width="650">' : '') +
     '<div class="top"><div><p class="to">' + esc_(order.name) + ' 様</p>' +
       '<p class="meta">注文番号：' + esc_(order.no) + '<br>注文日：' + fmt_(order.date, 'yyyy年M月d日') + '<br>発行日：' + fmt_(new Date(), 'yyyy年M月d日') + '</p></div>' +
       '<div class="from">' + issuer + '</div></div>' +
